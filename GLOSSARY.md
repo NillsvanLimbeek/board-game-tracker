@@ -1,0 +1,45 @@
+# Board game companion
+
+A personal app for looking up board game rules at the table: official rulebooks, hand-written condensed rules and house rules side by side.
+
+## Library
+
+**Game**:
+A board game in the library. Print-and-play games are ordinary **Games**; nothing distinguishes them.
+_Avoid_: Title, box, print-and-play game
+
+**Difficulty**:
+A **Game**'s BoardGameGeek weight (1–5), looked up and entered by hand. Not a personal rating.
+_Avoid_: Weight, complexity
+
+**Expansion**:
+Optional content belonging to exactly one **Game**. Only owned expansions are entered. A standalone box that combines with another **Game** is modelled either as its own **Game** or as an **Expansion**, never both.
+_Avoid_: Add-on, DLC, module
+
+**Active expansions**:
+The saved selection of a **Game**'s **Expansions** currently played with. It filters what is shown until it is changed.
+_Avoid_: In play, enabled expansions
+
+## Rules
+
+**Rulebook**:
+An official rules PDF, belonging to a **Game** or to one of its **Expansions**. A **Game** can have several.
+_Avoid_: Rule document, manual, official rules
+
+**Condensed rules**:
+The single hand-written summary of a **Game**'s rules, made up of **Sections**.
+_Avoid_: Rule document, cheat sheet, summary, quick rules
+
+**Section**:
+A heading with its text inside the **Condensed rules**, optionally tagged with an **Expansion** so it is hidden when that **Expansion** is not among the **Active expansions**.
+_Avoid_: Rule section, chapter, paragraph
+
+**House rule**:
+A table-specific change to a **Game**'s rules, switched on or off, optionally anchored to a **Section** and optionally tagged with an **Expansion**. Always shown visually distinct from the **Condensed rules** and **Rulebooks**.
+_Avoid_: Variant, custom rule, override
+
+## Tracking
+
+**Game plugin**:
+Game-specific tracking for one **Game** (e.g. Gearlocs beaten per Tyrant for Too Many Bones, campaign progress for Gloomhaven). Each defines its own concepts; there is no shared tracking model across **Games**, and a **Game** without one has no tracking at all.
+_Avoid_: Tracker, module, generic tracking
