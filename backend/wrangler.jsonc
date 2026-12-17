@@ -19,7 +19,9 @@
       "binding": "DB",
       "database_name": "board-game-tracker",
       // Replace with the id printed by `pnpm wrangler d1 create board-game-tracker`.
-      "database_id": "00000000-0000-0000-0000-000000000000"
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      // Flat copies of drizzle/*/migration.sql, made by `pnpm db:flatten`.
+      "migrations_dir": "migrations"
     }
   ]
 }

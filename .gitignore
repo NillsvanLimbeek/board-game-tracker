@@ -46,3 +46,6 @@ playwright-report/
 .dev.vars*
 !.dev.vars.example
 .env
+
+# Generated from backend/drizzle by `pnpm db:flatten`
+backend/migrations/

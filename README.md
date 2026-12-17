@@ -86,11 +86,11 @@ After changing `backend/wrangler.jsonc`, run `pnpm cf-typegen` to regenerate `ba
 ### Local database
 
 ```sh
-pnpm db:init:local      # once: creates the local D1 SQLite file
 pnpm db:generate        # after schema changes: writes a migration to backend/drizzle/
-pnpm db:migrate:local   # applies migrations to the local database
-pnpm db:studio          # browse the local database
+pnpm db:migrate:local   # applies pending migrations to the local database
 ```
+
+drizzle-kit writes each migration to its own folder (`backend/drizzle/<name>/migration.sql`), but `wrangler d1 migrations apply` only reads flat `.sql` files. The migrate scripts first run `pnpm db:flatten`, which copies them into `backend/migrations/` (generated, not committed). Wrangler applies them and records which migrations have run.
 
 ### Remote database and deploy
 
@@ -98,8 +98,9 @@ pnpm db:studio          # browse the local database
 cd backend
 pnpm wrangler login
 pnpm wrangler d1 create board-game-tracker   # put the printed database_id in wrangler.jsonc
-cp .env.example .env                         # fill in account id, database id and a D1 API token
 cd ..
 pnpm db:migrate:remote
 pnpm deploy
 ```
+
+`pnpm db:studio` browses the remote database with Drizzle Studio. It needs `backend/.env` (copy `backend/.env.example`) with your account id, database id and a D1 API token.

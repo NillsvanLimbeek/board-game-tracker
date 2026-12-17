@@ -1,4 +1,4 @@
-// TSConfig for Node.js tooling config files (drizzle-kit).
+// TSConfig for Node.js tooling: drizzle-kit config and scripts.
 {
   "extends": "@tsconfig/node26/tsconfig.json",
   "compilerOptions": {
@@ -8,5 +8,5 @@
     "types": ["node"],
     "noEmit": true
   },
-  "include": ["drizzle.config.*"]
+  "include": ["drizzle.config.*", "scripts/**/*"]
 }

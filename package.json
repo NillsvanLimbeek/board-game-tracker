@@ -20,7 +20,6 @@
     "lint:eslint": "eslint . --fix --cache",
     "cf-typegen": "pnpm --filter backend cf-typegen",
     "db:generate": "pnpm --filter backend db:generate",
-    "db:init:local": "pnpm --filter backend db:init:local",
     "db:migrate:local": "pnpm --filter backend db:migrate:local",
     "db:migrate:remote": "pnpm --filter backend db:migrate:remote",
     "db:studio": "pnpm --filter backend db:studio"
