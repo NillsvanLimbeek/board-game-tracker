@@ -9,7 +9,7 @@ A board game in the library. Print-and-play games are ordinary **Games**; nothin
 _Avoid_: Title, box, print-and-play game
 
 **Difficulty**:
-A **Game**'s BoardGameGeek weight (1–5), looked up and entered by hand. Not a personal rating.
+A **Game**'s BoardGameGeek weight (1–5), looked up and entered by hand. Optional: a **Game** can be added before it is looked up. Not a personal rating.
 _Avoid_: Weight, complexity
 
 **Expansion**:

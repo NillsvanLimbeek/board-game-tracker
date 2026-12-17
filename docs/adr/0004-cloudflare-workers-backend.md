@@ -12,4 +12,5 @@ Games, Expansions, Condensed rules and House rules need to be stored somewhere o
 
 - Drizzle generates migrations, but Wrangler applies them (`wrangler d1 migrations apply`). Drizzle 1.0 writes each migration to its own folder, which Wrangler does not detect, so a script copies them into a flat, uncommitted `backend/migrations/` before every apply. We first applied migrations with `drizzle-kit migrate` instead, and dropped it: locally it depended on the path of Wrangler's internal SQLite file, and remotely it needed a D1 API token.
 - `@cloudflare/vite-plugin` is pinned to v1, because v2 no longer reads `wrangler.jsonc` and requires `cloudflare.config.ts`.
-- Rulebook PDFs are not part of this: they stay on the device (ADR 0003).
+- The server is the source of truth and devices keep a read-only offline cache (ADR 0005). Rulebook PDFs are stored in R2, not D1 (ADR 0006).
+- The app is single-user: one better-auth account with sign-up closed, and no ownership in the domain (ADR 0007).
