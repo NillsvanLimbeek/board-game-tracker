@@ -51,7 +51,7 @@ pnpm test:unit
 
 ```sh
 # Install browsers for the first run
-npx playwright install
+pnpm --filter frontend exec playwright install
 
 # When testing on CI, must build the project first
 pnpm build
@@ -70,4 +70,36 @@ pnpm test:e2e --debug
 
 ```sh
 pnpm lint
+```
+
+## Project layout
+
+A pnpm workspace with two packages. Run the scripts below from the repo root; they forward to the right package.
+
+- `frontend/`: the Vue SPA (Vite, Nuxt UI, vue-router, Vitest, Playwright).
+- `backend/`: the Cloudflare Worker API (`src/`), Drizzle schema (`src/db/schema.ts`), migrations (`drizzle/`) and `wrangler.jsonc`.
+
+The SPA and the API ship as one Cloudflare Worker. Requests to `/api/*` go to the Worker; all other paths are served as static assets with SPA fallback. `frontend/vite.config.ts` points `@cloudflare/vite-plugin` at `backend/wrangler.jsonc`, so `pnpm dev` runs both. To run only the Worker, use `pnpm dev:backend` (`wrangler dev` on port 8787). It serves the last frontend build from `frontend/dist/client`, so run `pnpm build` first if you want the SPA there too. Both modes share the local D1 database in `backend/.wrangler/`.
+
+After changing `backend/wrangler.jsonc`, run `pnpm cf-typegen` to regenerate `backend/worker-configuration.d.ts`.
+
+### Local database
+
+```sh
+pnpm db:init:local      # once: creates the local D1 SQLite file
+pnpm db:generate        # after schema changes: writes a migration to backend/drizzle/
+pnpm db:migrate:local   # applies migrations to the local database
+pnpm db:studio          # browse the local database
+```
+
+### Remote database and deploy
+
+```sh
+cd backend
+pnpm wrangler login
+pnpm wrangler d1 create board-game-tracker   # put the printed database_id in wrangler.jsonc
+cp .env.example .env                         # fill in account id, database id and a D1 API token
+cd ..
+pnpm db:migrate:remote
+pnpm deploy
 ```

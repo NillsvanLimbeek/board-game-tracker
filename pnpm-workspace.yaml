@@ -7,6 +7,10 @@ peerDependencyRules:
 
 shellEmulator: true
 
+packages:
+  - frontend
+  - backend
+
 overrides:
   '@vue/compat': rc
   '@vue/compiler-core': rc

@@ -1,4 +1,5 @@
 import { fileURLToPath, URL } from 'node:url'
+import { cloudflare } from '@cloudflare/vite-plugin'
 import ui from '@nuxt/ui/vite'
 import vue from '@vitejs/plugin-vue'
 import { defineConfig } from 'vite'
@@ -17,6 +18,13 @@ export default defineConfig({
     vue(),
     ui(),
     vueDevTools(),
+    // The Worker lives in ../backend; this plugin runs it alongside the SPA in dev
+    // and builds both into a single deployable Worker.
+    cloudflare({
+      configPath: '../backend/wrangler.jsonc',
+      // Share the local D1 database with wrangler and drizzle-kit run from ../backend.
+      persistState: { path: '../backend/.wrangler/state' },
+    }),
   ],
   resolve: {
     alias: {

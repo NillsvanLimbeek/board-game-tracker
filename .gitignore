@@ -40,3 +40,9 @@ __screenshots__/
 
 test-results/
 playwright-report/
+
+# Cloudflare / Wrangler
+.wrangler/
+.dev.vars*
+!.dev.vars.example
+.env
