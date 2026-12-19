@@ -15,9 +15,7 @@
     "type-check": "pnpm -r type-check",
     "test:unit": "pnpm --filter frontend test:unit",
     "test:e2e": "pnpm --filter frontend test:e2e",
-    "lint": "run-s \"lint:*\"",
-    "lint:oxlint": "oxlint . --fix",
-    "lint:eslint": "eslint . --fix --cache",
+    "lint": "eslint . --fix --cache",
     "cf-typegen": "pnpm --filter backend cf-typegen",
     "db:generate": "pnpm --filter backend db:generate",
     "db:migrate:local": "pnpm --filter backend db:migrate:local",
@@ -26,13 +24,9 @@
   },
   "devDependencies": {
     "@antfu/eslint-config": "^10.0.0",
-    "@vitest/eslint-plugin": "^1.6.28",
     "eslint": "^10.16.0",
-    "eslint-plugin-oxlint": "~1.97.0",
     "eslint-plugin-playwright": "^2.12.2",
     "jiti": "^2.7.0",
-    "npm-run-all2": "^9.1.0",
-    "oxlint": "~1.97.0",
     "typescript": "~6.0.0"
   }
 }

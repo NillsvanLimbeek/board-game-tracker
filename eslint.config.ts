@@ -1,5 +1,4 @@
 import antfu from '@antfu/eslint-config'
-import pluginOxlint from 'eslint-plugin-oxlint'
 import pluginPlaywright from 'eslint-plugin-playwright'
 
 export default antfu(
@@ -17,5 +16,4 @@ export default antfu(
     ...pluginPlaywright.configs['flat/recommended'],
     files: ['frontend/e2e/**/*.{test,spec}.{js,ts,jsx,tsx}'],
   },
-  ...pluginOxlint.buildFromOxlintConfigFile('.oxlintrc.json'),
 )
