@@ -43,54 +43,39 @@ export default defineConfig({
     headless: !!process.env.CI,
   },
 
-  /* Configure projects for major browsers */
+  /*
+   * The app is designed for a phone, with a centred phone-width column on wider
+   * screens. Test both. Tag a test @phone or @desktop to run it on only one.
+   */
   projects: [
     {
-      name: 'chromium',
+      name: 'phone-chromium',
+      use: {
+        ...devices['Pixel 7'],
+      },
+      grepInvert: /@desktop/,
+    },
+    {
+      name: 'phone-webkit',
+      use: {
+        ...devices['iPhone 15'],
+      },
+      grepInvert: /@desktop/,
+    },
+    {
+      name: 'desktop-chromium',
       use: {
         ...devices['Desktop Chrome'],
       },
+      grepInvert: /@phone/,
     },
     {
-      name: 'firefox',
+      name: 'desktop-firefox',
       use: {
         ...devices['Desktop Firefox'],
       },
+      grepInvert: /@phone/,
     },
-    {
-      name: 'webkit',
-      use: {
-        ...devices['Desktop Safari'],
-      },
-    },
-
-    /* Test against mobile viewports. */
-    // {
-    //   name: 'Mobile Chrome',
-    //   use: {
-    //     ...devices['Pixel 5'],
-    //   },
-    // },
-    // {
-    //   name: 'Mobile Safari',
-    //   use: {
-    //     ...devices['iPhone 12'],
-    //   },
-    // },
-
-    /* Test against branded browsers. */
-    // {
-    //   name: 'Microsoft Edge',
-    //   use: {
-    //     channel: 'msedge',
-    //   },
-    // },
-    // {
-    //   name: 'Google Chrome',
-    //   use: {
-    //     channel: 'chrome',
-    //   },
-    // },
   ],
 
   /* Folder for test artifacts such as screenshots, videos, traces, etc. */

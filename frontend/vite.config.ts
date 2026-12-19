@@ -16,7 +16,19 @@ export default defineConfig({
       caseSensitive: true,
     }),
     vue(),
-    ui(),
+    ui({
+      ui: {
+        // The app renders in a phone-width column (see App.vue). Size the modal
+        // against that column instead of the window, so it isn't clipped on desktop.
+        modal: {
+          variants: {
+            fullscreen: {
+              false: { content: 'w-[calc(100%-2rem)]' },
+            },
+          },
+        },
+      },
+    }),
     vueDevTools(),
     // The Worker lives in ../backend; this plugin runs it alongside the SPA in dev
     // and builds both into a single deployable Worker.
