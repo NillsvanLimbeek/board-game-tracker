@@ -1,3 +1,4 @@
+import process from 'node:process'
 import { fileURLToPath, URL } from 'node:url'
 import { cloudflare } from '@cloudflare/vite-plugin'
 import ui from '@nuxt/ui/vite'
@@ -17,6 +18,9 @@ export default defineConfig({
     }),
     vue(),
     ui({
+      // components.d.ts and auto-imports.d.ts describe the app. Under Vitest they'd
+      // also pick up test-only components (and a build would then drop them again).
+      dts: !process.env.VITEST,
       ui: {
         // The app renders in a phone-width column (see App.vue). Size the modal
         // against that column instead of the window, so it isn't clipped on desktop.

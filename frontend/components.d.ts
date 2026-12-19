@@ -16,6 +16,5 @@ declare module 'vue' {
     UApp: typeof import('./../node_modules/.pnpm/@nuxt+ui@4.13.2_d7a6dbaef46c2ab070b51700062a6666/node_modules/@nuxt/ui/dist/runtime/components/App.vue')['default']
     UButton: typeof import('./../node_modules/.pnpm/@nuxt+ui@4.13.2_d7a6dbaef46c2ab070b51700062a6666/node_modules/@nuxt/ui/dist/runtime/components/Button.vue')['default']
     UContainer: typeof import('./../node_modules/.pnpm/@nuxt+ui@4.13.2_d7a6dbaef46c2ab070b51700062a6666/node_modules/@nuxt/ui/dist/runtime/components/Container.vue')['default']
-    UModal: typeof import('./../node_modules/.pnpm/@nuxt+ui@4.13.2_d7a6dbaef46c2ab070b51700062a6666/node_modules/@nuxt/ui/dist/runtime/components/Modal.vue')['default']
   }
 }
