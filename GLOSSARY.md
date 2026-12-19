@@ -4,9 +4,17 @@ A personal app for looking up board game rules at the table: official rulebooks,
 
 ## Library
 
+**Library**:
+The collection of all **Games**.
+_Avoid_: Shelf, collection
+
 **Game**:
-A board game in the library. Print-and-play games are ordinary **Games**; nothing distinguishes them.
+A board game in the **Library**. Print-and-play games are ordinary **Games**, at most carrying a **Tag** that says so.
 _Avoid_: Title, box, print-and-play game
+
+**Tag**:
+A label chosen by hand and attached to any number of **Games**, used to filter the **Library** (e.g. "Print & play", "Co-op", "Campaign"). A **Tag** carries no meaning for the app: a "Campaign" **Tag** implies no tracking.
+_Avoid_: Category, label, type
 
 **Difficulty**:
 A **Game**'s BoardGameGeek weight (1–5), looked up and entered by hand. Optional: a **Game** can be added before it is looked up. Not a personal rating.
