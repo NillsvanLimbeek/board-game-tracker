@@ -1,2 +1,104 @@
 @import "tailwindcss";
 @import "@nuxt/ui";
+@import "@fontsource/lilita-one";
+@import "@fontsource-variable/lexend";
+
+/*
+ * Colour tokens.
+ * - Yellow (yours / house) always means "yours": search hits and house rules.
+ * - Violet (expansion) always means expansion.
+ * - The game accent (from cover art) themes headers, tabs, progress and glows only.
+ */
+@theme {
+  /* Surfaces, darkest to lightest */
+  --color-bg: #14121f;
+  --color-sheet: #1b1829;
+  --color-card: #221f33;
+  --color-raised: #2a2640;
+
+  /* Text */
+  --color-text: #f4f1ff;
+  --color-muted: #b7b1cc;
+
+  /* Semantic */
+  --color-yours: #ffd23f;
+  --color-house: #ffe58a;
+  --color-expansion: #6b4fb3;
+  --color-stamp: #ff4d4d;
+
+  /*
+   * Game accent: a default only. Override per game at runtime, e.g.
+   * <header :style="{ '--color-game': game.accent }" class="bg-game">
+   */
+  --color-game: #ef8251;
+
+  /* Type. Rules text never goes below 16px. */
+  --font-display: "Lilita One", ui-rounded, system-ui, sans-serif;
+  --font-sans: "Lexend Variable", ui-sans-serif, system-ui, sans-serif;
+
+  --text-display: 2.5rem; /* 40px */
+  --text-display--line-height: 1.1;
+  --text-section: clamp(1.5rem, 1.25rem + 1vw, 1.75rem); /* 24-28px */
+  --text-section--line-height: 1.2;
+  --text-body: 1.03125rem; /* 16.5px */
+  --text-body--line-height: 1.6;
+  --text-label: 0.75rem; /* 12px */
+  --text-label--line-height: 1.33;
+  --text-label--letter-spacing: 0.08em;
+  --text-label--font-weight: 600;
+}
+
+/* Ready-made type roles: class="display" / "section" / "body" / "label" */
+@utility display {
+  font-family: var(--font-display);
+  font-size: var(--text-display);
+  line-height: var(--text-display--line-height);
+}
+@utility section {
+  font-family: var(--font-display);
+  font-size: var(--text-section);
+  line-height: var(--text-section--line-height);
+}
+@utility body {
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+}
+@utility label {
+  font-family: var(--font-sans);
+  font-size: var(--text-label);
+  line-height: var(--text-label--line-height);
+  letter-spacing: var(--text-label--letter-spacing);
+  font-weight: var(--text-label--font-weight);
+  text-transform: uppercase;
+}
+
+@layer base {
+  body {
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+  }
+}
+
+/* Point Nuxt UI's neutral surface/text variables at the same tokens (dark-only design). */
+:root,
+.dark {
+  --ui-font-family: var(--font-sans);
+
+  --ui-bg: var(--color-bg);
+  --ui-bg-muted: var(--color-sheet);
+  --ui-bg-elevated: var(--color-card);
+  --ui-bg-accented: var(--color-raised);
+  --ui-bg-inverted: var(--color-text);
+
+  --ui-text: var(--color-text);
+  --ui-text-highlighted: var(--color-text);
+  --ui-text-toned: var(--color-muted);
+  --ui-text-muted: var(--color-muted);
+  --ui-text-inverted: var(--color-bg);
+
+  --ui-border: var(--color-raised);
+  --ui-border-muted: var(--color-card);
+  --ui-border-accented: var(--color-raised);
+}

@@ -69,6 +69,12 @@ importers:
 
   frontend:
     dependencies:
+      '@fontsource-variable/lexend':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource/lilita-one':
+        specifier: ^5.3.1
+        version: 5.3.1
       '@nuxt/ui':
         specifier: ^4.13.2
         version: 4.13.2(d7a6dbaef46c2ab070b51700062a6666)
@@ -757,6 +763,12 @@ packages:
     resolution: {integrity: sha512-043dyEKD9TDSfz080YH2vobubgg+NIo/9Fw4RAl7sEMpD8Am1DNrrSTl/GpMBjyGHoD/FbJY2QLawY+HSQsEIA==}
     peerDependencies:
       vue: '>=3.3.0'
+
+  '@fontsource-variable/lexend@5.3.1':
+    resolution: {integrity: sha512-kBjVMJ9fHCEq4eItFfuujkrSMOeW/tfCWcbKtjtTG9W1QsVV12r6vRPHmhebJXAPfrJeviZL1AuaZHwoDk09BQ==}
+
+  '@fontsource/lilita-one@5.3.1':
+    resolution: {integrity: sha512-L/RE6BZiqJt75wu6A4a2Np1FONioWxEONPS1n67PuhusLZb5RnHZww9rog+IlVC4WLDmlMp6PZBKvcoPgrpuVA==}
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -5233,6 +5245,10 @@ snapshots:
       '@floating-ui/dom': 1.8.0
       '@floating-ui/utils': 0.2.12
       vue: 3.6.0-rc.20(typescript@6.0.3)
+
+  '@fontsource-variable/lexend@5.3.1': {}
+
+  '@fontsource/lilita-one@5.3.1': {}
 
   '@humanfs/core@0.19.2':
     dependencies:
