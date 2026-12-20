@@ -11,3 +11,7 @@ Uses the default triage labels: `needs-triage`, `needs-info`, `ready-for-agent`,
 ### Domain docs
 
 Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
+
+## Coding standards
+
+Before writing or reviewing code, read `CODING_STANDARDS.md`.

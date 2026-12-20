@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useTemplateRef } from 'vue'
-import { useScrollRestoration } from '@/composables/useScrollRestoration'
+import { useScrollRestoration } from '@/composables/use-scroll-restoration'
 
 useScrollRestoration(useTemplateRef<HTMLElement>('content'))
 </script>

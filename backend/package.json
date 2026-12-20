@@ -14,8 +14,11 @@
     "db:studio": "drizzle-kit studio"
   },
   "dependencies": {
+    "@hono/valibot-validator": "^0.6.3",
     "drizzle-orm": "1.0.0-rc.6",
-    "hono": "^5.0.3"
+    "hono": "^5.0.3",
+    "shared": "workspace:*",
+    "valibot": "^1.6.0"
   },
   "devDependencies": {
     "@tsconfig/node26": "^26.0.2",

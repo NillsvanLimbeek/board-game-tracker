@@ -1,0 +1,31 @@
+import type { ApiErrorResponse } from 'shared'
+import { ofetch } from 'ofetch'
+
+/** A failed API response: the API's `{ error }` message and the HTTP status. */
+export class ApiError extends Error {
+  override name = 'ApiError'
+
+  constructor(message: string, readonly status: number) {
+    super(message)
+  }
+}
+
+function errorMessage(body: unknown, status: number) {
+  const error = (body as Partial<ApiErrorResponse> | undefined)?.error
+  return typeof error === 'string'
+    ? error
+    : `Request failed with status ${status}`
+}
+
+/**
+ * Calls the Hono API under `/api`. Responses are typed from the `shared` contracts
+ * but not parsed at runtime (ADR 0008). Failed responses throw an {@link ApiError}.
+ */
+export const api = ofetch.create({
+  baseURL: '/api',
+  // Retrying is left to TanStack Query.
+  retry: 0,
+  onResponseError({ response }) {
+    throw new ApiError(errorMessage(response._data, response.status), response.status)
+  },
+})
