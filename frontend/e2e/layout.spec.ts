@@ -1,19 +1,7 @@
-import type { Page } from '@playwright/test'
 import { expect, test } from '@playwright/test'
+import { COLUMN_WIDTH, columnBox, ROUTES } from './utils/column'
 
-// Mirrors max-w-md on the column in App.vue.
-const COLUMN_WIDTH = 448
-
-// Every page in src/pages. Add new routes here.
-const routes = ['/']
-
-async function columnBox(page: Page) {
-  const box = await page.locator('[data-app-column]').boundingBox()
-  expect(box).not.toBeNull()
-  return box!
-}
-
-for (const route of routes) {
+for (const route of ROUTES) {
   // At a phone viewport this means the column fills the screen.
   test(`renders ${route} in a centred column, phone-width at most`, async ({ page }) => {
     await page.goto(route)

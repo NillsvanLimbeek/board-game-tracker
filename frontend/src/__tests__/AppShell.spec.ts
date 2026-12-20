@@ -1,28 +1,7 @@
 import type { VueWrapper } from '@vue/test-utils'
-import ui from '@nuxt/ui/vue-plugin'
-import { flushPromises, mount } from '@vue/test-utils'
+import { flushPromises } from '@vue/test-utils'
 import { afterEach, describe, expect, it } from 'vitest'
-import { createMemoryHistory, createRouter } from 'vue-router'
-import App from '../App.vue'
-import OverlayPage from './fixtures/OverlayPage.vue'
-
-async function mountApp() {
-  const router = createRouter({
-    history: createMemoryHistory(),
-    routes: [
-      { path: '/', component: OverlayPage },
-    ],
-  })
-  router.push('/')
-  await router.isReady()
-
-  return mount(App, {
-    attachTo: document.body,
-    global: {
-      plugins: [ui, router],
-    },
-  })
-}
+import { mountApp } from './utils/mount-app'
 
 describe('app shell', () => {
   let wrapper: VueWrapper | undefined

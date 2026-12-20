@@ -1,54 +1,14 @@
 import type { VueWrapper } from '@vue/test-utils'
 import type { Router } from 'vue-router'
-import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { defineComponent, h, nextTick, useTemplateRef } from 'vue'
-import { createRouter, createWebHistory, RouterView } from 'vue-router'
-import { useScrollRestoration } from '../use-scroll-restoration'
-
-const Page = defineComponent({
-  render: () => h('div', 'page'),
-})
-
-const Shell = defineComponent({
-  setup() {
-    useScrollRestoration(useTemplateRef<HTMLElement>('scroller'))
-    return () => h('div', { ref: 'scroller', id: 'scroller' }, h(RouterView))
-  },
-})
+import { nextTick } from 'vue'
+import { back, mountScrollShell, scroller } from './utils/scroll-shell'
 
 let router: Router
 let wrapper: VueWrapper | undefined
 
-function scroller() {
-  return document.querySelector<HTMLElement>('#scroller')!
-}
-
-async function back() {
-  router.back()
-  await new Promise(resolve => window.addEventListener('popstate', resolve, { once: true }))
-  await flushPromises()
-  await nextTick()
-}
-
 beforeEach(async () => {
-  window.history.replaceState(null, '', '/')
-  router = createRouter({
-    history: createWebHistory(),
-    routes: [
-      { path: '/', component: Page },
-      { path: '/a', component: Page },
-      { path: '/b', component: Page },
-    ],
-  })
-  router.push('/')
-  await router.isReady()
-  wrapper = mount(Shell, {
-    attachTo: document.body,
-    global: {
-      plugins: [router],
-    },
-  })
+  ({ router, wrapper } = await mountScrollShell())
 })
 
 afterEach(() => {
@@ -75,10 +35,10 @@ describe('useScrollRestoration', () => {
     await router.push('/b')
     await nextTick()
 
-    await back()
+    await back(router)
     expect(scroller().scrollTop).toBe(250)
 
-    await back()
+    await back(router)
     expect(scroller().scrollTop).toBe(400)
   })
 })
