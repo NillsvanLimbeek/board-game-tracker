@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
-import { COLUMN_WIDTH, columnBox, ROUTES } from './utils/column'
+import { COLUMN_WIDTH, columnBox } from './utils/column'
+import { ROUTES } from './utils/routes'
 
 for (const route of ROUTES) {
   // At a phone viewport this means the column fills the screen.
@@ -31,22 +32,22 @@ test('shows the dark background around the column', { tag: '@desktop' }, async (
 })
 
 test('keeps fixed elements inside the column, even when the page scrolls', async ({ page }) => {
-  const BAR_HEIGHT = 64
+  const barHeight = 64
   await page.goto('/')
 
   // Stand-ins for a bottom bar and a full-screen overlay rendered by a page.
-  await page.evaluate((barHeight) => {
+  await page.evaluate((height) => {
     const content = document.querySelector('[data-app-content]')!
     const spacer = document.createElement('div')
     spacer.style.height = '3000px'
     const bar = document.createElement('div')
     bar.dataset.testid = 'fixed-bar'
-    bar.style.cssText = `position: fixed; left: 0; right: 0; bottom: 0; height: ${barHeight}px;`
+    bar.style.cssText = `position: fixed; left: 0; right: 0; bottom: 0; height: ${height}px;`
     const overlay = document.createElement('div')
     overlay.dataset.testid = 'fixed-overlay'
     overlay.style.cssText = 'position: fixed; inset: 0;'
     content.append(spacer, bar, overlay)
-  }, BAR_HEIGHT)
+  }, barHeight)
 
   const scrollTop = await page.locator('[data-app-content]').evaluate((el) => {
     el.scrollTop = 1500
@@ -60,9 +61,9 @@ test('keeps fixed elements inside the column, even when the page scrolls', async
 
   expect(bar).toEqual({
     x: column.x,
-    y: column.height - BAR_HEIGHT,
+    y: column.height - barHeight,
     width: column.width,
-    height: BAR_HEIGHT,
+    height: barHeight,
   })
   expect(overlay).toEqual(column)
 })

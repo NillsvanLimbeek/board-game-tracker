@@ -1,14 +1,11 @@
 import type { ListGamesResponse } from 'shared'
 import { queryOptions, useQuery } from '@tanstack/vue-query'
+import { GAMES_QUERY_KEY } from '@/lib/constants/query'
 import { api } from './client'
-
-export const gameKeys = {
-  all: ['games'] as const,
-}
 
 export function gamesQuery() {
   return queryOptions({
-    queryKey: gameKeys.all,
+    queryKey: GAMES_QUERY_KEY,
     queryFn: () => api<ListGamesResponse>('/games'),
   })
 }

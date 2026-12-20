@@ -8,6 +8,11 @@ export class ApiError extends Error {
   constructor(message: string, readonly status: number) {
     super(message)
   }
+
+  /** A 4xx: the request itself was rejected, so sending it again won't help. */
+  get isClientError() {
+    return this.status >= 400 && this.status < 500
+  }
 }
 
 function errorMessage(body: unknown, status: number) {

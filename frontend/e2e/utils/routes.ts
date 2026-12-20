@@ -1,0 +1,2 @@
+// Every page in src/pages. Add new routes here.
+export const ROUTES = ['/']
