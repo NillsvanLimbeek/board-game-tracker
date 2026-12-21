@@ -13,6 +13,7 @@ declare module 'vue' {
   export interface GlobalComponents {
     BottomBar: typeof import('./src/components/BottomBar.vue')['default']
     GameRow: typeof import('./src/components/game-row/GameRow.vue')['default']
+    LibraryHeader: typeof import('./src/components/library-header/LibraryHeader.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']
     UApp: typeof import('./../node_modules/.pnpm/@nuxt+ui@4.13.2_b77aec88bcbd29ada69cec30b86866fb/node_modules/@nuxt/ui/dist/runtime/components/App.vue')['default']

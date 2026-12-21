@@ -1,4 +1,3 @@
-import type { VueWrapper } from '@vue/test-utils'
 import type { ListGamesResponse } from 'shared'
 import type { Mock } from 'vitest'
 import ui from '@nuxt/ui/vue-plugin'
@@ -9,19 +8,15 @@ import { createMemoryHistory, createRouter } from 'vue-router'
 import { createQueryClient } from '@/api/query-client'
 import IndexPage from '@/pages/index.vue'
 import { jsonResponse } from './fetch'
+import { libraryCount } from './mount-library-header'
 
 /** Games in the shape `GET /api/games` returns, one per name. */
 export function gamesNamed(...names: string[]): ListGamesResponse {
   return names.map((name, index) => ({ id: index + 1, name, difficulty: null }))
 }
 
-/**
- * Mounts the dashboard on `/`, with the API answering `GET /api/games` with `games`.
- * Resolves once the Games have been fetched and rendered.
- */
-export async function mountDashboard(fetchMock: Mock<typeof fetch>, games: ListGamesResponse) {
-  fetchMock.mockResolvedValue(jsonResponse(games))
-
+/** Mounts the dashboard on `/`, without waiting for the Games to load. */
+async function mountIndexPage() {
   const router = createRouter({
     history: createMemoryHistory(),
     routes: [
@@ -31,7 +26,7 @@ export async function mountDashboard(fetchMock: Mock<typeof fetch>, games: ListG
   router.push('/')
   await router.isReady()
 
-  const wrapper = mount(IndexPage, {
+  return mount(IndexPage, {
     global: {
       plugins: [
         ui,
@@ -45,6 +40,16 @@ export async function mountDashboard(fetchMock: Mock<typeof fetch>, games: ListG
       ],
     },
   })
+}
+
+/**
+ * Mounts the dashboard on `/`, with the API answering `GET /api/games` with `games`.
+ * Resolves once the Games have been fetched and rendered.
+ */
+export async function mountDashboard(fetchMock: Mock<typeof fetch>, games: ListGamesResponse) {
+  fetchMock.mockResolvedValue(jsonResponse(games))
+
+  const wrapper = await mountIndexPage()
   await vi.waitFor(() => {
     if (libraryCount(wrapper) === undefined)
       throw new Error('The Library has not loaded yet')
@@ -53,15 +58,29 @@ export async function mountDashboard(fetchMock: Mock<typeof fetch>, games: ListG
   return wrapper
 }
 
-type Dashboard = Awaited<ReturnType<typeof mountDashboard>>
+/** Mounts the dashboard on `/` with `GET /api/games` never answering, so the Library stays loading. */
+export async function mountLoadingDashboard(fetchMock: Mock<typeof fetch>) {
+  fetchMock.mockReturnValue(new Promise(() => {}))
 
-/** The header's count of Games shown ("3 games"), or undefined before the Library loads. */
-export function libraryCount(wrapper: VueWrapper) {
-  const count = wrapper.find('[data-testid="library-count"]')
-  return count.exists()
-    ? count.text()
-    : undefined
+  const wrapper = await mountIndexPage()
+  await flushPromises()
+  return wrapper
 }
+
+/** Mounts the dashboard on `/` with `GET /api/games` failing with a client error, which is not retried. */
+export async function mountFailedDashboard(fetchMock: Mock<typeof fetch>) {
+  fetchMock.mockResolvedValue(jsonResponse({ error: 'Not found' }, 404))
+
+  const wrapper = await mountIndexPage()
+  await vi.waitFor(() => {
+    if (fetchMock.mock.calls.length === 0)
+      throw new Error('The Library has not been requested yet')
+  })
+  await flushPromises()
+  return wrapper
+}
+
+type Dashboard = Awaited<ReturnType<typeof mountDashboard>>
 
 /** The Game names in the order the dashboard lists them. */
 export function listedNames(wrapper: Dashboard) {

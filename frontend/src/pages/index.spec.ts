@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { gamesNamed, libraryCount, listedNames, mountDashboard, tileColor } from '@/lib/test-utils/mount-dashboard'
+import { gamesNamed, listedNames, mountDashboard, mountFailedDashboard, mountLoadingDashboard, tileColor } from '@/lib/test-utils/mount-dashboard'
+import { addGameButton, libraryCount } from '@/lib/test-utils/mount-library-header'
 
 const fetchMock = vi.fn<typeof fetch>()
 
@@ -29,12 +30,6 @@ describe('dashboard', () => {
 
     expect(wrapper.find('h1').text()).toBe('Library')
     expect(libraryCount(wrapper)).toBe('3 games')
-  })
-
-  it('counts a single Game as "1 game"', async () => {
-    const wrapper = await mountDashboard(fetchMock, gamesNamed('Cascadia'))
-
-    expect(libraryCount(wrapper)).toBe('1 game')
   })
 
   it('shows each Game with a tile holding its first letter', async () => {
@@ -83,6 +78,33 @@ describe('dashboard', () => {
     const wrapper = await mountDashboard(fetchMock, gamesNamed('Cascadia'))
 
     expect(wrapper.text()).not.toContain('Add your first game')
+  })
+
+  it('offers adding a Game from the header once the Library has Games', async () => {
+    const wrapper = await mountDashboard(fetchMock, gamesNamed('Cascadia'))
+
+    expect(addGameButton(wrapper).exists()).toBe(true)
+    expect(addGameButton(wrapper).text()).toBe('Add')
+  })
+
+  it('leaves adding a Game to the empty Library\'s invitation, not the header', async () => {
+    const wrapper = await mountDashboard(fetchMock, [])
+
+    expect(addGameButton(wrapper).exists()).toBe(false)
+  })
+
+  it('offers adding a Game from the header while the Library loads', async () => {
+    const wrapper = await mountLoadingDashboard(fetchMock)
+
+    expect(libraryCount(wrapper)).toBeUndefined()
+    expect(addGameButton(wrapper).exists()).toBe(true)
+  })
+
+  it('offers adding a Game from the header when the Library fails to load', async () => {
+    const wrapper = await mountFailedDashboard(fetchMock)
+
+    expect(libraryCount(wrapper)).toBeUndefined()
+    expect(addGameButton(wrapper).exists()).toBe(true)
   })
 
   it('shows a bottom bar with the current Library tab and no Campaigns tab', async () => {

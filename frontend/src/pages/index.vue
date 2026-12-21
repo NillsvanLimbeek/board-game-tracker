@@ -11,14 +11,7 @@ const sortedGames = computed(() =>
 
 <template>
   <main class="px-5 pt-12 pb-28">
-    <header class="mb-6 flex items-baseline justify-between gap-4">
-      <h1 class="display">
-        <span class="after:text-yours after:content-['.']">Library</span>
-      </h1>
-      <p v-if="games" data-testid="library-count" class="text-muted">
-        {{ sortedGames.length }} {{ sortedGames.length === 1 ? 'game' : 'games' }}
-      </p>
-    </header>
+    <LibraryHeader :game-count="games?.length" />
 
     <!-- Adding Games comes in a later ticket; until then the button does nothing. -->
     <div v-if="games?.length === 0" class="flex flex-col items-center pt-16">
