@@ -12,6 +12,10 @@ _Avoid_: Shelf, collection
 A board game in the **Library**. Print-and-play games are ordinary **Games**, at most carrying a **Tag** that says so.
 _Avoid_: Title, box, print-and-play game
 
+**Cover**:
+An optional photo of a **Game**'s box, at most one per **Game**.
+_Avoid_: Cover photo, box art, image, thumbnail
+
 **Tag**:
 A label chosen by hand and attached to any number of **Games**, used to filter the **Library** (e.g. "Print & play", "Co-op", "Campaign"). A **Tag** carries no meaning for the app: a "Campaign" **Tag** implies no tracking.
 _Avoid_: Category, label, type
