@@ -2,7 +2,7 @@ import type { VueWrapper } from '@vue/test-utils'
 import type { Router } from 'vue-router'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { nextTick } from 'vue'
-import { back, mountScrollShell, scroller } from './utils/scroll-shell'
+import { back, mountScrollShell, scroller } from '@/lib/test-utils/scroll-shell'
 
 let router: Router
 let wrapper: VueWrapper | undefined

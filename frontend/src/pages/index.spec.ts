@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { gamesNamed, libraryCount, listedNames, mountDashboard, tileColor } from './utils/mount-dashboard'
+import { gamesNamed, libraryCount, listedNames, mountDashboard, tileColor } from '@/lib/test-utils/mount-dashboard'
 
 const fetchMock = vi.fn<typeof fetch>()
 

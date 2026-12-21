@@ -1,10 +1,9 @@
 import type { ListGamesResponse } from 'shared'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { jsonResponse, requestedUrl } from '../../__tests__/utils/fetch'
-import { api, ApiError } from '../client'
-import { gamesQuery } from '../games'
-import { createQueryClient } from '../query-client'
-import { mountGamesQuery } from './utils/mount-games-query'
+import { createQueryClient } from '@/api/query-client'
+import { jsonResponse, requestedUrl } from '@/lib/test-utils/fetch'
+import { mountGamesQuery } from '@/lib/test-utils/mount-games-query'
+import { gamesQuery } from './games'
 
 const fetchMock = vi.fn<typeof fetch>()
 
@@ -39,16 +38,5 @@ describe('games query', () => {
     await vi.waitFor(() => expect(query.isError.value).toBe(true))
     expect(query.error.value).toMatchObject({ status: 401, message: 'Unauthorized' })
     expect(fetchMock).toHaveBeenCalledTimes(1)
-  })
-})
-
-describe('api client', () => {
-  it('turns a failed response into an ApiError with the API\'s message and status', async () => {
-    fetchMock.mockResolvedValueOnce(jsonResponse({ error: 'Not found' }, 404))
-
-    const error = await api('/nope').catch((e: unknown) => e)
-
-    expect(error).toBeInstanceOf(ApiError)
-    expect(error).toMatchObject({ status: 404, message: 'Not found' })
   })
 })

@@ -2,7 +2,7 @@ import type { Router } from 'vue-router'
 import { flushPromises, mount } from '@vue/test-utils'
 import { defineComponent, h, nextTick, useTemplateRef } from 'vue'
 import { createRouter, createWebHistory, RouterView } from 'vue-router'
-import { useScrollRestoration } from '../../use-scroll-restoration'
+import { useScrollRestoration } from '@/composables/use-scroll-restoration'
 
 const Page = defineComponent({
   render: () => h('div', 'page'),

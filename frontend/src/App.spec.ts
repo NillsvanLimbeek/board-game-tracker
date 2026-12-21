@@ -1,7 +1,7 @@
 import type { VueWrapper } from '@vue/test-utils'
 import { flushPromises } from '@vue/test-utils'
 import { afterEach, describe, expect, it } from 'vitest'
-import { mountApp } from './utils/mount-app'
+import { mountApp } from '@/lib/test-utils/mount-app'
 
 describe('app shell', () => {
   let wrapper: VueWrapper | undefined

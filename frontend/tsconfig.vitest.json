@@ -12,6 +12,6 @@
   },
   // Override to include only test files and clear exclusions.
   // Application code imported in tests is automatically included via module resolution.
-  "include": ["src/**/__tests__/**/*", "env.d.ts"],
+  "include": ["src/**/*.spec.ts", "src/lib/test-utils/**/*", "env.d.ts"],
   "exclude": []
 }
