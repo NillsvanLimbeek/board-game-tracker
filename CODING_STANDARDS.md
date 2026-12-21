@@ -11,7 +11,7 @@
 | Types / interfaces | `PascalCase` |
 | API route segments | `kebab-case` |
 
-- Component files (`.vue`) and their specs take the component's name: `AppShell.vue`, `AppShell.spec.ts`. Every other file is `kebab-case`, composables included (`use-scroll-restoration.ts`). Names a tool fixes (`__tests__`, `README.md`, `index.vue` under `pages/`) keep their tool's form, and their specs follow it: `pages/index.vue` is tested by `index.spec.ts`.
+- Component files (`.vue`) and their specs take the component's name: `AppShell.vue`, `AppShell.spec.ts`. Every other file is `kebab-case`, composables included (`use-scroll-restoration.ts`). Names a tool fixes (`README.md`, `index.vue` under `pages/`) keep their tool's form, and their specs follow it: `pages/index.vue` is tested by `index.spec.ts`.
 - Constants are module-level values fixed at write time, such as limits and config (`MAX_RETRIES`). Other `const` bindings are variables: `camelCase`.
 - Valibot schemas are `PascalCase` with a `Schema` suffix (`GameSchema`), beside the type inferred from them (`Game`).
 
@@ -23,12 +23,38 @@ These stay where they are:
 
 - A component's props and emits types, inside the component.
 - API contracts, in `shared/` (ADR 0008), each inferred type beside its schema.
-- Test-only values, in the test's `utils/` folder (see _Spec files hold only tests_). Standalone scripts (`backend/scripts/`) keep theirs at the top of the script.
+- Test-only values, in `src/lib/test-utils/` (see _Spec files hold only tests_). Standalone scripts (`backend/scripts/`) keep theirs at the top of the script.
+
+## Components
+
+Pages compose; components hold the markup. Extract every piece of template that names a thing in the UI (a row, a tile, a card, an empty state) into its own component under `src/components/` (laid out as in _Specs sit beside their unit_), named for that thing, even when only one page uses it. A lone element with a few classes stays inline.
+
+A `v-for` body is the clearest case: the parent keeps the loop, and the item becomes a component that takes the item as a prop.
+
+```vue
+<GameRow v-for="game in sortedGames" :key="game.id" :game="game" />
+```
 
 ## Tests
+
+### Specs sit beside their unit
+
+Each component lives in a `kebab-case` folder named after it, with its spec beside it:
+
+```
+components/game-row/
+  GameRow.vue
+  GameRow.spec.ts
+```
+
+Composables and other modules take the same layout when they get their first spec (`composables/use-scroll-restoration/use-scroll-restoration.ts`).
+
+Pages keep their place, because `vue-router/vite` turns every `.vue` file under `src/pages/` into a route and every folder into a path segment. A page's spec sits beside it: `pages/index.vue`, `pages/index.spec.ts`.
+
+End-to-end tests live in `frontend/e2e/`.
 
 ### Spec files hold only tests
 
 A spec file reads as a list of behaviours: `describe` and `it` blocks, the hooks around them, and the test state they share (`vi.fn()` mocks, stubs set up in `beforeEach`), so a reader sees what each test runs under.
 
-Helpers that build inputs, mount components or inspect results live in a `utils/` folder inside the same `__tests__/` folder (`frontend/e2e/utils/` for Playwright), and the spec imports them. Helpers used by tests in more than one folder live in `frontend/src/__tests__/utils/`.
+Helpers that build inputs, mount components or inspect results live in `src/lib/test-utils/`, one `kebab-case` file per concern (`mount-dashboard.ts`), and the spec imports them. Every spec draws from this one folder, so check it for an existing helper before writing a new one. Test-only components (fixtures) go in `src/lib/test-utils/fixtures/`. Playwright helpers live in `frontend/e2e/utils/`.
