@@ -1,0 +1,146 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { button, field, fieldError, fillIn, waitForFieldError } from '@/lib/test-utils/form'
+import { stubGamesApi } from '@/lib/test-utils/games-api'
+import { addToLibrary, mountAddGame, waitForAdded } from '@/lib/test-utils/mount-add-game'
+import { listedNames } from '@/lib/test-utils/mount-dashboard'
+import { libraryCount } from '@/lib/test-utils/mount-library-header'
+import { currentPath } from '@/lib/test-utils/router'
+
+const fetchMock = vi.fn<typeof fetch>()
+
+beforeEach(() => {
+  fetchMock.mockReset()
+  vi.stubGlobal('fetch', fetchMock)
+})
+
+afterEach(() => {
+  vi.unstubAllGlobals()
+  document.body.innerHTML = ''
+})
+
+describe('add game page', () => {
+  it('adds a Game with only a name and shows it is in the Library', async () => {
+    const api = stubGamesApi(fetchMock, ['Cascadia'])
+    const wrapper = await mountAddGame()
+
+    await fillIn(wrapper, 'Name', '  Wingspan ')
+    await addToLibrary(wrapper)
+    await waitForAdded(wrapper)
+
+    expect(api.created).toEqual([
+      { name: 'Wingspan', difficulty: null },
+    ])
+    expect(wrapper.get('h1').text()).toBe('Wingspan is in your library!')
+    expect(wrapper.get('[data-testid="game-tile"]').text()).toBe('W')
+    expect(wrapper.text()).toContain('Game 2')
+  })
+
+  it('goes back to the Library, which lists the new Game in alphabetical order', async () => {
+    stubGamesApi(fetchMock, ['Brass', 'Cascadia'])
+    const wrapper = await mountAddGame()
+
+    await fillIn(wrapper, 'Name', 'Cartographers')
+    await addToLibrary(wrapper)
+    await waitForAdded(wrapper)
+    expect(wrapper.text()).toContain('Game 3')
+    await button(wrapper, 'Back to the library').trigger('click')
+
+    expect(await currentPath(wrapper)).toBe('/')
+    expect(listedNames(wrapper)).toEqual(['Brass', 'Cartographers', 'Cascadia'])
+    expect(libraryCount(wrapper)).toBe('3 games')
+  })
+
+  it.each([
+    ['2,4', 2.4],
+    ['2.4', 2.4],
+    ['1', 1],
+    ['5,00', 5],
+    ['3.87', 3.87],
+  ])('adds a Game with Difficulty %s as %d', async (typed, difficulty) => {
+    const api = stubGamesApi(fetchMock)
+    const wrapper = await mountAddGame()
+
+    await fillIn(wrapper, 'Name', 'Wingspan')
+    await fillIn(wrapper, 'Difficulty', typed)
+    await addToLibrary(wrapper)
+    await waitForAdded(wrapper)
+
+    expect(api.created).toEqual([
+      { name: 'Wingspan', difficulty },
+    ])
+  })
+
+  it.each([
+    '0,99',
+    '5.01',
+    '2.345',
+    'heavy',
+    '2,4,1',
+  ])('rejects Difficulty %s', async (typed) => {
+    const api = stubGamesApi(fetchMock)
+    const wrapper = await mountAddGame()
+
+    await fillIn(wrapper, 'Name', 'Wingspan')
+    await fillIn(wrapper, 'Difficulty', typed)
+    await addToLibrary(wrapper)
+
+    expect(await waitForFieldError(wrapper, 'Difficulty')).toMatch(/from 1 to 5|two decimals/)
+    expect(api.created).toEqual([])
+  })
+
+  it.each(['', '   '])('does not add a Game with a blank name (%j)', async (typed) => {
+    const api = stubGamesApi(fetchMock)
+    const wrapper = await mountAddGame()
+
+    await fillIn(wrapper, 'Name', typed)
+    await addToLibrary(wrapper)
+
+    expect(await waitForFieldError(wrapper, 'Name')).toBe('Enter a name')
+    expect(api.created).toEqual([])
+  })
+
+  it('flags a name already in the Library, ignoring case, while typing', async () => {
+    stubGamesApi(fetchMock, ['Cascadia'])
+    const wrapper = await mountAddGame()
+
+    await field(wrapper, 'Name').setValue('cascadia')
+
+    expect(await waitForFieldError(wrapper, 'Name')).toBe('This Game is already in your library')
+  })
+
+  it('does not flag a name no other Game has', async () => {
+    stubGamesApi(fetchMock, ['Cascadia'])
+    const wrapper = await mountAddGame()
+
+    await fillIn(wrapper, 'Name', 'Cascadia Landmarks')
+    await vi.waitFor(() => expect(fieldError(wrapper, 'Name')).toBeUndefined())
+  })
+
+  it('shows the same error and stays open when the API reports the name is taken', async () => {
+    const api = stubGamesApi(fetchMock, ['Cascadia'])
+    const wrapper = await mountAddGame()
+    api.addElsewhere('Wingspan')
+
+    await fillIn(wrapper, 'Name', 'Wingspan')
+    await addToLibrary(wrapper)
+
+    expect(await waitForFieldError(wrapper, 'Name')).toBe('This Game is already in your library')
+    expect(api.created).toEqual([
+      { name: 'Wingspan', difficulty: null },
+    ])
+    expect(await currentPath(wrapper)).toBe('/games/new')
+    expect(wrapper.find('[data-testid="game-added"]').exists()).toBe(false)
+  })
+
+  it('closes without saving and without asking', async () => {
+    const api = stubGamesApi(fetchMock, ['Cascadia'])
+    const wrapper = await mountAddGame()
+
+    await fillIn(wrapper, 'Name', 'Wingspan')
+    await button(wrapper, 'Close').trigger('click')
+
+    expect(await currentPath(wrapper)).toBe('/')
+    expect(api.created).toEqual([])
+    expect(listedNames(wrapper)).toEqual(['Cascadia'])
+  })
+})

@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX `games_name_lower_unique` ON `games` (lower("name"));

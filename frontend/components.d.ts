@@ -11,13 +11,20 @@ export {}
 /* prettier-ignore */
 declare module 'vue' {
   export interface GlobalComponents {
+    ActionFooter: typeof import('./src/components/action-footer/ActionFooter.vue')['default']
+    AddGameForm: typeof import('./src/components/add-game-form/AddGameForm.vue')['default']
     BottomBar: typeof import('./src/components/BottomBar.vue')['default']
+    GameAdded: typeof import('./src/components/game-added/GameAdded.vue')['default']
     GameRow: typeof import('./src/components/game-row/GameRow.vue')['default']
+    GameTile: typeof import('./src/components/game-tile/GameTile.vue')['default']
     LibraryHeader: typeof import('./src/components/library-header/LibraryHeader.vue')['default']
+    LibraryText: typeof import('./src/components/library-text/LibraryText.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']
     UApp: typeof import('./../node_modules/.pnpm/@nuxt+ui@4.13.2_b77aec88bcbd29ada69cec30b86866fb/node_modules/@nuxt/ui/dist/runtime/components/App.vue')['default']
     UButton: typeof import('./../node_modules/.pnpm/@nuxt+ui@4.13.2_b77aec88bcbd29ada69cec30b86866fb/node_modules/@nuxt/ui/dist/runtime/components/Button.vue')['default']
-    UContainer: typeof import('./../node_modules/.pnpm/@nuxt+ui@4.13.2_b77aec88bcbd29ada69cec30b86866fb/node_modules/@nuxt/ui/dist/runtime/components/Container.vue')['default']
+    UForm: typeof import('./../node_modules/.pnpm/@nuxt+ui@4.13.2_b77aec88bcbd29ada69cec30b86866fb/node_modules/@nuxt/ui/dist/runtime/components/Form.vue')['default']
+    UFormField: typeof import('./../node_modules/.pnpm/@nuxt+ui@4.13.2_b77aec88bcbd29ada69cec30b86866fb/node_modules/@nuxt/ui/dist/runtime/components/FormField.vue')['default']
+    UInput: typeof import('./../node_modules/.pnpm/@nuxt+ui@4.13.2_b77aec88bcbd29ada69cec30b86866fb/node_modules/@nuxt/ui/dist/runtime/components/Input.vue')['default']
   }
 }

@@ -1,4 +1,5 @@
 import type { ApiErrorResponse } from 'shared'
+import { HTTPException } from 'hono/http-exception'
 import { createApp } from './app'
 import { gamesRoute } from './routes/games'
 
@@ -9,6 +10,9 @@ const app = createApp()
 app.notFound(c => c.json<ApiErrorResponse>({ error: 'Not found' }, 404))
 
 app.onError((err, c) => {
+  // Thrown by Hono itself for requests it can't read, such as malformed JSON (400).
+  if (err instanceof HTTPException)
+    return c.json<ApiErrorResponse>({ error: err.message }, err.status)
   console.error(err)
   return c.json<ApiErrorResponse>({ error: 'Internal server error' }, 500)
 })

@@ -17,7 +17,7 @@
         <rect x="9" y="4" width="4" height="16" rx="1" />
         <path d="m15.5 5.5 3.9-1 3 14.5-3.9 1z" />
       </svg>
-      <span class="text-sm font-semibold">Library</span>
+      <span class="text-sm font-semibold capitalize">library</span>
     </RouterLink>
   </nav>
 </template>

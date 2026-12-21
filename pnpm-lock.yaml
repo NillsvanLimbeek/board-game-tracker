@@ -102,6 +102,9 @@ importers:
       tailwindcss:
         specifier: ^4.3.5
         version: 4.3.5
+      valibot:
+        specifier: ^1.6.0
+        version: 1.6.0(typescript@6.0.3)
       vue:
         specifier: rc
         version: 3.6.0-rc.20(typescript@6.0.3)

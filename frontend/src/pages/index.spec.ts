@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { gamesNamed, listedNames, mountDashboard, mountFailedDashboard, mountLoadingDashboard, tileColor } from '@/lib/test-utils/mount-dashboard'
+import { addFirstGameButton, gamesNamed, listedNames, mountDashboard, mountFailedDashboard, mountLoadingDashboard, tileColor } from '@/lib/test-utils/mount-dashboard'
 import { addGameButton, libraryCount } from '@/lib/test-utils/mount-library-header'
+import { currentPath } from '@/lib/test-utils/router'
 
 const fetchMock = vi.fn<typeof fetch>()
 
@@ -25,10 +26,10 @@ describe('dashboard', () => {
     ])
   })
 
-  it('heads the list with "Library" and the number of Games shown', async () => {
+  it('heads the list with "library" and the number of Games shown', async () => {
     const wrapper = await mountDashboard(fetchMock, gamesNamed('Cascadia', 'Brass', 'Spirit Island'))
 
-    expect(wrapper.find('h1').text()).toBe('Library')
+    expect(wrapper.find('h1').text()).toBe('library')
     expect(libraryCount(wrapper)).toBe('3 games')
   })
 
@@ -71,7 +72,7 @@ describe('dashboard', () => {
 
     expect(libraryCount(wrapper)).toBe('0 games')
     expect(listedNames(wrapper)).toEqual([])
-    expect(wrapper.find('button').text()).toBe('Add your first game')
+    expect(addFirstGameButton(wrapper).exists()).toBe(true)
   })
 
   it('does not invite adding a first Game once the Library has Games', async () => {
@@ -107,11 +108,27 @@ describe('dashboard', () => {
     expect(addGameButton(wrapper).exists()).toBe(true)
   })
 
+  it('opens the add page from the header\'s Add button', async () => {
+    const wrapper = await mountDashboard(fetchMock, gamesNamed('Cascadia'))
+
+    await addGameButton(wrapper).trigger('click')
+
+    expect(await currentPath(wrapper)).toBe('/games/new')
+  })
+
+  it('opens the add page from the empty Library\'s invitation', async () => {
+    const wrapper = await mountDashboard(fetchMock, [])
+
+    await addFirstGameButton(wrapper).trigger('click')
+
+    expect(await currentPath(wrapper)).toBe('/games/new')
+  })
+
   it('shows a bottom bar with the current Library tab and no Campaigns tab', async () => {
     const wrapper = await mountDashboard(fetchMock, gamesNamed('Cascadia'))
 
     const tabs = wrapper.findAll('nav a')
-    expect(tabs.map(tab => tab.text())).toEqual(['Library'])
+    expect(tabs.map(tab => tab.text())).toEqual(['library'])
     expect(tabs[0]!.attributes('href')).toBe('/')
     expect(tabs[0]!.attributes('aria-current')).toBe('page')
     expect(wrapper.find('nav').text()).not.toContain('Campaigns')

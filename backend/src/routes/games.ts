@@ -1,17 +1,39 @@
-import type { Game, ListGamesResponse } from 'shared'
+import type { ApiErrorResponse, CreateGameResponse, Game, ListGamesResponse } from 'shared'
+import { vValidator } from '@hono/valibot-validator'
+import { CreateGameRequestSchema } from 'shared'
 import { createApp } from '../app'
 import { createDb } from '../db'
 import { games } from '../db/schema'
 
+// `satisfies` on the literal also rejects columns the contract doesn't have.
+const GAME_COLUMNS = {
+  id: games.id,
+  name: games.name,
+  difficulty: games.difficulty,
+} satisfies Record<keyof Game, unknown>
+
 export const gamesRoute = createApp()
   .get('/', async (c) => {
     const db = createDb(c.env.DB)
-    // `satisfies` on the literal also rejects columns the contract doesn't have.
-    const columns = {
-      id: games.id,
-      name: games.name,
-      difficulty: games.difficulty,
-    } satisfies Record<keyof Game, unknown>
-    const body: ListGamesResponse = await db.select(columns).from(games)
+    const body: ListGamesResponse = await db.select(GAME_COLUMNS).from(games)
     return c.json(body)
   })
+  .post(
+    '/',
+    vValidator('json', CreateGameRequestSchema, (result, c) => {
+      if (!result.success)
+        return c.json<ApiErrorResponse>({ error: result.issues[0].message }, 400)
+    }),
+    async (c) => {
+      const { name, difficulty } = c.req.valid('json')
+      const db = createDb(c.env.DB)
+      // The unique index on lower(name) turns a duplicate into no row, in one statement.
+      const [created]: CreateGameResponse[] = await db.insert(games)
+        .values({ name, difficulty: difficulty ?? null })
+        .onConflictDoNothing()
+        .returning(GAME_COLUMNS)
+      if (!created)
+        return c.json<ApiErrorResponse>({ error: `${name} is already in your library` }, 409)
+      return c.json(created, 201)
+    },
+  )

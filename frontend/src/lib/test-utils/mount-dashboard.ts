@@ -4,11 +4,13 @@ import ui from '@nuxt/ui/vue-plugin'
 import { VueQueryPlugin } from '@tanstack/vue-query'
 import { flushPromises, mount } from '@vue/test-utils'
 import { vi } from 'vitest'
-import { createMemoryHistory, createRouter } from 'vue-router'
 import { createQueryClient } from '@/api/query-client'
 import IndexPage from '@/pages/index.vue'
 import { jsonResponse } from './fetch'
+import StubPage from './fixtures/StubPage.vue'
+import { button } from './form'
 import { libraryCount } from './mount-library-header'
+import { routerOn } from './router'
 
 /** Games in the shape `GET /api/games` returns, one per name. */
 export function gamesNamed(...names: string[]): ListGamesResponse {
@@ -17,14 +19,10 @@ export function gamesNamed(...names: string[]): ListGamesResponse {
 
 /** Mounts the dashboard on `/`, without waiting for the Games to load. */
 async function mountIndexPage() {
-  const router = createRouter({
-    history: createMemoryHistory(),
-    routes: [
-      { path: '/', component: IndexPage },
-    ],
-  })
-  router.push('/')
-  await router.isReady()
+  const router = await routerOn('/', [
+    { path: '/', component: IndexPage },
+    { path: '/games/new', component: StubPage },
+  ])
 
   return mount(IndexPage, {
     global: {
@@ -81,6 +79,11 @@ export async function mountFailedDashboard(fetchMock: Mock<typeof fetch>) {
 }
 
 type Dashboard = Awaited<ReturnType<typeof mountDashboard>>
+
+/** The empty Library's button for adding a first Game. */
+export function addFirstGameButton(wrapper: Dashboard) {
+  return button(wrapper, 'Add your first game')
+}
 
 /** The Game names in the order the dashboard lists them. */
 export function listedNames(wrapper: Dashboard) {

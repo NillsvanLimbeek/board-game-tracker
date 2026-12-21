@@ -13,10 +13,10 @@ const sortedGames = computed(() =>
   <main class="px-5 pt-12 pb-28">
     <LibraryHeader :game-count="games?.length" />
 
-    <!-- Adding Games comes in a later ticket; until then the button does nothing. -->
     <div v-if="games?.length === 0" class="flex flex-col items-center pt-16">
       <UButton
         label="Add your first game"
+        to="/games/new"
         size="xl"
         color="neutral"
         class="rounded-2xl bg-yours px-8 py-5 text-xl font-semibold text-bg hover:bg-house"

@@ -5,7 +5,7 @@ describe('library header', () => {
   it('heads the Library with its title and the number of Games', () => {
     const wrapper = mountLibraryHeader(3)
 
-    expect(wrapper.find('h1').text()).toBe('Library')
+    expect(wrapper.find('h1').text()).toBe('library')
     expect(libraryCount(wrapper)).toBe('3 games')
   })
 

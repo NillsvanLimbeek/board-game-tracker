@@ -1,0 +1,123 @@
+<script setup lang="ts">
+import type { FormError, FormSubmitEvent } from '@nuxt/ui'
+import type { Game } from 'shared'
+import type * as v from 'valibot'
+import type { AddGameFormState } from '@/lib/add-game-form'
+import { reactive, ref, useTemplateRef } from 'vue'
+import { ApiError } from '@/api/client'
+import { useCreateGameMutation } from '@/api/games'
+import { AddGameFormSchema } from '@/lib/add-game-form'
+import { DUPLICATE_GAME_MESSAGE } from '@/lib/constants/games'
+
+const props = defineProps<{
+  /** The Library as cached, to flag a taken name while typing; the API has the final say. */
+  games?: Game[]
+}>()
+
+const emit = defineEmits<{
+  added: [game: Game]
+  close: []
+}>()
+
+// Card-coloured fields with the "yours" yellow ring while focused, as in the design,
+// and the error ring while invalid. Used with variant="none", which brings no ring of its own.
+const inputUi = { base: 'rounded-2xl bg-card py-4 ring-2 ring-transparent focus-visible:ring-yours aria-invalid:ring-error' }
+
+const state = reactive<AddGameFormState>({ name: '', difficulty: '' })
+const form = useTemplateRef('form')
+const saveFailed = ref(false)
+const { mutateAsync: createGame } = useCreateGameMutation()
+
+function isTaken(name: string) {
+  const wanted = name.trim().toLowerCase()
+  return props.games?.some(game => game.name.toLowerCase() === wanted) ?? false
+}
+
+function validate(state: Partial<AddGameFormState>): FormError[] {
+  return isTaken(state.name ?? '')
+    ? [
+        { name: 'name', message: DUPLICATE_GAME_MESSAGE },
+      ]
+    : []
+}
+
+async function onSubmit(event: FormSubmitEvent<v.InferOutput<typeof AddGameFormSchema>>) {
+  saveFailed.value = false
+  try {
+    emit('added', await createGame(event.data))
+  }
+  catch (error) {
+    if (error instanceof ApiError && error.status === 409) {
+      form.value?.setErrors([
+        { name: 'name', message: DUPLICATE_GAME_MESSAGE },
+      ], 'name')
+    }
+    else {
+      saveFailed.value = true
+    }
+  }
+}
+</script>
+
+<template>
+  <UForm
+    ref="form"
+    :schema="AddGameFormSchema"
+    :state="state"
+    :validate="validate"
+    class="flex min-h-full flex-col"
+    @submit="onSubmit"
+  >
+    <div class="flex-1 px-5 pt-6 pb-8">
+      <UButton
+        aria-label="Close"
+        color="neutral"
+        variant="soft"
+        class="mb-6 size-12 justify-center rounded-2xl bg-raised text-text hover:bg-card"
+        @click="emit('close')"
+      >
+        <svg aria-hidden="true" viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+          <path d="M6 6l12 12M18 6 6 18" />
+        </svg>
+      </UButton>
+
+      <p class="label text-muted uppercase">
+        Add a game
+      </p>
+      <h1 class="display mb-8">
+        The basics
+      </h1>
+
+      <div class="flex flex-col gap-6">
+        <UFormField label="Name" name="name" eager-validation :ui="{ label: 'label uppercase text-muted' }">
+          <UInput v-model="state.name" autocomplete="off" size="xl" :ui="inputUi" variant="none" class="w-full" />
+          <template #error="{ error }">
+            <LibraryText v-if="error" :text="String(error)" />
+          </template>
+        </UFormField>
+
+        <UFormField
+          label="Difficulty"
+          name="difficulty"
+          help="1 is light, 5 is heavy. Decimals are fine."
+          :ui="{ label: 'label uppercase text-muted' }"
+        >
+          <UInput v-model="state.difficulty" inputmode="decimal" autocomplete="off" size="xl" :ui="inputUi" variant="none" class="w-full">
+            <template #trailing>
+              <span class="font-semibold text-muted">/ 5</span>
+            </template>
+          </UInput>
+        </UFormField>
+      </div>
+    </div>
+
+    <ActionFooter type="submit">
+      <template #above>
+        <p v-if="saveFailed" role="alert" class="mb-3 text-center text-stamp">
+          Couldn't add the Game. Try again.
+        </p>
+      </template>
+      Add to <span class="capitalize">library</span>
+    </ActionFooter>
+  </UForm>
+</template>

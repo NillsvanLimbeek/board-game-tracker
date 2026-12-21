@@ -1,0 +1,147 @@
+import { openAddPage } from './utils/add-game'
+import { expect, test } from './utils/test'
+
+test.describe('with Games in the Library', () => {
+  test.use({
+    library: ['Brass', 'Cascadia'],
+  })
+
+  test('adds a Game with only a name and lists it back in the Library', async ({ page }) => {
+    await openAddPage(page)
+
+    await page.getByLabel('Name').fill('Cartographers')
+    await page.getByRole('button', { name: 'Add to library' }).click()
+
+    await expect(page.getByRole('heading', { name: 'Cartographers is in your library!' })).toBeVisible()
+    await expect(page.getByText('Game 3')).toBeVisible()
+    await expect(page.getByTestId('game-tile')).toHaveText('C')
+
+    await page.getByRole('button', { name: 'Back to the library' }).click()
+
+    await expect(page).toHaveURL('/')
+    await expect(page.getByTestId('library-count')).toHaveText('3 games')
+    await expect(page.getByTestId('game-name')).toHaveText([
+      'Brass',
+      'Cartographers',
+      'Cascadia',
+    ])
+  })
+
+  test('adds a Game with a Difficulty written with a comma', async ({ page, request }) => {
+    await openAddPage(page)
+
+    await page.getByLabel('Name').fill('Wingspan')
+    await page.getByLabel('Difficulty').fill('2,4')
+    await page.getByRole('button', { name: 'Add to library' }).click()
+
+    await expect(page.getByRole('heading', { name: 'Wingspan is in your library!' })).toBeVisible()
+    const games = await (await request.get('/api/games')).json()
+    expect(games).toContainEqual(expect.objectContaining({ name: 'Wingspan', difficulty: 2.4 }))
+  })
+
+  test('rejects a Difficulty above 5 without adding the Game', async ({ page, request }) => {
+    await openAddPage(page)
+
+    await page.getByLabel('Name').fill('Wingspan')
+    await page.getByLabel('Difficulty').fill('5.5')
+    await page.getByRole('button', { name: 'Add to library' }).click()
+
+    await expect(page.getByText('Enter a number from 1 to 5')).toBeVisible()
+    await expect(page).toHaveURL('/games/new')
+    expect(await (await request.get('/api/games')).json()).toHaveLength(2)
+  })
+
+  test('flags a name already in the Library while typing', async ({ page }) => {
+    await openAddPage(page)
+
+    await page.getByLabel('Name').fill('cascadia')
+
+    await expect(page.getByText('This Game is already in your library')).toBeVisible()
+  })
+
+  test('closes without saving and without asking', async ({ page, request }) => {
+    await openAddPage(page)
+
+    await page.getByLabel('Name').fill('Wingspan')
+    await page.getByRole('button', { name: 'Close' }).click()
+
+    await expect(page).toHaveURL('/')
+    await expect(page.getByTestId('game-name')).toHaveText(['Brass', 'Cascadia'])
+    expect(await (await request.get('/api/games')).json()).toHaveLength(2)
+  })
+})
+
+test('opens the add page from the empty Library\'s invitation', async ({ page }) => {
+  await page.goto('/')
+
+  await page.getByRole('link', { name: 'Add your first game' }).click()
+
+  await expect(page).toHaveURL('/games/new')
+  await expect(page.getByRole('heading', { name: 'The basics' })).toBeVisible()
+})
+
+test.describe('POST /api/games', () => {
+  test.use({
+    library: ['Cascadia'],
+  })
+
+  test('creates a Game with a trimmed name and returns it with 201', async ({ request }) => {
+    const response = await request.post('/api/games', {
+      data: { name: '  Wingspan  ', difficulty: 2.45 },
+    })
+
+    expect(response.status()).toBe(201)
+    expect(await response.json()).toEqual({ id: 2, name: 'Wingspan', difficulty: 2.45 })
+  })
+
+  test('rejects a name already taken, ignoring case, with 409', async ({ request }) => {
+    const response = await request.post('/api/games', {
+      data: { name: 'CASCADIA' },
+    })
+
+    expect(response.status()).toBe(409)
+    expect(await response.json()).toEqual({
+      error: expect.any(String),
+    })
+  })
+
+  for (const [description, data] of [
+    [
+      'a blank name',
+      { name: '   ' },
+    ],
+    [
+      'a missing name',
+      { difficulty: 2 },
+    ],
+    [
+      'a Difficulty below 1',
+      { name: 'Wingspan', difficulty: 0.5 },
+    ],
+    [
+      'a Difficulty with three decimals',
+      { name: 'Wingspan', difficulty: 2.345 },
+    ],
+  ] as const) {
+    test(`rejects ${description} with 400`, async ({ request }) => {
+      const response = await request.post('/api/games', { data })
+
+      expect(response.status()).toBe(400)
+      expect(await response.json()).toEqual({
+        error: expect.any(String),
+      })
+    })
+  }
+
+  test('rejects a malformed body with 400', async ({ request }) => {
+    const response = await request.post('/api/games', {
+      headers: { 'content-type': 'application/json' },
+      data: '{"name": ',
+    })
+
+    expect(response.status()).toBe(400)
+    expect(await response.json()).toEqual({
+      error: expect.any(String),
+    })
+  })
+})
