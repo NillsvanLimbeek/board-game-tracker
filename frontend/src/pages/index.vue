@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useGamesQuery } from '@/api/games'
-import { tileColorClass } from '@/lib/tile-color'
 
 const { data: games } = useGamesQuery()
 
@@ -32,22 +31,7 @@ const sortedGames = computed(() =>
     </div>
 
     <ul v-else class="flex flex-col gap-3">
-      <li
-        v-for="game in sortedGames"
-        :key="game.id"
-        data-testid="game-row"
-        class="flex items-center gap-4 rounded-2xl bg-card p-3"
-      >
-        <span
-          data-testid="game-tile"
-          aria-hidden="true"
-          class="grid size-16 shrink-0 place-items-center rounded-xl font-display text-3xl text-bg"
-          :class="tileColorClass(game.name)"
-        >
-          {{ game.name.charAt(0).toUpperCase() }}
-        </span>
-        <span data-testid="game-name" class="min-w-0 truncate text-lg font-semibold">{{ game.name }}</span>
-      </li>
+      <GameRow v-for="game in sortedGames" :key="game.id" :game="game" />
     </ul>
   </main>
 

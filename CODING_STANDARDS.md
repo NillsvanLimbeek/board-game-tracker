@@ -35,6 +35,8 @@ A `v-for` body is the clearest case: the parent keeps the loop, and the item bec
 <GameRow v-for="game in sortedGames" :key="game.id" :game="game" />
 ```
 
+Every component under `src/components/` is registered globally (Nuxt UI's Vite plugin, which also keeps `components.d.ts` up to date), so templates use it by name with no import.
+
 ## Tests
 
 ### Specs sit beside their unit
@@ -45,12 +47,11 @@ Each component lives in a `kebab-case` folder named after it, with its spec besi
 components/game-row/
   GameRow.vue
   GameRow.spec.ts
-  index.ts
 ```
 
 Composables and other modules take the same layout when they get their first spec (`composables/use-scroll-restoration/use-scroll-restoration.ts`).
 
-Each folder has an `index.ts` barrel that re-exports its module, so the rest of the app imports the folder: `@/components/game-row`, `@/api/games`. Components are re-exported by name (`export { default as GameRow } from './GameRow.vue'`), modules wholesale (`export * from './games'`). The spec beside the module imports the module file itself (`./GameRow.vue`).
+Each module folder has an `index.ts` barrel (`export * from './games'`), so the rest of the app imports the folder: `@/api/games`. The spec beside the module imports the module file itself (`./games`). Component folders have no barrel, since components are global (see _Components_); a component's spec imports it from its file (`./GameRow.vue`).
 
 Pages keep their place, because `vue-router/vite` turns every `.vue` file under `src/pages/` into a route and every folder into a path segment. A page's spec sits beside it: `pages/index.vue`, `pages/index.spec.ts`.
 
