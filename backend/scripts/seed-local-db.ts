@@ -20,7 +20,7 @@ const SAMPLE_GAMES = [
   { name: 'Brass: Birmingham', difficulty: 3.87 },
   { name: 'Arkham Horror: The Card Game', difficulty: 3.47 },
   { name: 'Sprawlopolis', difficulty: 1.59 },
-  { name: 'sky team', difficulty: 2.0 },
+  { name: 'Sky team', difficulty: 2.0 },
   { name: 'Ark Nova', difficulty: 3.77 },
   { name: '7 Wonders Duel', difficulty: 2.22 },
   { name: 'Hanabi', difficulty: 1.7 },

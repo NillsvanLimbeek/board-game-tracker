@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { gamesNamed, listedNames, mountDashboard, tileColor } from './utils/mount-dashboard'
+import { gamesNamed, libraryCount, listedNames, mountDashboard, tileColor } from './utils/mount-dashboard'
 
 const fetchMock = vi.fn<typeof fetch>()
 
@@ -28,13 +28,13 @@ describe('dashboard', () => {
     const wrapper = await mountDashboard(fetchMock, gamesNamed('Cascadia', 'Brass', 'Spirit Island'))
 
     expect(wrapper.find('h1').text()).toBe('Library')
-    expect(wrapper.find('[data-testid="library-count"]').text()).toBe('3 games')
+    expect(libraryCount(wrapper)).toBe('3 games')
   })
 
   it('counts a single Game as "1 game"', async () => {
     const wrapper = await mountDashboard(fetchMock, gamesNamed('Cascadia'))
 
-    expect(wrapper.find('[data-testid="library-count"]').text()).toBe('1 game')
+    expect(libraryCount(wrapper)).toBe('1 game')
   })
 
   it('shows each Game with a tile holding its first letter', async () => {
@@ -74,8 +74,8 @@ describe('dashboard', () => {
   it('invites adding a first Game when the Library is empty', async () => {
     const wrapper = await mountDashboard(fetchMock, [])
 
-    expect(wrapper.find('[data-testid="library-count"]').text()).toBe('0 games')
-    expect(wrapper.findAll('[data-testid="game-row"]')).toHaveLength(0)
+    expect(libraryCount(wrapper)).toBe('0 games')
+    expect(listedNames(wrapper)).toEqual([])
     expect(wrapper.find('button').text()).toBe('Add your first game')
   })
 

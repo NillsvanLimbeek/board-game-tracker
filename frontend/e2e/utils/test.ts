@@ -4,8 +4,8 @@ import { test as base } from '@playwright/test'
 
 const BACKEND_DIR = fileURLToPath(new URL('../../../backend', import.meta.url))
 
-/** Empties local D1 and adds a Game for each of `names` (backend/scripts/reset-local-db.ts). */
-export function resetLocalDb(names: string[]) {
+/** Runs backend/scripts/reset-local-db.ts: empties local D1 and adds a Game per name. */
+function runResetScript(names: string[]) {
   execFileSync('node', ['scripts/reset-local-db.ts', ...names], {
     cwd: BACKEND_DIR,
     stdio: ['ignore', 'ignore', 'inherit'],
@@ -23,7 +23,7 @@ export const test = base.extend<{ library: string[], freshDb: void }>({
   ],
   freshDb: [
     async ({ library }, use) => {
-      resetLocalDb(library)
+      runResetScript(library)
       await use()
     },
     { auto: true },

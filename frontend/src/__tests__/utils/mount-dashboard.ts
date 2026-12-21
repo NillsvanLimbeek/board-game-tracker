@@ -1,3 +1,4 @@
+import type { VueWrapper } from '@vue/test-utils'
 import type { ListGamesResponse } from 'shared'
 import type { Mock } from 'vitest'
 import ui from '@nuxt/ui/vue-plugin'
@@ -45,7 +46,7 @@ export async function mountDashboard(fetchMock: Mock<typeof fetch>, games: ListG
     },
   })
   await vi.waitFor(() => {
-    if (wrapper.find('[data-testid="library-count"]').exists() === false)
+    if (libraryCount(wrapper) === undefined)
       throw new Error('The Library has not loaded yet')
   })
   await flushPromises()
@@ -53,6 +54,14 @@ export async function mountDashboard(fetchMock: Mock<typeof fetch>, games: ListG
 }
 
 type Dashboard = Awaited<ReturnType<typeof mountDashboard>>
+
+/** The header's count of Games shown ("3 games"), or undefined before the Library loads. */
+export function libraryCount(wrapper: VueWrapper) {
+  const count = wrapper.find('[data-testid="library-count"]')
+  return count.exists()
+    ? count.text()
+    : undefined
+}
 
 /** The Game names in the order the dashboard lists them. */
 export function listedNames(wrapper: Dashboard) {

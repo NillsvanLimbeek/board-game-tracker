@@ -3,17 +3,18 @@
 // them at the remote database.
 import { execFileSync } from 'node:child_process'
 import process from 'node:process'
+import { fileURLToPath } from 'node:url'
 import { getTableName, is } from 'drizzle-orm'
 import { SQLiteTable } from 'drizzle-orm/sqlite-core'
 import * as schema from '../../src/db/schema.ts'
 
+// Resolved from this file, so the scripts work whatever directory they're run from.
+const BACKEND_DIR = fileURLToPath(new URL('../..', import.meta.url))
 // The state the frontend's Vite plugin shares (see frontend/vite.config.ts).
 const LOCAL_STATE_DIR = '.wrangler/state'
 
-export interface SeedGame {
-  name: string
-  difficulty?: number | null
-}
+/** A row to insert into `games`, typed from the schema so the two can't drift apart. */
+export type SeedGame = Pick<typeof schema.games.$inferInsert, 'name' | 'difficulty'>
 
 /** Exits if any option (such as `--remote`) is passed: these scripts only touch local D1. */
 export function refuseOptions(script: string, args: string[]) {
@@ -29,7 +30,7 @@ function sqlString(value: string) {
 }
 
 /** Empties every table in local D1, then adds `games` with ids from 1. */
-export function resetLocalDb(games: SeedGame[] = []) {
+export function resetLocalDb(games: SeedGame[]) {
   const tables = Object.values(schema)
     .filter(value => is(value, SQLiteTable))
     .map(table => getTableName(table))
@@ -59,6 +60,7 @@ export function resetLocalDb(games: SeedGame[] = []) {
       statements.join('; '),
     ],
     {
+      cwd: BACKEND_DIR,
       stdio: ['ignore', 'ignore', 'inherit'],
       env: { ...process.env, WRANGLER_HIDE_BANNER: 'true' },
     },

@@ -11,7 +11,7 @@
 | Types / interfaces | `PascalCase` |
 | API route segments | `kebab-case` |
 
-- Component files (`.vue`) and their specs take the component's name: `AppShell.vue`, `AppShell.spec.ts`. Every other file is `kebab-case`, composables included (`use-scroll-restoration.ts`). Names a tool fixes (`__tests__`, `README.md`, `index.vue` under `pages/`) keep their tool's form.
+- Component files (`.vue`) and their specs take the component's name: `AppShell.vue`, `AppShell.spec.ts`. Every other file is `kebab-case`, composables included (`use-scroll-restoration.ts`). Names a tool fixes (`__tests__`, `README.md`, `index.vue` under `pages/`) keep their tool's form, and their specs follow it: `pages/index.vue` is tested by `index.spec.ts`.
 - Constants are module-level values fixed at write time, such as limits and config (`MAX_RETRIES`). Other `const` bindings are variables: `camelCase`.
 - Valibot schemas are `PascalCase` with a `Schema` suffix (`GameSchema`), beside the type inferred from them (`Game`).
 
