@@ -32,6 +32,17 @@
    */
   --color-game: #ef8251;
 
+  /*
+   * Letter tiles: a Game's tile takes one of these, picked from a hash of its name
+   * (see lib/tile-color.ts). Dark text sits on all of them.
+   */
+  --color-tile-green: #7fdc9f;
+  --color-tile-blue: #84b6ff;
+  --color-tile-violet: #c3a5ff;
+  --color-tile-yellow: #ffd86b;
+  --color-tile-orange: #f59a6c;
+  --color-tile-pink: #ff9cc8;
+
   /* Type. Rules text never goes below 16px. */
   --font-display: "Lilita One", ui-rounded, system-ui, sans-serif;
   --font-sans: "Lexend Variable", ui-sans-serif, system-ui, sans-serif;

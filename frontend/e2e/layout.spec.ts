@@ -1,6 +1,6 @@
-import { expect, test } from '@playwright/test'
 import { COLUMN_WIDTH, columnBox } from './utils/column'
 import { ROUTES } from './utils/routes'
+import { expect, test } from './utils/test'
 
 for (const route of ROUTES) {
   // At a phone viewport this means the column fills the screen.

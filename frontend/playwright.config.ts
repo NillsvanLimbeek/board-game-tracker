@@ -25,8 +25,13 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   /* Retry on CI only */
   retries: process.env.CI ? 2 : 0,
-  /* Opt out of parallel tests on CI. */
-  workers: process.env.CI ? 1 : undefined,
+  /*
+   * One test at a time: every test starts by emptying the local D1 database that the
+   * dev server uses (see e2e/utils/test.ts), so parallel tests would wipe each other's data.
+   */
+  workers: 1,
+  /* Applies migrations to local D1 once, before any test resets it. */
+  globalSetup: './e2e/global-setup.ts',
   /* Reporter to use. See https://playwright.dev/docs/test-reporters */
   reporter: 'html',
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */

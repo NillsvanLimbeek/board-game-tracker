@@ -1,9 +1,9 @@
 import type { ListGamesResponse } from 'shared'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { jsonResponse, requestedUrl } from '../../__tests__/utils/fetch'
 import { api, ApiError } from '../client'
 import { gamesQuery } from '../games'
 import { createQueryClient } from '../query-client'
-import { jsonResponse, requestedUrl } from './utils/fetch'
 import { mountGamesQuery } from './utils/mount-games-query'
 
 const fetchMock = vi.fn<typeof fetch>()

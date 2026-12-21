@@ -11,6 +11,8 @@
     "db:flatten": "node scripts/flatten-migrations.ts",
     "db:migrate:local": "pnpm db:flatten && wrangler d1 migrations apply DB --local",
     "db:migrate:remote": "pnpm db:flatten && wrangler d1 migrations apply DB --remote",
+    "db:reset:local": "node scripts/reset-local-db.ts",
+    "db:seed:local": "node scripts/seed-local-db.ts",
     "db:studio": "drizzle-kit studio"
   },
   "dependencies": {

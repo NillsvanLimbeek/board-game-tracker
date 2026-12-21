@@ -6,6 +6,8 @@
     "module": "preserve",
     "moduleResolution": "bundler",
     "types": ["node"],
+    // Scripts run under Node's type stripping, which needs the .ts in relative imports.
+    "allowImportingTsExtensions": true,
     "noEmit": true
   },
   "include": ["drizzle.config.*", "scripts/**/*"]
