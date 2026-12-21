@@ -13,7 +13,10 @@ const sortedGames = computed(() =>
   <main class="px-5 pt-12 pb-28">
     <LibraryHeader :game-count="games?.length" />
 
-    <div v-if="games?.length === 0" class="flex flex-col items-center pt-16">
+    <div
+      v-if="games?.length === 0"
+      class="flex flex-col items-center pt-16"
+    >
       <UButton
         label="Add your first game"
         to="/games/new"
@@ -23,8 +26,15 @@ const sortedGames = computed(() =>
       />
     </div>
 
-    <ul v-else class="flex flex-col gap-3">
-      <GameRow v-for="game in sortedGames" :key="game.id" :game="game" />
+    <ul
+      v-else
+      class="flex flex-col gap-3"
+    >
+      <GameRow
+        v-for="game in sortedGames"
+        :key="game.id"
+        :game="game"
+      />
     </ul>
   </main>
 

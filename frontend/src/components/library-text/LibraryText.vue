@@ -14,8 +14,14 @@ const parts = computed(() => props.text.split(/\b(library)\b/))
 </script>
 
 <template>
-  <template v-for="(part, index) in parts" :key="index">
-    <span v-if="index % 2 === 1" class="capitalize">{{ part }}</span>
+  <template
+    v-for="(part, index) in parts"
+    :key="index"
+  >
+    <span
+      v-if="index % 2 === 1"
+      class="capitalize"
+    >{{ part }}</span>
     <template v-else>
       {{ part }}
     </template>

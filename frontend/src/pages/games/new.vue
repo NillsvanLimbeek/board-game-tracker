@@ -9,7 +9,7 @@ const { data: games } = useGamesQuery()
 const added = ref<Game>()
 
 /** Back to the page this was opened from, or to the Library when it was opened directly. */
-function backToLibrary() {
+function backToLibrary(): void {
   if (router.options.history.state.back)
     router.back()
   else
@@ -18,6 +18,16 @@ function backToLibrary() {
 </script>
 
 <template>
-  <GameAdded v-if="added" :game="added" :game-count="games?.length" @back="backToLibrary" />
-  <AddGameForm v-else :games="games" @added="added = $event" @close="backToLibrary" />
+  <GameAdded
+    v-if="added"
+    :game="added"
+    :game-count="games?.length"
+    @back="backToLibrary"
+  />
+  <AddGameForm
+    v-else
+    :games="games"
+    @added="added = $event"
+    @close="backToLibrary"
+  />
 </template>

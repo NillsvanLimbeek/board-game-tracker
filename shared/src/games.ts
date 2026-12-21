@@ -16,7 +16,7 @@ export const ListGamesResponseSchema = v.array(GameSchema)
 export type ListGamesResponse = v.InferOutput<typeof ListGamesResponseSchema>
 
 /** At most two decimals, like BoardGameGeek weights (allowing for float error: 2.3 * 100 is 229.99…). */
-function hasAtMostTwoDecimals(value: number) {
+function hasAtMostTwoDecimals(value: number): boolean {
   return Math.abs(value * 100 - Math.round(value * 100)) < 1e-9
 }
 

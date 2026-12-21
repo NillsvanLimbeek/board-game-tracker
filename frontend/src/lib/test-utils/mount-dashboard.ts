@@ -1,3 +1,4 @@
+import type { DOMWrapper, VueWrapper } from '@vue/test-utils'
 import type { ListGamesResponse } from 'shared'
 import type { Mock } from 'vitest'
 import ui from '@nuxt/ui/vue-plugin'
@@ -18,7 +19,7 @@ export function gamesNamed(...names: string[]): ListGamesResponse {
 }
 
 /** Mounts the dashboard on `/`, without waiting for the Games to load. */
-async function mountIndexPage() {
+async function mountIndexPage(): Promise<VueWrapper> {
   const router = await routerOn('/', [
     { path: '/', component: IndexPage },
     { path: '/games/new', component: StubPage },
@@ -44,7 +45,7 @@ async function mountIndexPage() {
  * Mounts the dashboard on `/`, with the API answering `GET /api/games` with `games`.
  * Resolves once the Games have been fetched and rendered.
  */
-export async function mountDashboard(fetchMock: Mock<typeof fetch>, games: ListGamesResponse) {
+export async function mountDashboard(fetchMock: Mock<typeof fetch>, games: ListGamesResponse): Promise<VueWrapper> {
   fetchMock.mockResolvedValue(jsonResponse(games))
 
   const wrapper = await mountIndexPage()
@@ -57,7 +58,7 @@ export async function mountDashboard(fetchMock: Mock<typeof fetch>, games: ListG
 }
 
 /** Mounts the dashboard on `/` with `GET /api/games` never answering, so the Library stays loading. */
-export async function mountLoadingDashboard(fetchMock: Mock<typeof fetch>) {
+export async function mountLoadingDashboard(fetchMock: Mock<typeof fetch>): Promise<VueWrapper> {
   fetchMock.mockReturnValue(new Promise(() => {}))
 
   const wrapper = await mountIndexPage()
@@ -66,7 +67,7 @@ export async function mountLoadingDashboard(fetchMock: Mock<typeof fetch>) {
 }
 
 /** Mounts the dashboard on `/` with `GET /api/games` failing with a client error, which is not retried. */
-export async function mountFailedDashboard(fetchMock: Mock<typeof fetch>) {
+export async function mountFailedDashboard(fetchMock: Mock<typeof fetch>): Promise<VueWrapper> {
   fetchMock.mockResolvedValue(jsonResponse({ error: 'Not found' }, 404))
 
   const wrapper = await mountIndexPage()
@@ -78,20 +79,18 @@ export async function mountFailedDashboard(fetchMock: Mock<typeof fetch>) {
   return wrapper
 }
 
-type Dashboard = Awaited<ReturnType<typeof mountDashboard>>
-
 /** The empty Library's button for adding a first Game. */
-export function addFirstGameButton(wrapper: Dashboard) {
+export function addFirstGameButton(wrapper: VueWrapper): DOMWrapper<Element> {
   return button(wrapper, 'Add your first game')
 }
 
 /** The Game names in the order the dashboard lists them. */
-export function listedNames(wrapper: Dashboard) {
+export function listedNames(wrapper: VueWrapper): string[] {
   return wrapper.findAll('[data-testid="game-name"]').map(name => name.text())
 }
 
 /** The theme colour class (`bg-tile-*`) on the letter tile of the Game called `name`. */
-export function tileColor(wrapper: Dashboard, name: string) {
+export function tileColor(wrapper: VueWrapper, name: string): string | undefined {
   const row = wrapper.findAll('[data-testid="game-row"]')
     .find(row => row.find('[data-testid="game-name"]').text() === name)
   if (!row)

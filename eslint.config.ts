@@ -13,6 +13,15 @@ export default antfu(
     ],
   },
   {
+    rules: {
+      'vue/max-attributes-per-line': 'error',
+      'ts/explicit-function-return-type': [
+        'error',
+        { allowExpressions: true },
+      ],
+    },
+  },
+  {
     ...pluginPlaywright.configs['flat/recommended'],
     files: ['frontend/e2e/**/*.{test,spec}.{js,ts,jsx,tsx}'],
   },

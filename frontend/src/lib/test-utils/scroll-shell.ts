@@ -1,3 +1,4 @@
+import type { VueWrapper } from '@vue/test-utils'
 import type { Router } from 'vue-router'
 import { flushPromises, mount } from '@vue/test-utils'
 import { defineComponent, h, nextTick, useTemplateRef } from 'vue'
@@ -16,7 +17,7 @@ const Shell = defineComponent({
 })
 
 /** Mounts a shell that scrolls `#scroller` with `useScrollRestoration`, on `/` with routes `/a` and `/b`. */
-export async function mountScrollShell() {
+export async function mountScrollShell(): Promise<{ router: Router, wrapper: VueWrapper }> {
   window.history.replaceState(null, '', '/')
   const router = createRouter({
     history: createWebHistory(),
@@ -37,12 +38,12 @@ export async function mountScrollShell() {
   return { router, wrapper }
 }
 
-export function scroller() {
+export function scroller(): HTMLElement {
   return document.querySelector<HTMLElement>('#scroller')!
 }
 
 /** Goes back in history and waits until the scroll position has been restored. */
-export async function back(router: Router) {
+export async function back(router: Router): Promise<void> {
   router.back()
   await new Promise(resolve => window.addEventListener('popstate', resolve, { once: true }))
   await flushPromises()

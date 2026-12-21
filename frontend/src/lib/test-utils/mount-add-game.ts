@@ -18,7 +18,7 @@ const Host = defineComponent({
  * Opens the add page from the dashboard, as the app does: the dashboard loads the
  * Library first, then `/games/new` is pushed on top of it. Stub the API first.
  */
-export async function mountAddGame() {
+export async function mountAddGame(): Promise<VueWrapper> {
   const router = await routerOn('/', [
     { path: '/', component: IndexPage },
     { path: '/games/new', component: NewGamePage },
@@ -46,13 +46,13 @@ export async function mountAddGame() {
 }
 
 /** Submits the add form and lets the request and any navigation settle. */
-export async function addToLibrary(wrapper: VueWrapper) {
+export async function addToLibrary(wrapper: VueWrapper): Promise<void> {
   await wrapper.get('form').trigger('submit')
   await flushPromises()
 }
 
 /** Waits until the success screen shows that a Game was added. */
-export async function waitForAdded(wrapper: VueWrapper) {
+export async function waitForAdded(wrapper: VueWrapper): Promise<void> {
   await vi.waitFor(() => {
     if (!wrapper.find('[data-testid="game-added"]').exists())
       throw new Error('No Game added yet')

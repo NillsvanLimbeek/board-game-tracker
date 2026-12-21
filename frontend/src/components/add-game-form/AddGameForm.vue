@@ -28,7 +28,7 @@ const form = useTemplateRef('form')
 const saveFailed = ref(false)
 const { mutateAsync: createGame } = useCreateGameMutation()
 
-function isTaken(name: string) {
+function isTaken(name: string): boolean {
   const wanted = name.trim().toLowerCase()
   return props.games?.some(game => game.name.toLowerCase() === wanted) ?? false
 }
@@ -41,7 +41,7 @@ function validate(state: Partial<AddGameFormState>): FormError[] {
     : []
 }
 
-async function onSubmit(event: FormSubmitEvent<v.InferOutput<typeof AddGameFormSchema>>) {
+async function onSubmit(event: FormSubmitEvent<v.InferOutput<typeof AddGameFormSchema>>): Promise<void> {
   saveFailed.value = false
   try {
     emit('added', await createGame(event.data))
@@ -76,7 +76,15 @@ async function onSubmit(event: FormSubmitEvent<v.InferOutput<typeof AddGameFormS
         class="mb-6 size-12 justify-center rounded-2xl bg-raised text-text hover:bg-card"
         @click="emit('close')"
       >
-        <svg aria-hidden="true" viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          class="size-5"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.5"
+          stroke-linecap="round"
+        >
           <path d="M6 6l12 12M18 6 6 18" />
         </svg>
       </UButton>
@@ -89,10 +97,25 @@ async function onSubmit(event: FormSubmitEvent<v.InferOutput<typeof AddGameFormS
       </h1>
 
       <div class="flex flex-col gap-6">
-        <UFormField label="Name" name="name" eager-validation :ui="{ label: 'label uppercase text-muted' }">
-          <UInput v-model="state.name" autocomplete="off" size="xl" :ui="inputUi" variant="none" class="w-full" />
+        <UFormField
+          label="Name"
+          name="name"
+          eager-validation
+          :ui="{ label: 'label uppercase text-muted' }"
+        >
+          <UInput
+            v-model="state.name"
+            autocomplete="off"
+            size="xl"
+            :ui="inputUi"
+            variant="none"
+            class="w-full"
+          />
           <template #error="{ error }">
-            <LibraryText v-if="error" :text="String(error)" />
+            <LibraryText
+              v-if="error"
+              :text="String(error)"
+            />
           </template>
         </UFormField>
 
@@ -102,7 +125,15 @@ async function onSubmit(event: FormSubmitEvent<v.InferOutput<typeof AddGameFormS
           help="1 is light, 5 is heavy. Decimals are fine."
           :ui="{ label: 'label uppercase text-muted' }"
         >
-          <UInput v-model="state.difficulty" inputmode="decimal" autocomplete="off" size="xl" :ui="inputUi" variant="none" class="w-full">
+          <UInput
+            v-model="state.difficulty"
+            inputmode="decimal"
+            autocomplete="off"
+            size="xl"
+            :ui="inputUi"
+            variant="none"
+            class="w-full"
+          >
             <template #trailing>
               <span class="font-semibold text-muted">/ 5</span>
             </template>
@@ -113,7 +144,11 @@ async function onSubmit(event: FormSubmitEvent<v.InferOutput<typeof AddGameFormS
 
     <ActionFooter type="submit">
       <template #above>
-        <p v-if="saveFailed" role="alert" class="mb-3 text-center text-stamp">
+        <p
+          v-if="saveFailed"
+          role="alert"
+          class="mb-3 text-center text-stamp"
+        >
           Couldn't add the Game. Try again.
         </p>
       </template>

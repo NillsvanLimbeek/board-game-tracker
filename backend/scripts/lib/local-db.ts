@@ -17,7 +17,7 @@ const LOCAL_STATE_DIR = '.wrangler/state'
 export type SeedGame = Pick<typeof schema.games.$inferInsert, 'name' | 'difficulty'>
 
 /** Exits if any option (such as `--remote`) is passed: these scripts only touch local D1. */
-export function refuseOptions(script: string, args: string[]) {
+export function refuseOptions(script: string, args: string[]): void {
   const options = args.filter(arg => arg.startsWith('--'))
   if (options.length > 0) {
     console.error(`${script} only touches local D1 and takes no options, got: ${options.join(' ')}`)
@@ -25,12 +25,12 @@ export function refuseOptions(script: string, args: string[]) {
   }
 }
 
-function sqlString(value: string) {
+function sqlString(value: string): string {
   return `'${value.replaceAll('\'', '\'\'')}'`
 }
 
 /** Empties every table in local D1, then adds `games` with ids from 1. */
-export function resetLocalDb(games: SeedGame[]) {
+export function resetLocalDb(games: SeedGame[]): string[] {
   const tables = Object.values(schema)
     .filter(value => is(value, SQLiteTable))
     .map(table => getTableName(table))

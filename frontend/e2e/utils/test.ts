@@ -5,7 +5,7 @@ import { test as base } from '@playwright/test'
 const BACKEND_DIR = fileURLToPath(new URL('../../../backend', import.meta.url))
 
 /** Runs backend/scripts/reset-local-db.ts: empties local D1 and adds a Game per name. */
-function runResetScript(names: string[]) {
+function runResetScript(names: string[]): void {
   execFileSync('node', ['scripts/reset-local-db.ts', ...names], {
     cwd: BACKEND_DIR,
     stdio: ['ignore', 'ignore', 'inherit'],

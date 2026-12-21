@@ -23,7 +23,11 @@ useScrollRestoration(useTemplateRef<HTMLElement>('content'))
       data-app-column
       class="relative mx-auto h-dvh max-w-md transform-gpu overflow-hidden bg-bg"
     >
-      <div ref="content" data-app-content class="h-full overflow-y-auto overscroll-contain">
+      <div
+        ref="content"
+        data-app-content
+        class="h-full overflow-y-auto overscroll-contain"
+      >
         <RouterView />
       </div>
     </div>

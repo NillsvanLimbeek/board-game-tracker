@@ -1,21 +1,22 @@
+import type { UndefinedInitialQueryOptionsWithDataTag, UseMutationReturnType, UseQueryReturnType } from '@tanstack/vue-query'
 import type { CreateGameRequest, CreateGameResponse, ListGamesResponse } from 'shared'
 import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { api } from '@/api/client'
 import { GAMES_QUERY_KEY } from '@/lib/constants/query'
 
-export function gamesQuery() {
+export function gamesQuery(): UndefinedInitialQueryOptionsWithDataTag<ListGamesResponse, Error, ListGamesResponse, typeof GAMES_QUERY_KEY> {
   return queryOptions({
     queryKey: GAMES_QUERY_KEY,
     queryFn: () => api<ListGamesResponse>('/games'),
   })
 }
 
-export function useGamesQuery() {
+export function useGamesQuery(): UseQueryReturnType<ListGamesResponse, Error> {
   return useQuery(gamesQuery())
 }
 
 /** Adds a Game with `POST /api/games`. */
-export function useCreateGameMutation() {
+export function useCreateGameMutation(): UseMutationReturnType<CreateGameResponse, Error, CreateGameRequest, unknown> {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (body: CreateGameRequest) =>

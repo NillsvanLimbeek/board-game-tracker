@@ -10,12 +10,12 @@ import { useRouter } from 'vue-router'
  * - Push and replace navigations start the new page at the top.
  * - Back and forward navigations restore where you were on that history entry.
  */
-export function useScrollRestoration(scroller: Readonly<Ref<HTMLElement | null>>) {
+export function useScrollRestoration(scroller: Readonly<Ref<HTMLElement | null>>): void {
   const router = useRouter()
   const history = router.options.history
   const savedScrollTops = new Map<number, number>()
 
-  const historyPosition = () => history.state.position as number | undefined
+  const historyPosition = (): number | undefined => history.state.position as number | undefined
 
   // The history entry we're on. On back/forward the browser has already moved
   // to the new entry by the time the router hears about it, so track it here.

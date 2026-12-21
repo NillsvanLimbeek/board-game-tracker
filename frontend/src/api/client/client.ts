@@ -10,12 +10,12 @@ export class ApiError extends Error {
   }
 
   /** A 4xx: the request itself was rejected, so sending it again won't help. */
-  get isClientError() {
+  get isClientError(): boolean {
     return this.status >= 400 && this.status < 500
   }
 }
 
-function errorMessage(body: unknown, status: number) {
+function errorMessage(body: unknown, status: number): string {
   const error = (body as Partial<ApiErrorResponse> | undefined)?.error
   return typeof error === 'string'
     ? error

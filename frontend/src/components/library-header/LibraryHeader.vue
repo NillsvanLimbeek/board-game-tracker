@@ -11,7 +11,11 @@ defineProps<{
       <h1 class="display">
         <span class="capitalize after:text-yours after:content-['.']">library</span>
       </h1>
-      <p v-if="gameCount !== undefined" data-testid="library-count" class="text-muted">
+      <p
+        v-if="gameCount !== undefined"
+        data-testid="library-count"
+        class="text-muted"
+      >
         {{ gameCount }} {{ gameCount === 1 ? 'game' : 'games' }}
       </p>
     </div>
@@ -25,7 +29,15 @@ defineProps<{
       variant="outline"
       class="shrink-0 gap-2 rounded-2xl bg-card px-4 py-3 font-semibold text-text ring-2 ring-yours hover:bg-raised"
     >
-      <svg aria-hidden="true" viewBox="0 0 24 24" class="size-5 text-yours" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 24 24"
+        class="size-5 text-yours"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.5"
+        stroke-linecap="round"
+      >
         <path d="M12 5v14M5 12h14" />
       </svg>
       Add
