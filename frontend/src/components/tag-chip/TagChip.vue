@@ -20,14 +20,20 @@ const emit = defineEmits<{
     :aria-pressed="active"
     color="neutral"
     class="shrink-0 gap-2 rounded-2xl px-4 py-3 text-base font-semibold whitespace-nowrap"
-    :class="active ? 'bg-text text-bg hover:bg-text' : 'bg-card text-text hover:bg-raised'"
+    :class="{
+      'bg-text text-bg hover:bg-text': active,
+      'bg-card text-text hover:bg-raised': !active,
+    }"
     @click="emit('select')"
   >
     {{ label }}
     <span
       v-if="gameCount !== undefined"
       class="text-sm"
-      :class="active ? 'text-bg/70' : 'text-muted'"
+      :class="{
+        'text-bg/70': active,
+        'text-muted': !active,
+      }"
     >{{ gameCount }}</span>
   </UButton>
 </template>

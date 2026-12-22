@@ -51,6 +51,23 @@ interface Props {
 defineProps<Props>()
 ```
 
+### Dynamic classes use object syntax
+
+Bind conditional classes with Vue's object syntax: each key is a set of classes, each value the condition that applies it. An either/or gets one key per side. Classes that always apply go in the static `class`; a class computed by a function sits beside the object in an array.
+
+```vue
+<span
+  class="grid place-items-center"
+  :class="[
+    tileColorClass(name),
+    {
+      'size-44 text-8xl': size === 'hero',
+      'size-16 text-3xl': size === 'row',
+    },
+  ]"
+>
+```
+
 ## Backend routes
 
 Register each route as its own statement on a named app, with a blank line between routes, so each one reads on its own. Mounting sub-apps in `src/index.ts` works the same way (`app.route('/games', gamesRoute)`).
