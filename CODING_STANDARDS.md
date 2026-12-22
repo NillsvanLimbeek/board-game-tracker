@@ -15,9 +15,11 @@
 - Constants are module-level values fixed at write time, such as limits and config (`MAX_RETRIES`). Other `const` bindings are variables: `camelCase`.
 - Valibot schemas are `PascalCase` with a `Schema` suffix (`GameSchema`), beside the type inferred from them (`Game`).
 
-## Constants, types and utils
+## Constants, types, schemas and utils
 
 Each package keeps its constants in `src/lib/constants/`, its interfaces and type aliases in `src/lib/types/`, and its utils (plain functions, free of Vue state) in `src/lib/utils/`, one `kebab-case` file per concern (`lib/constants/query.ts`). Name each export so it reads on its own at the import site (`MAX_QUERY_RETRIES`, not `MAX_RETRIES`).
+
+Valibot schemas used by more than one file go in `src/lib/schemas/`, laid out the same way. A schema with a single user lives in that file.
 
 These stay where they are:
 

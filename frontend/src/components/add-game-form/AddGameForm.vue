@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import type { FormError, FormSubmitEvent } from '@nuxt/ui'
 import type { Game } from 'shared'
-import type * as v from 'valibot'
-import type { AddGameFormState } from '@/lib/add-game-form'
+import { CreateGameRequestSchema, DifficultySchema, TagNameSchema } from 'shared'
+import * as v from 'valibot'
 import { computed, reactive, ref, useTemplateRef } from 'vue'
 import { ApiError } from '@/api/client'
 import { useCreateGameMutation } from '@/api/games'
-import { AddGameFormSchema } from '@/lib/add-game-form'
 import { DUPLICATE_GAME_MESSAGE } from '@/lib/constants/games'
+import { parseDifficulty } from '@/lib/utils/difficulty'
 import { isSameName } from '@/lib/utils/names'
 import { tagsInUse } from '@/lib/utils/tags'
 
@@ -22,6 +22,18 @@ const emit = defineEmits<{
   added: [game: Game]
   close: []
 }>()
+
+/**
+ * The add form's fields as typed, checked with the `POST /api/games` rules: the
+ * Difficulty text is read as a number first. Outputs a valid request body.
+ */
+const AddGameFormSchema = v.object({
+  name: CreateGameRequestSchema.entries.name,
+  difficulty: v.pipe(v.string(), v.transform(parseDifficulty), DifficultySchema),
+  tags: v.array(TagNameSchema),
+})
+
+type AddGameFormState = v.InferInput<typeof AddGameFormSchema>
 
 // Card-coloured fields with the "yours" yellow ring while focused, as in the design,
 // and the error ring while invalid. Used with variant="none", which brings no ring of its own.
