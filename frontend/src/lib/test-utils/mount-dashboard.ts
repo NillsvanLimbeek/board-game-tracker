@@ -26,6 +26,7 @@ async function mountIndexPage(): Promise<VueWrapper> {
   ])
 
   return mount(IndexPage, {
+    attachTo: document.body,
     global: {
       plugins: [
         ui,
@@ -47,7 +48,11 @@ async function mountIndexPage(): Promise<VueWrapper> {
  */
 export async function mountDashboard(fetchMock: Mock<typeof fetch>, games: ListGamesResponse): Promise<VueWrapper> {
   fetchMock.mockResolvedValue(jsonResponse(games))
+  return mountLoadedDashboard()
+}
 
+/** Mounts the dashboard on `/` and resolves once the Games are rendered. Stub the API first. */
+export async function mountLoadedDashboard(): Promise<VueWrapper> {
   const wrapper = await mountIndexPage()
   await vi.waitFor(() => {
     if (libraryCount(wrapper) === undefined)

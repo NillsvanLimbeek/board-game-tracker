@@ -34,7 +34,7 @@ export async function waitForFieldError(wrapper: VueWrapper, label: string): Pro
 }
 
 /** The button whose text or accessible name is `name`. */
-export function button(wrapper: VueWrapper, name: string): DOMWrapper<Element> {
+export function button(wrapper: VueWrapper | DOMWrapper<Element>, name: string): DOMWrapper<Element> {
   const found = wrapper.findAll('button, a').find(el => el.text() === name || el.attributes('aria-label') === name)
   if (!found)
     throw new Error(`No button named ${name}`)

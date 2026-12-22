@@ -41,4 +41,15 @@ describe('useScrollRestoration', () => {
     await back(router)
     expect(scroller().scrollTop).toBe(400)
   })
+
+  it('leaves the scroll position alone when only the query changes', async () => {
+    scroller().scrollTop = 400
+
+    await router.push('/?sheet=1')
+    await nextTick()
+    expect(scroller().scrollTop).toBe(400)
+
+    await back(router)
+    expect(scroller().scrollTop).toBe(400)
+  })
 })

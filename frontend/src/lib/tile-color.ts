@@ -1,4 +1,4 @@
-import { TILE_COLOR_CLASSES } from '@/lib/constants/tile'
+import { TILE_COLOR_CLASSES, TILE_HIGHLIGHT_CLASSES } from '@/lib/constants/tile'
 
 /** 32-bit FNV-1a: a small, stable string hash. */
 function hash(text: string): number {
@@ -17,4 +17,9 @@ function hash(text: string): number {
  */
 export function tileColorClass(gameName: string): typeof TILE_COLOR_CLASSES[number] {
   return TILE_COLOR_CLASSES[hash(gameName.trim().toLowerCase()) % TILE_COLOR_CLASSES.length]!
+}
+
+/** The border and glow classes that highlight a Game in its tile colour. */
+export function tileHighlightClass(gameName: string): string {
+  return TILE_HIGHLIGHT_CLASSES[tileColorClass(gameName)]
 }

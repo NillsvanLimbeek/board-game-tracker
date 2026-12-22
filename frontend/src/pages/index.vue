@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useGamesQuery } from '@/api/games'
+import { useQuickActions } from '@/composables/use-quick-actions'
 
 const { data: games } = useGamesQuery()
+const { game: quickActionsGame, open: openQuickActions, close: closeQuickActions } = useQuickActions(games)
 
 const sortedGames = computed(() =>
   (games.value ?? []).slice().sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' })),
@@ -34,9 +36,15 @@ const sortedGames = computed(() =>
         v-for="game in sortedGames"
         :key="game.id"
         :game="game"
+        @quick-actions="openQuickActions(game)"
       />
     </ul>
   </main>
 
   <BottomBar />
+
+  <QuickActionsSheet
+    :game="quickActionsGame"
+    @close="closeQuickActions"
+  />
 </template>

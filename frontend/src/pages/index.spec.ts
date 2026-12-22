@@ -1,6 +1,11 @@
+import { onlineManager } from '@tanstack/vue-query'
+import { enableAutoUnmount, flushPromises } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { addFirstGameButton, gamesNamed, listedNames, mountDashboard, mountFailedDashboard, mountLoadingDashboard, tileColor } from '@/lib/test-utils/mount-dashboard'
+import { button } from '@/lib/test-utils/form'
+import { stubGamesApi } from '@/lib/test-utils/games-api'
+import { addFirstGameButton, gamesNamed, listedNames, mountDashboard, mountFailedDashboard, mountLoadedDashboard, mountLoadingDashboard, tileColor } from '@/lib/test-utils/mount-dashboard'
 import { addGameButton, libraryCount } from '@/lib/test-utils/mount-library-header'
+import { clickInSheet, deleteGame, openQuickActions, openSheet, pressEscape, quickActionsSheet, sheetButtons } from '@/lib/test-utils/quick-actions'
 import { currentPath } from '@/lib/test-utils/router'
 
 const fetchMock = vi.fn<typeof fetch>()
@@ -12,7 +17,13 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.unstubAllGlobals()
+  vi.useRealTimers()
+  onlineManager.setOnline(true)
+  document.body.innerHTML = ''
 })
+
+// Hooks run last to first, so this unmounts before the page is emptied above.
+enableAutoUnmount(afterEach)
 
 describe('dashboard', () => {
   it('lists the Games alphabetically, ignoring case', async () => {
@@ -132,5 +143,212 @@ describe('dashboard', () => {
     expect(tabs[0]!.attributes('href')).toBe('/')
     expect(tabs[0]!.attributes('aria-current')).toBe('page')
     expect(wrapper.find('nav').text()).not.toContain('Campaigns')
+  })
+})
+
+describe('quick actions sheet', () => {
+  it('opens from a Game\'s "⋯" button with that Game above its actions', async () => {
+    stubGamesApi(fetchMock, ['Brass', 'Cascadia'])
+    const wrapper = await mountLoadedDashboard()
+    expect(quickActionsSheet()).toBeUndefined()
+
+    await openQuickActions(wrapper, 'Cascadia')
+
+    const highlighted = openSheet().get('[data-testid="highlighted-game"]')
+    expect(highlighted.text()).toContain('Cascadia')
+    expect(highlighted.get('[data-testid="game-tile"]').text()).toBe('C')
+    expect(sheetButtons()).toEqual(['Delete game'])
+  })
+
+  it('highlights the Game in its tile colour', async () => {
+    stubGamesApi(fetchMock, ['Brass', 'Cascadia'])
+    const wrapper = await mountLoadedDashboard()
+
+    await openQuickActions(wrapper, 'Cascadia')
+
+    const color = tileColor(wrapper, 'Cascadia')!.replace('bg-', '')
+    expect(openSheet().get('[data-testid="highlighted-game"]').classes()).toContain(`border-${color}`)
+  })
+
+  it('stays closed when the rest of the row is tapped', async () => {
+    stubGamesApi(fetchMock, ['Cascadia'])
+    const wrapper = await mountLoadedDashboard()
+
+    await wrapper.get('[data-testid="game-row"]').trigger('click')
+    await wrapper.get('[data-testid="game-name"]').trigger('click')
+    await flushPromises()
+
+    expect(quickActionsSheet()).toBeUndefined()
+  })
+
+  it('closes with Escape, staying on the dashboard, and can be opened again', async () => {
+    stubGamesApi(fetchMock, ['Brass', 'Cascadia'])
+    const wrapper = await mountLoadedDashboard()
+
+    await openQuickActions(wrapper, 'Cascadia')
+    await pressEscape()
+    expect(quickActionsSheet()).toBeUndefined()
+    expect(await currentPath(wrapper)).toBe('/')
+
+    await openQuickActions(wrapper, 'Brass')
+    expect(openSheet().text()).toContain('Brass')
+  })
+
+  it('closes when going back, staying on the dashboard', async () => {
+    stubGamesApi(fetchMock, ['Cascadia'])
+    const wrapper = await mountLoadedDashboard()
+
+    await openQuickActions(wrapper, 'Cascadia')
+    wrapper.vm.$router.back()
+    await flushPromises()
+
+    expect(quickActionsSheet()).toBeUndefined()
+    expect(await currentPath(wrapper)).toBe('/')
+  })
+
+  it('asks for confirmation inside the sheet before deleting', async () => {
+    stubGamesApi(fetchMock, ['Brass', 'Cascadia'])
+    const wrapper = await mountLoadedDashboard()
+
+    await openQuickActions(wrapper, 'Cascadia')
+    await clickInSheet('Delete game')
+
+    expect(openSheet().text()).toContain('Delete Cascadia?')
+    expect(openSheet().text()).toContain('This can\'t be undone.')
+    expect(sheetButtons()).toEqual(['Delete game', 'Cancel'])
+    expect(document.querySelectorAll('[role="dialog"]')).toHaveLength(1)
+    expect(listedNames(wrapper)).toEqual(['Brass', 'Cascadia'])
+  })
+
+  it('returns to the actions when cancelling, leaving the Game in place', async () => {
+    stubGamesApi(fetchMock, ['Brass', 'Cascadia'])
+    const wrapper = await mountLoadedDashboard()
+
+    await openQuickActions(wrapper, 'Cascadia')
+    await clickInSheet('Delete game')
+    await clickInSheet('Cancel')
+
+    expect(sheetButtons()).toEqual(['Delete game'])
+    expect(openSheet().text()).not.toContain('Delete Cascadia?')
+    expect(listedNames(wrapper)).toEqual(['Brass', 'Cascadia'])
+  })
+
+  it('starts from the actions again when reopened after leaving a confirmation', async () => {
+    stubGamesApi(fetchMock, ['Cascadia'])
+    const wrapper = await mountLoadedDashboard()
+
+    await openQuickActions(wrapper, 'Cascadia')
+    await clickInSheet('Delete game')
+    await pressEscape()
+    await openQuickActions(wrapper, 'Cascadia')
+
+    expect(sheetButtons()).toEqual(['Delete game'])
+  })
+
+  it('deletes the Game once confirmed, updating the list and count', async () => {
+    stubGamesApi(fetchMock, ['Brass', 'Cascadia'])
+    const wrapper = await mountLoadedDashboard()
+
+    await deleteGame(wrapper, 'Cascadia')
+
+    await vi.waitFor(() => expect(quickActionsSheet()).toBeUndefined())
+    expect(listedNames(wrapper)).toEqual(['Brass'])
+    expect(libraryCount(wrapper)).toBe('1 game')
+    expect(await currentPath(wrapper)).toBe('/')
+  })
+
+  it('shows the empty Library after deleting the last Game', async () => {
+    stubGamesApi(fetchMock, ['Cascadia'])
+    const wrapper = await mountLoadedDashboard()
+
+    await deleteGame(wrapper, 'Cascadia')
+
+    await vi.waitFor(() => expect(libraryCount(wrapper)).toBe('0 games'))
+    expect(addFirstGameButton(wrapper).exists()).toBe(true)
+  })
+
+  it('can\'t be closed while the Game is being deleted', async () => {
+    const api = stubGamesApi(fetchMock, ['Brass', 'Cascadia'])
+    const answerDeletes = api.holdDeletes()
+    const wrapper = await mountLoadedDashboard()
+
+    await deleteGame(wrapper, 'Cascadia')
+
+    const deleteButton = button(openSheet(), 'Delete game')
+    expect(deleteButton.attributes('aria-busy')).toBe('true')
+    expect(deleteButton.attributes()).toHaveProperty('disabled')
+    expect(button(openSheet(), 'Cancel').attributes()).toHaveProperty('disabled')
+    await pressEscape()
+    wrapper.vm.$router.back()
+    await flushPromises()
+    expect(openSheet().text()).toContain('Delete Cascadia?')
+
+    answerDeletes()
+    await vi.waitFor(() => expect(quickActionsSheet()).toBeUndefined())
+    expect(listedNames(wrapper)).toEqual(['Brass'])
+  })
+
+  it('stays open while deleting when a refetch no longer lists the Game', async () => {
+    vi.useFakeTimers({
+      toFake: ['Date'],
+    })
+    const api = stubGamesApi(fetchMock, ['Brass', 'Cascadia'])
+    const answerDeletes = api.holdDeletes()
+    const wrapper = await mountLoadedDashboard()
+    await deleteGame(wrapper, 'Cascadia')
+
+    api.deleteElsewhere('Cascadia')
+    api.failNextDelete()
+    vi.advanceTimersByTime(60_000)
+    document.dispatchEvent(new Event('visibilitychange'))
+    window.dispatchEvent(new Event('visibilitychange'))
+    await vi.waitFor(() => expect(listedNames(wrapper)).toEqual(['Brass']))
+    expect(openSheet().text()).toContain('Delete Cascadia?')
+
+    answerDeletes()
+    await vi.waitFor(() => expect(quickActionsSheet()).toBeUndefined())
+    await openQuickActions(wrapper, 'Brass')
+    expect(openSheet().text()).toContain('Brass')
+  })
+
+  it('shows an error when deleting fails, and can be retried', async () => {
+    const api = stubGamesApi(fetchMock, ['Brass', 'Cascadia'])
+    api.failNextDelete()
+    const wrapper = await mountLoadedDashboard()
+
+    await deleteGame(wrapper, 'Cascadia')
+
+    await vi.waitFor(() => expect(openSheet().get('[role="alert"]').text()).toBe('Couldn\'t delete the Game. Try again.'))
+    expect(listedNames(wrapper)).toEqual(['Brass', 'Cascadia'])
+
+    await clickInSheet('Delete game')
+
+    await vi.waitFor(() => expect(quickActionsSheet()).toBeUndefined())
+    expect(listedNames(wrapper)).toEqual(['Brass'])
+  })
+
+  it('shows the error right away without a connection, instead of waiting for one', async () => {
+    stubGamesApi(fetchMock, ['Cascadia'])
+    const wrapper = await mountLoadedDashboard()
+    await openQuickActions(wrapper, 'Cascadia')
+    await clickInSheet('Delete game')
+
+    onlineManager.setOnline(false)
+    fetchMock.mockRejectedValueOnce(new TypeError('Failed to fetch'))
+    await clickInSheet('Delete game')
+
+    await vi.waitFor(() => expect(openSheet().find('[role="alert"]').exists()).toBe(true))
+  })
+
+  it('counts a Game already deleted elsewhere as deleted, and refreshes the list', async () => {
+    const api = stubGamesApi(fetchMock, ['Brass', 'Cascadia'])
+    const wrapper = await mountLoadedDashboard()
+    api.deleteElsewhere('Cascadia')
+    api.addElsewhere('Dune')
+
+    await deleteGame(wrapper, 'Cascadia')
+
+    await vi.waitFor(() => expect(quickActionsSheet()).toBeUndefined())
+    await vi.waitFor(() => expect(listedNames(wrapper)).toEqual(['Brass', 'Dune']))
   })
 })

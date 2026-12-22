@@ -1,5 +1,6 @@
 import type { ApiErrorResponse, CreateGameResponse, Game, ListGamesResponse } from 'shared'
 import { vValidator } from '@hono/valibot-validator'
+import { eq } from 'drizzle-orm'
 import { CreateGameRequestSchema } from 'shared'
 import { createApp } from '../app'
 import { createDb } from '../db'
@@ -37,3 +38,13 @@ export const gamesRoute = createApp()
       return c.json(created, 201)
     },
   )
+  // Any other id can't exist, so it falls through to the app's 404.
+  .delete('/:id{[0-9]+}', async (c) => {
+    const db = createDb(c.env.DB)
+    const [deleted] = await db.delete(games)
+      .where(eq(games.id, Number(c.req.param('id'))))
+      .returning({ id: games.id })
+    if (!deleted)
+      return c.json<ApiErrorResponse>({ error: 'This Game does not exist' }, 404)
+    return c.body(null, 204)
+  })

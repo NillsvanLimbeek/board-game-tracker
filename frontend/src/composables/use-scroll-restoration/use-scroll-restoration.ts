@@ -9,6 +9,7 @@ import { useRouter } from 'vue-router'
  *
  * - Push and replace navigations start the new page at the top.
  * - Back and forward navigations restore where you were on that history entry.
+ * - Navigations that stay on the same path (only the query changes) don't scroll.
  */
 export function useScrollRestoration(scroller: Readonly<Ref<HTMLElement | null>>): void {
   const router = useRouter()
@@ -31,13 +32,16 @@ export function useScrollRestoration(scroller: Readonly<Ref<HTMLElement | null>>
       savedScrollTops.set(currentPosition, scroller.value.scrollTop)
   })
 
-  const removeAfterEach = router.afterEach(async (_to, _from, failure) => {
+  const removeAfterEach = router.afterEach(async (to, from, failure) => {
     const restore = isBackOrForward
     isBackOrForward = false
     if (failure)
       return
 
     currentPosition = historyPosition()
+    if (to.path === from.path)
+      return
+
     await nextTick()
     if (!scroller.value)
       return
