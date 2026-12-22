@@ -1,11 +1,10 @@
 import { onlineManager } from '@tanstack/vue-query'
 import { enableAutoUnmount, flushPromises } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { button } from '@/lib/test-utils/form'
 import { stubGamesApi } from '@/lib/test-utils/games-api'
 import { addFirstGameButton, gamesNamed, listedNames, mountDashboard, mountFailedDashboard, mountLoadedDashboard, mountLoadingDashboard, tileColor } from '@/lib/test-utils/mount-dashboard'
 import { addGameButton, libraryCount } from '@/lib/test-utils/mount-library-header'
-import { clickInSheet, deleteGame, openQuickActions, openSheet, pressEscape, quickActionsSheet, sheetButtons } from '@/lib/test-utils/quick-actions'
+import { clickInSheet, deleteGame, openQuickActions, openSheet, pressEscape, quickActionsSheet, sheetButton, sheetButtons, sheetTitle } from '@/lib/test-utils/quick-actions'
 import { currentPath } from '@/lib/test-utils/router'
 
 const fetchMock = vi.fn<typeof fetch>()
@@ -213,8 +212,8 @@ describe('quick actions sheet', () => {
     await openQuickActions(wrapper, 'Cascadia')
     await clickInSheet('Delete game')
 
-    expect(openSheet().text()).toContain('Delete Cascadia?')
-    expect(openSheet().text()).toContain('This can\'t be undone.')
+    expect(sheetTitle()).toBe('Delete Cascadia?')
+    expect(openSheet().get('[data-slot="description"]').text()).toBe('This can\'t be undone.')
     expect(sheetButtons()).toEqual(['Delete game', 'Cancel'])
     expect(document.querySelectorAll('[role="dialog"]')).toHaveLength(1)
     expect(listedNames(wrapper)).toEqual(['Brass', 'Cascadia'])
@@ -229,7 +228,7 @@ describe('quick actions sheet', () => {
     await clickInSheet('Cancel')
 
     expect(sheetButtons()).toEqual(['Delete game'])
-    expect(openSheet().text()).not.toContain('Delete Cascadia?')
+    expect(sheetTitle()).toBe('Quick actions for Cascadia')
     expect(listedNames(wrapper)).toEqual(['Brass', 'Cascadia'])
   })
 
@@ -274,14 +273,14 @@ describe('quick actions sheet', () => {
 
     await deleteGame(wrapper, 'Cascadia')
 
-    const deleteButton = button(openSheet(), 'Delete game')
+    const deleteButton = sheetButton('Delete game')
     expect(deleteButton.attributes('aria-busy')).toBe('true')
     expect(deleteButton.attributes()).toHaveProperty('disabled')
-    expect(button(openSheet(), 'Cancel').attributes()).toHaveProperty('disabled')
+    expect(sheetButton('Cancel').attributes()).toHaveProperty('disabled')
     await pressEscape()
     wrapper.vm.$router.back()
     await flushPromises()
-    expect(openSheet().text()).toContain('Delete Cascadia?')
+    expect(sheetTitle()).toBe('Delete Cascadia?')
 
     answerDeletes()
     await vi.waitFor(() => expect(quickActionsSheet()).toBeUndefined())
@@ -303,7 +302,7 @@ describe('quick actions sheet', () => {
     document.dispatchEvent(new Event('visibilitychange'))
     window.dispatchEvent(new Event('visibilitychange'))
     await vi.waitFor(() => expect(listedNames(wrapper)).toEqual(['Brass']))
-    expect(openSheet().text()).toContain('Delete Cascadia?')
+    expect(sheetTitle()).toBe('Delete Cascadia?')
 
     answerDeletes()
     await vi.waitFor(() => expect(quickActionsSheet()).toBeUndefined())
@@ -319,6 +318,7 @@ describe('quick actions sheet', () => {
     await deleteGame(wrapper, 'Cascadia')
 
     await vi.waitFor(() => expect(openSheet().get('[role="alert"]').text()).toBe('Couldn\'t delete the Game. Try again.'))
+    expect(openSheet().text()).not.toContain('This can\'t be undone.')
     expect(listedNames(wrapper)).toEqual(['Brass', 'Cascadia'])
 
     await clickInSheet('Delete game')

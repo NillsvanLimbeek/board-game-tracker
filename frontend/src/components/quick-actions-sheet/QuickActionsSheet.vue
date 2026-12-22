@@ -1,7 +1,7 @@
 <!-- The bottom sheet with a Game's quick actions, under a highlighted copy of its row. -->
 <script setup lang="ts">
 import type { Game } from 'shared'
-import { computed, onScopeDispose, ref, shallowRef, watch } from 'vue'
+import { computed, onScopeDispose, ref, shallowRef, useTemplateRef, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useDeleteGameMutation } from '@/api/games'
 import { MAX_TAP_MOVEMENT_PX } from '@/lib/constants/quick-actions'
@@ -42,6 +42,12 @@ const title = computed(() => {
 
 // Back would close the sheet, which has to wait until the Game is deleted.
 onScopeDispose(useRouter().beforeEach(() => !deleting.value))
+
+// The view that hides may hold the focus: keep it in the sheet.
+const views = useTemplateRef('views')
+watch(confirmingDelete, () => {
+  views.value?.closest<HTMLElement>('[role="dialog"]')?.focus({ preventScroll: true })
+}, { flush: 'post' })
 
 function showActions(): void {
   confirmingDelete.value = false
@@ -94,22 +100,21 @@ function focusSheet(event: Event): void {
 <template>
   <!--
     - The container doesn't clip, so the highlighted Game can sit above the sheet and move along with it.
+    - The sheet slides by its own height plus 10rem, to take the highlighted Game and its glow off the screen too.
     - Tapping the handle would close even a sheet that isn't dismissible, so it ignores taps while deleting.
   -->
   <UDrawer
     :open="game !== undefined || deleting"
     :dismissible="!deleting"
     :title="title"
-    :description="confirmingDelete ? 'This can\'t be undone.' : undefined"
+    :description="confirmingDelete && !deleteFailed ? 'This can\'t be undone.' : undefined"
     :content="{ onOpenAutoFocus: focusSheet }"
     :ui="{
       overlay: 'bg-bg/80',
-      content: 'rounded-t-3xl bg-sheet ring-0',
+      content: 'rounded-t-3xl bg-sheet ring-0 [--initial-transform:calc(100%+10rem)]',
       handle: ['!bg-text/25', deleting && 'pointer-events-none'],
       container: 'overflow-visible px-5 pt-5 pb-[max(1.5rem,env(safe-area-inset-bottom))]',
-      header: confirmingDelete ? 'text-center' : 'sr-only',
-      title: 'section font-normal wrap-break-word',
-      description: 'text-base',
+      header: 'sr-only',
     }"
     @update:open="(open: boolean) => !open && emit('close')"
   >
@@ -125,37 +130,46 @@ function focusSheet(event: Event): void {
           :game="shownGame"
           class="absolute inset-x-3 bottom-full mb-5"
         />
-        <DeleteGameConfirmation
-          v-if="confirmingDelete"
-          :deleting="deleting"
-          :failed="deleteFailed"
-          @confirm="confirmDelete(shownGame.id)"
-          @cancel="showActions"
-        />
-        <UButton
-          v-else
-          block
-          size="xl"
-          color="neutral"
-          variant="outline"
-          class="justify-start gap-4 rounded-2xl bg-transparent px-5 py-4 text-lg font-semibold text-stamp ring-2 ring-stamp/30 hover:bg-stamp/10"
-          @click="confirmingDelete = true"
+        <!-- Both views share one grid cell, so the sheet is always as tall as the taller one.
+          `invisible` also keeps the other view from taps, the focus and screen readers. -->
+        <div
+          ref="views"
+          class="grid grid-cols-1 items-start *:[grid-area:1/1]"
         >
-          <!-- Bin -->
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 24 24"
-            class="size-6"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5" />
-          </svg>
-          Delete game
-        </UButton>
+          <div :class="{ invisible: confirmingDelete }">
+            <UButton
+              block
+              size="xl"
+              color="neutral"
+              variant="outline"
+              class="justify-start gap-4 rounded-2xl bg-transparent px-5 py-4 text-lg font-semibold text-stamp ring-2 ring-stamp/30 hover:bg-stamp/10"
+              @click="confirmingDelete = true"
+            >
+              <!-- Bin -->
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                class="size-6"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5" />
+              </svg>
+              Delete game
+            </UButton>
+          </div>
+          <DeleteGameConfirmation
+            :name="shownGame.name"
+            :deleting="deleting"
+            :failed="deleteFailed"
+            :class="{ invisible: !confirmingDelete }"
+            @confirm="confirmDelete(shownGame.id)"
+            @cancel="showActions"
+          />
+        </div>
       </div>
     </template>
   </UDrawer>

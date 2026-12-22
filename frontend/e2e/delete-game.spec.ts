@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test'
 import { columnBox, pageScrollTop } from './utils/column'
-import { askToDelete, confirmDelete, openQuickActions, quickActionsSheet, swipeSheetDown, swipeSheetDownByButton, tapOutsideSheet } from './utils/quick-actions'
+import { askToDelete, confirmDelete, holdSheetAtEndOfSlide, openQuickActions, quickActionsSheet, sheetLayout, swipeSheetDown, swipeSheetDownByButton, tapOutsideSheet } from './utils/quick-actions'
 import { expect, test } from './utils/test'
 
 test.describe('DELETE /api/games/:id', () => {
@@ -91,6 +91,41 @@ test.describe('quick actions sheet', () => {
     })
   }
 
+  test('slides the highlighted Game off the screen along with the sheet', async ({ page }) => {
+    await page.goto('/')
+
+    await openQuickActions(page, 'Cascadia')
+    await page.keyboard.press('Escape')
+    await holdSheetAtEndOfSlide(page)
+
+    const highlighted = (await page.getByTestId('highlighted-game').boundingBox())!
+    const column = await columnBox(page)
+    expect(highlighted.y).toBeGreaterThanOrEqual(column.y + column.height)
+  })
+
+  test('keeps its size when asking, cancelling and failing to delete', async ({ page }) => {
+    await page.goto('/')
+
+    await openQuickActions(page, 'Cascadia')
+    await page.route('/api/games/*', route => route.fulfill({
+      status: 400,
+      json: { error: 'Nope' },
+    }))
+    const before = await sheetLayout(page)
+
+    await page.getByRole('button', { name: 'Delete game' }).click()
+    await expect(page.getByRole('button', { name: 'Cancel' })).toBeVisible()
+    expect(await sheetLayout(page)).toEqual(before)
+
+    await confirmDelete(page)
+    await expect(page.getByRole('alert')).toBeVisible()
+    expect(await sheetLayout(page)).toEqual(before)
+
+    await page.getByRole('button', { name: 'Cancel' }).click()
+    await expect(page.getByRole('button', { name: 'Cancel' })).toBeHidden()
+    expect(await sheetLayout(page)).toEqual(before)
+  })
+
   test('doesn\'t delete the Game when the sheet is swiped down by the delete button', async ({ page, request }) => {
     await page.goto('/')
 
@@ -108,7 +143,7 @@ test.describe('quick actions sheet', () => {
     const held = new Promise<void>((resolve) => {
       answer = resolve
     })
-    await page.route('**/api/games/*', async (route) => {
+    await page.route('/api/games/*', async (route) => {
       await held
       await route.continue()
     })

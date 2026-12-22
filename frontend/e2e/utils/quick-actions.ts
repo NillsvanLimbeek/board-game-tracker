@@ -15,6 +15,25 @@ export async function openQuickActions(page: Page, name: string): Promise<void> 
     Promise.all(sheet.getAnimations().map(animation => animation.finished)))
 }
 
+/** Freezes the closing sheet at the very end of its slide, just before it's removed. */
+export async function holdSheetAtEndOfSlide(page: Page): Promise<void> {
+  await expect(quickActionsSheet(page)).toHaveAttribute('data-state', 'closed')
+  await quickActionsSheet(page).evaluate((sheet) => {
+    const [slide] = sheet.getAnimations()
+    if (!slide)
+      throw new Error('The sheet is not sliding')
+    slide.pause()
+    slide.currentTime = Number(slide.effect!.getComputedTiming().endTime) - 0.01
+  })
+}
+
+/** Where the top of the sheet and of the highlighted Game above it are, and how tall the sheet is. */
+export async function sheetLayout(page: Page): Promise<{ sheetTop: number, sheetHeight: number, highlightedTop: number }> {
+  const sheet = (await quickActionsSheet(page).boundingBox())!
+  const highlighted = (await page.getByTestId('highlighted-game').boundingBox())!
+  return { sheetTop: sheet.y, sheetHeight: sheet.height, highlightedTop: highlighted.y }
+}
+
 /** Chooses "Delete game" for the Game called `name`, up to the question whether to delete it. */
 export async function askToDelete(page: Page, name: string): Promise<void> {
   await openQuickActions(page, name)

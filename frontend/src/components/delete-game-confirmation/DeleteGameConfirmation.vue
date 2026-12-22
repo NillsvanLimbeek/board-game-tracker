@@ -1,6 +1,8 @@
-<!-- The answers to "Delete <name>?" in the quick actions sheet, whose title asks the question. -->
+<!-- Asks whether to delete a Game, in the quick actions sheet. -->
 <script setup lang="ts">
 defineProps<{
+  /** The Game's name. */
+  name: string
   /** The Game is being deleted: neither button works until that settles. */
   deleting: boolean
   /** The last attempt failed. */
@@ -15,13 +17,31 @@ const emit = defineEmits<{
 
 <template>
   <div class="flex flex-col gap-3">
-    <p
-      v-if="failed"
-      role="alert"
-      class="text-center text-stamp"
-    >
-      Couldn't delete the Game. Try again.
-    </p>
+    <!-- The sheet's own title and description already say this to screen readers. -->
+    <div class="mb-1 text-center">
+      <p
+        aria-hidden="true"
+        class="section wrap-break-word"
+      >
+        Delete {{ name }}?
+      </p>
+      <!-- The error takes the place of the warning, so the sheet keeps its height. Its text is
+        smaller to fit one line on a narrow phone, inside a line of the same height. -->
+      <p
+        v-if="failed"
+        role="alert"
+        class="mt-1 text-stamp"
+      >
+        <span class="text-sm">Couldn't delete the Game. Try again.</span>
+      </p>
+      <p
+        v-else
+        aria-hidden="true"
+        class="mt-1 text-muted"
+      >
+        This can't be undone.
+      </p>
+    </div>
     <UButton
       block
       size="xl"
