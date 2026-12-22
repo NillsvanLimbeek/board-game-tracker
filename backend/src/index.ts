@@ -3,9 +3,9 @@ import { HTTPException } from 'hono/http-exception'
 import { createApp } from './app'
 import { gamesRoute } from './routes/games'
 
-const app = createApp()
-  .basePath('/api')
-  .route('/games', gamesRoute)
+const app = createApp().basePath('/api')
+
+app.route('/games', gamesRoute)
 
 app.notFound(c => c.json<ApiErrorResponse>({ error: 'Not found' }, 404))
 

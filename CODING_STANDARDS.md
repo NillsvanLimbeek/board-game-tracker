@@ -51,6 +51,20 @@ interface Props {
 defineProps<Props>()
 ```
 
+## Backend routes
+
+Register each route as its own statement on a named app, with a blank line between routes, so each one reads on its own. Mounting sub-apps in `src/index.ts` works the same way (`app.route('/games', gamesRoute)`).
+
+```ts
+export const gamesRoute = createApp()
+
+gamesRoute.get('/', async (c) => { /* … */ })
+
+gamesRoute.post('/', async (c) => { /* … */ })
+```
+
+Hono's docs chain routes to infer types for its RPC client, which this project doesn't use (ADR 0008).
+
 ## Tests
 
 ### Specs sit beside their unit
