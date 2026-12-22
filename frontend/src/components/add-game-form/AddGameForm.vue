@@ -8,8 +8,8 @@ import { ApiError } from '@/api/client'
 import { useCreateGameMutation } from '@/api/games'
 import { AddGameFormSchema } from '@/lib/add-game-form'
 import { DUPLICATE_GAME_MESSAGE } from '@/lib/constants/games'
-import { isSameName } from '@/lib/names'
-import { tagsInUse } from '@/lib/tags'
+import { isSameName } from '@/lib/utils/names'
+import { tagsInUse } from '@/lib/utils/tags'
 
 interface Props {
   /** The Library as cached, for its Tags and to flag a taken name while typing; the API has the final say. */

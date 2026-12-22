@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import { useGamesQuery } from '@/api/games'
 import { useQuickActions } from '@/composables/use-quick-actions'
 import { useTagFilter } from '@/composables/use-tag-filter'
-import { compareByName } from '@/lib/names'
+import { compareByName } from '@/lib/utils/names'
 
 const { data: games, isPending } = useGamesQuery()
 const { tags, activeTagId, filteredGames, filterBy } = useTagFilter(games)

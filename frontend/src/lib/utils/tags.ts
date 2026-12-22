@@ -1,6 +1,6 @@
 import type { Game } from 'shared'
 import type { TagInUse } from '@/lib/types/tags'
-import { compareByName } from '@/lib/names'
+import { compareByName } from '@/lib/utils/names'
 
 /** Every Tag that `games` carry, alphabetically, with how many of them carry it. */
 export function tagsInUse(games: Game[]): TagInUse[] {

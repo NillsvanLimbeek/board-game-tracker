@@ -1,7 +1,7 @@
 <!-- A copy of a Game's row that stands out in its tile colour, above its quick actions. -->
 <script setup lang="ts">
 import type { Game } from 'shared'
-import { tileHighlightClass } from '@/lib/tile-color'
+import { tileHighlightClass } from '@/lib/utils/tile-color'
 
 interface Props {
   game: Game

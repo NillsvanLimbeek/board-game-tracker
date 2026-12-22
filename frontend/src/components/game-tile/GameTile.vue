@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { tileColorClass } from '@/lib/tile-color'
+import { tileColorClass } from '@/lib/utils/tile-color'
 
 interface Props {
   /** The Game's name: the tile shows its first letter, in the colour hashed from it. */

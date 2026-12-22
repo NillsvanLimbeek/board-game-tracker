@@ -2,7 +2,7 @@ import type { Game } from 'shared'
 import type { ComputedRef, Ref } from 'vue'
 import type { TagInUse } from '@/lib/types/tags'
 import { computed, ref } from 'vue'
-import { tagsInUse } from '@/lib/tags'
+import { tagsInUse } from '@/lib/utils/tags'
 
 /** Filters `games` by at most one Tag. Starts out, and falls back to, showing every Game. */
 export function useTagFilter(games: Readonly<Ref<Game[] | undefined>>): {
