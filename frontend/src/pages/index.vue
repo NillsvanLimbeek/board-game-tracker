@@ -2,18 +2,29 @@
 import { computed } from 'vue'
 import { useGamesQuery } from '@/api/games'
 import { useQuickActions } from '@/composables/use-quick-actions'
+import { useTagFilter } from '@/composables/use-tag-filter'
+import { compareByName } from '@/lib/names'
 
-const { data: games } = useGamesQuery()
+const { data: games, isPending } = useGamesQuery()
+const { tags, activeTagId, filteredGames, filterBy } = useTagFilter(games)
 const { game: quickActionsGame, open: openQuickActions, close: closeQuickActions } = useQuickActions(games)
 
 const sortedGames = computed(() =>
-  (games.value ?? []).slice().sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' })),
+  (filteredGames.value ?? []).slice().sort(compareByName),
 )
 </script>
 
 <template>
   <main class="px-5 pt-12 pb-28">
-    <LibraryHeader :game-count="games?.length" />
+    <LibraryHeader :game-count="filteredGames?.length" />
+
+    <TagChipsSkeleton v-if="isPending" />
+    <TagChips
+      v-else-if="games?.length"
+      :tags="tags"
+      :active-tag-id="activeTagId"
+      @select="filterBy"
+    />
 
     <div
       v-if="games?.length === 0"

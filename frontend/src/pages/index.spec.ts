@@ -6,6 +6,7 @@ import { addFirstGameButton, gamesNamed, listedNames, mountDashboard, mountFaile
 import { addGameButton, libraryCount } from '@/lib/test-utils/mount-library-header'
 import { clickInSheet, deleteGame, openQuickActions, openSheet, pressEscape, quickActionsSheet, sheetButton, sheetButtons, sheetTitle } from '@/lib/test-utils/quick-actions'
 import { currentPath } from '@/lib/test-utils/router'
+import { activeChips, chipLabels, hasChipPlaceholders, TAGGED_GAMES, tapChip } from '@/lib/test-utils/tag-chips'
 
 const fetchMock = vi.fn<typeof fetch>()
 
@@ -142,6 +143,98 @@ describe('dashboard', () => {
     expect(tabs[0]!.attributes('href')).toBe('/')
     expect(tabs[0]!.attributes('aria-current')).toBe('page')
     expect(wrapper.find('nav').text()).not.toContain('Campaigns')
+  })
+})
+
+describe('tag chips', () => {
+  it('shows "All", then every Tag in use alphabetically with its number of Games', async () => {
+    const wrapper = await mountDashboard(fetchMock, TAGGED_GAMES)
+
+    expect(chipLabels(wrapper)).toEqual([
+      'All',
+      'Co-op 2',
+      'co-operative 1',
+      'Solo 2',
+    ])
+    expect(activeChips(wrapper)).toEqual(['All'])
+  })
+
+  it('filters the list and the header count to the Games carrying the tapped Tag', async () => {
+    const wrapper = await mountDashboard(fetchMock, TAGGED_GAMES)
+
+    await tapChip(wrapper, 'Co-op 2')
+
+    expect(listedNames(wrapper)).toEqual(['Hanabi', 'Spirit Island'])
+    expect(libraryCount(wrapper)).toBe('2 games')
+    expect(activeChips(wrapper)).toEqual(['Co-op 2'])
+    expect(chipLabels(wrapper)).toEqual([
+      'All',
+      'Co-op 2',
+      'co-operative 1',
+      'Solo 2',
+    ])
+  })
+
+  it('filters by one Tag at a time', async () => {
+    const wrapper = await mountDashboard(fetchMock, TAGGED_GAMES)
+
+    await tapChip(wrapper, 'Co-op 2')
+    await tapChip(wrapper, 'Solo 2')
+
+    expect(listedNames(wrapper)).toEqual(['Cascadia', 'Spirit Island'])
+    expect(activeChips(wrapper)).toEqual(['Solo 2'])
+  })
+
+  it('shows every Game again when "All" is tapped', async () => {
+    const wrapper = await mountDashboard(fetchMock, TAGGED_GAMES)
+
+    await tapChip(wrapper, 'Co-op 2')
+    await tapChip(wrapper, 'All')
+
+    expect(listedNames(wrapper)).toEqual([
+      'Brass',
+      'Cascadia',
+      'Hanabi',
+      'Spirit Island',
+    ])
+    expect(libraryCount(wrapper)).toBe('4 games')
+  })
+
+  it('drops the chip and shows every Game when the last Game carrying the active Tag is deleted', async () => {
+    stubGamesApi(fetchMock, [
+      { name: 'Brass' },
+      {
+        name: 'Cascadia',
+        tags: ['Solo'],
+      },
+    ])
+    const wrapper = await mountLoadedDashboard()
+    await tapChip(wrapper, 'Solo 1')
+
+    await deleteGame(wrapper, 'Cascadia')
+
+    await vi.waitFor(() => expect(chipLabels(wrapper)).toEqual(['All']))
+    expect(activeChips(wrapper)).toEqual(['All'])
+    expect(listedNames(wrapper)).toEqual(['Brass'])
+  })
+
+  it('shows placeholders for the chips only while the Library loads', async () => {
+    const loading = await mountLoadingDashboard(fetchMock)
+    expect(hasChipPlaceholders(loading)).toBe(true)
+    expect(chipLabels(loading)).toEqual([])
+
+    const loaded = await mountDashboard(fetchMock, TAGGED_GAMES)
+    expect(hasChipPlaceholders(loaded)).toBe(false)
+  })
+
+  it('shows neither chips nor placeholders when the Library is empty or fails to load', async () => {
+    const empty = await mountDashboard(fetchMock, [])
+    expect(chipLabels(empty)).toEqual([])
+    expect(hasChipPlaceholders(empty)).toBe(false)
+
+    const failed = await mountFailedDashboard(fetchMock)
+    expect(chipLabels(failed)).toEqual([])
+    expect(hasChipPlaceholders(failed)).toBe(false)
   })
 })
 

@@ -19,8 +19,20 @@ afterEach(() => {
 describe('games query', () => {
   it('returns the Games from GET /api/games', async () => {
     const games: ListGamesResponse = [
-      { id: 1, name: 'Too Many Bones', difficulty: 3.6 },
-      { id: 2, name: 'Sprawlopolis', difficulty: null },
+      {
+        id: 1,
+        name: 'Too Many Bones',
+        difficulty: 3.6,
+        tags: [
+          { id: 1, name: 'Co-op' },
+        ],
+      },
+      {
+        id: 2,
+        name: 'Sprawlopolis',
+        difficulty: null,
+        tags: [],
+      },
     ]
     fetchMock.mockResolvedValueOnce(jsonResponse(games))
 

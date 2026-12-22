@@ -24,11 +24,16 @@ declare module 'vue' {
     QuickActionsSheet: typeof import('./src/components/quick-actions-sheet/QuickActionsSheet.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']
+    TagChip: typeof import('./src/components/tag-chip/TagChip.vue')['default']
+    TagChips: typeof import('./src/components/tag-chips/TagChips.vue')['default']
+    TagChipsSkeleton: typeof import('./src/components/tag-chips-skeleton/TagChipsSkeleton.vue')['default']
+    TagSelect: typeof import('./src/components/tag-select/TagSelect.vue')['default']
     UApp: typeof import('./../node_modules/.pnpm/@nuxt+ui@4.13.2_b77aec88bcbd29ada69cec30b86866fb/node_modules/@nuxt/ui/dist/runtime/components/App.vue')['default']
     UButton: typeof import('./../node_modules/.pnpm/@nuxt+ui@4.13.2_b77aec88bcbd29ada69cec30b86866fb/node_modules/@nuxt/ui/dist/runtime/components/Button.vue')['default']
     UDrawer: typeof import('./../node_modules/.pnpm/@nuxt+ui@4.13.2_b77aec88bcbd29ada69cec30b86866fb/node_modules/@nuxt/ui/dist/runtime/components/Drawer.vue')['default']
     UForm: typeof import('./../node_modules/.pnpm/@nuxt+ui@4.13.2_b77aec88bcbd29ada69cec30b86866fb/node_modules/@nuxt/ui/dist/runtime/components/Form.vue')['default']
     UFormField: typeof import('./../node_modules/.pnpm/@nuxt+ui@4.13.2_b77aec88bcbd29ada69cec30b86866fb/node_modules/@nuxt/ui/dist/runtime/components/FormField.vue')['default']
     UInput: typeof import('./../node_modules/.pnpm/@nuxt+ui@4.13.2_b77aec88bcbd29ada69cec30b86866fb/node_modules/@nuxt/ui/dist/runtime/components/Input.vue')['default']
+    UInputMenu: typeof import('./../node_modules/.pnpm/@nuxt+ui@4.13.2_b77aec88bcbd29ada69cec30b86866fb/node_modules/@nuxt/ui/dist/runtime/components/InputMenu.vue')['default']
   }
 }

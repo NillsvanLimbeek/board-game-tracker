@@ -1,6 +1,6 @@
 <script setup lang="ts">
 interface Props {
-  /** The number of Games in the Library; undefined while it loads or when loading fails. */
+  /** The number of Games shown, after filtering; undefined while it loads or when loading fails. */
   gameCount?: number
 }
 

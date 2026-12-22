@@ -1,4 +1,4 @@
-import { CreateGameRequestSchema, DifficultySchema } from 'shared'
+import { CreateGameRequestSchema, DifficultySchema, TagNameSchema } from 'shared'
 import * as v from 'valibot'
 import { DIFFICULTY_DECIMAL_PATTERN } from '@/lib/constants/difficulty'
 
@@ -22,6 +22,7 @@ export function parseDifficulty(text: string): number | null {
 export const AddGameFormSchema = v.object({
   name: CreateGameRequestSchema.entries.name,
   difficulty: v.pipe(v.string(), v.transform(parseDifficulty), DifficultySchema),
+  tags: v.array(TagNameSchema),
 })
 
 export type AddGameFormState = v.InferInput<typeof AddGameFormSchema>

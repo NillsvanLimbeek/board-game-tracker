@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm'
-import { int, real, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core'
+import { int, primaryKey, real, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core'
 
 export const games = sqliteTable('games', {
   id: int().primaryKey({ autoIncrement: true }),
@@ -8,4 +8,22 @@ export const games = sqliteTable('games', {
 }, table => [
   // Game names are unique ignoring case. SQLite's lower() only folds ASCII letters.
   uniqueIndex('games_name_lower_unique').on(sql`lower(${table.name})`),
+])
+
+export const tags = sqliteTable('tags', {
+  id: int().primaryKey({ autoIncrement: true }),
+  name: text().notNull(),
+}, table => [
+  // Unique ignoring case, like Game names.
+  uniqueIndex('tags_name_lower_unique').on(sql`lower(${table.name})`),
+])
+
+/** Which Games carry which Tags. */
+export const gameTags = sqliteTable('game_tags', {
+  gameId: int('game_id').notNull().references(() => games.id, { onDelete: 'cascade' }),
+  tagId: int('tag_id').notNull().references(() => tags.id, { onDelete: 'cascade' }),
+}, table => [
+  primaryKey({
+    columns: [table.gameId, table.tagId],
+  }),
 ])

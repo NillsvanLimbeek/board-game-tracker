@@ -28,7 +28,7 @@ describe('add game page', () => {
     await waitForAdded(wrapper)
 
     expect(api.created).toEqual([
-      { name: 'Wingspan', difficulty: null },
+      { name: 'Wingspan', difficulty: null, tags: [] },
     ])
     expect(wrapper.get('h1').text()).toBe('Wingspan is in your library!')
     expect(wrapper.get('[data-testid="game-tile"]').text()).toBe('W')
@@ -66,7 +66,7 @@ describe('add game page', () => {
     await waitForAdded(wrapper)
 
     expect(api.created).toEqual([
-      { name: 'Wingspan', difficulty },
+      { name: 'Wingspan', difficulty, tags: [] },
     ])
   })
 
@@ -126,7 +126,7 @@ describe('add game page', () => {
 
     expect(await waitForFieldError(wrapper, 'Name')).toBe('This Game is already in your library')
     expect(api.created).toEqual([
-      { name: 'Wingspan', difficulty: null },
+      { name: 'Wingspan', difficulty: null, tags: [] },
     ])
     expect(await currentPath(wrapper)).toBe('/games/new')
     expect(wrapper.find('[data-testid="game-added"]').exists()).toBe(false)

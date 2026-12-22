@@ -3,14 +3,16 @@ import type { FormError, FormSubmitEvent } from '@nuxt/ui'
 import type { Game } from 'shared'
 import type * as v from 'valibot'
 import type { AddGameFormState } from '@/lib/add-game-form'
-import { reactive, ref, useTemplateRef } from 'vue'
+import { computed, reactive, ref, useTemplateRef } from 'vue'
 import { ApiError } from '@/api/client'
 import { useCreateGameMutation } from '@/api/games'
 import { AddGameFormSchema } from '@/lib/add-game-form'
 import { DUPLICATE_GAME_MESSAGE } from '@/lib/constants/games'
+import { isSameName } from '@/lib/names'
+import { tagsInUse } from '@/lib/tags'
 
 interface Props {
-  /** The Library as cached, to flag a taken name while typing; the API has the final say. */
+  /** The Library as cached, for its Tags and to flag a taken name while typing; the API has the final say. */
   games?: Game[]
 }
 
@@ -25,14 +27,15 @@ const emit = defineEmits<{
 // and the error ring while invalid. Used with variant="none", which brings no ring of its own.
 const inputUi = { base: 'rounded-2xl bg-card py-4 ring-2 ring-transparent focus-visible:ring-yours aria-invalid:ring-error' }
 
-const state = reactive<AddGameFormState>({ name: '', difficulty: '' })
+const state = reactive<AddGameFormState>({ name: '', difficulty: '', tags: [] })
+const existingTags = computed(() => tagsInUse(props.games ?? []).map(tag => tag.name))
 const form = useTemplateRef('form')
+const tagSelect = useTemplateRef('tagSelect')
 const saveFailed = ref(false)
 const { mutateAsync: createGame } = useCreateGameMutation()
 
 function isTaken(name: string): boolean {
-  const wanted = name.trim().toLowerCase()
-  return props.games?.some(game => game.name.toLowerCase() === wanted) ?? false
+  return props.games?.some(game => isSameName(game.name, name)) ?? false
 }
 
 function validate(state: Partial<AddGameFormState>): FormError[] {
@@ -46,7 +49,9 @@ function validate(state: Partial<AddGameFormState>): FormError[] {
 async function onSubmit(event: FormSubmitEvent<v.InferOutput<typeof AddGameFormSchema>>): Promise<void> {
   saveFailed.value = false
   try {
-    emit('added', await createGame(event.data))
+    // A Tag typed but not entered counts too.
+    tagSelect.value?.pickTypedName()
+    emit('added', await createGame({ ...event.data, tags: state.tags }))
   }
   catch (error) {
     if (error instanceof ApiError && error.status === 409) {
@@ -140,6 +145,18 @@ async function onSubmit(event: FormSubmitEvent<v.InferOutput<typeof AddGameFormS
               <span class="font-semibold text-muted">/ 5</span>
             </template>
           </UInput>
+        </UFormField>
+
+        <UFormField
+          label="Tags"
+          name="tags"
+          :ui="{ label: 'label uppercase text-muted' }"
+        >
+          <TagSelect
+            ref="tagSelect"
+            v-model="state.tags"
+            :existing-tags="existingTags"
+          />
         </UFormField>
       </div>
     </div>

@@ -4,7 +4,12 @@ import GameRow from './GameRow.vue'
 
 describe('game row', () => {
   it('shows the Game\'s name beside a tile holding its first letter, capitalised', () => {
-    const game = { id: 1, name: 'cascadia', difficulty: null }
+    const game = {
+      id: 1,
+      name: 'cascadia',
+      difficulty: null,
+      tags: [],
+    }
     const wrapper = mount(GameRow, {
       props: { game },
     })
@@ -14,7 +19,12 @@ describe('game row', () => {
   })
 
   it('colours the tile from the palette', () => {
-    const game = { id: 1, name: 'Cascadia', difficulty: null }
+    const game = {
+      id: 1,
+      name: 'Cascadia',
+      difficulty: null,
+      tags: [],
+    }
     const wrapper = mount(GameRow, {
       props: { game },
     })

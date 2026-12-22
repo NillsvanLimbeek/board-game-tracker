@@ -1,11 +1,13 @@
 import * as v from 'valibot'
 import { DIFFICULTY_RANGE_MESSAGE } from './lib/constants/games'
+import { TagNameSchema, TagSchema } from './tags'
 
 export const GameSchema = v.object({
   id: v.number(),
   name: v.string(),
   /** BoardGameGeek weight (1–5); null until it has been looked up. */
   difficulty: v.nullable(v.number()),
+  tags: v.array(TagSchema),
 })
 
 export type Game = v.InferOutput<typeof GameSchema>
@@ -36,6 +38,8 @@ export const CreateGameRequestSchema = v.object({
     v.nonEmpty('Enter a name'),
   ),
   difficulty: v.optional(DifficultySchema),
+  /** Names: one that matches an existing Tag, ignoring case, reuses it; the rest create new Tags. */
+  tags: v.optional(v.array(TagNameSchema)),
 })
 
 export type CreateGameRequest = v.InferInput<typeof CreateGameRequestSchema>

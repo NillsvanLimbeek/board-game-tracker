@@ -91,7 +91,12 @@ test.describe('POST /api/games', () => {
     })
 
     expect(response.status()).toBe(201)
-    expect(await response.json()).toEqual({ id: 2, name: 'Wingspan', difficulty: 2.45 })
+    expect(await response.json()).toEqual({
+      id: 2,
+      name: 'Wingspan',
+      difficulty: 2.45,
+      tags: [],
+    })
   })
 
   test('rejects a name already taken, ignoring case, with 409', async ({ request }) => {

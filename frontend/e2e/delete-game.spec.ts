@@ -13,7 +13,12 @@ test.describe('DELETE /api/games/:id', () => {
 
     expect(response.status()).toBe(204)
     expect(await (await request.get('/api/games')).json()).toEqual([
-      { id: 2, name: 'Cascadia', difficulty: null },
+      {
+        id: 2,
+        name: 'Cascadia',
+        difficulty: null,
+        tags: [],
+      },
     ])
   })
 

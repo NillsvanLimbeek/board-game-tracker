@@ -1,4 +1,4 @@
-import type { CreateGameRequest, Game } from 'shared'
+import type { CreateGameRequest, Game, Tag } from 'shared'
 import type { Mock } from 'vitest'
 import { jsonResponse } from './fetch'
 
@@ -7,12 +7,13 @@ function isTaken(games: Game[], name: string): boolean {
 }
 
 /**
- * Answers `fetch` like the games API, starting with a Game per name: `GET /api/games`
- * lists them, and `POST /api/games` adds one (201) or rejects a name already taken,
- * ignoring case (409). Validation is left to the real API; this trusts the body.
+ * Answers `fetch` like the games API, starting with `library`, a Game per name or request
+ * body: `GET /api/games` lists them, and `POST /api/games` adds one (201) or rejects a name
+ * already taken, ignoring case (409). Tags are matched by name, ignoring case, or created.
+ * Validation is left to the real API; this trusts the body.
  * `DELETE /api/games/:id` deletes one (204), or answers 404 when it doesn't exist.
  */
-export function stubGamesApi(fetchMock: Mock<typeof fetch>, names: string[] = []): {
+export function stubGamesApi(fetchMock: Mock<typeof fetch>, library: (string | CreateGameRequest)[] = []): {
   /** The bodies of every `POST /api/games`, in order. */
   created: CreateGameRequest[]
   /** Adds a Game on the server only, as if from another device, so the app's cached list misses it. */
@@ -26,16 +27,30 @@ export function stubGamesApi(fetchMock: Mock<typeof fetch>, names: string[] = []
 } {
   let games: Game[] = []
   let lastId = 0
+  let lastTagId = 0
   let deleteFails = false
   let deletesHeld: Promise<void> | undefined
   const created: CreateGameRequest[] = []
 
-  function add(name: string, difficulty: number | null = null): Game {
-    const game = { id: ++lastId, name, difficulty }
+  /** The Tag called `name`, as long as a Game still carries it, or else a new one. */
+  function tagNamed(name: string): Tag {
+    return games.flatMap(game => game.tags).find(tag => tag.name.toLowerCase() === name.toLowerCase())
+      ?? { id: ++lastTagId, name }
+  }
+
+  function add({ name, difficulty = null, tags = [] }: CreateGameRequest): Game {
+    const game = {
+      id: ++lastId,
+      name,
+      difficulty,
+      tags: tags.map(tagNamed),
+    }
     games.push(game)
     return game
   }
-  names.forEach(name => add(name))
+  library.forEach(game => add(typeof game === 'string'
+    ? { name: game }
+    : game))
 
   async function answerDelete(id: number): Promise<Response> {
     await deletesHeld
@@ -60,12 +75,12 @@ export function stubGamesApi(fetchMock: Mock<typeof fetch>, names: string[] = []
     created.push(body)
     if (isTaken(games, body.name))
       return jsonResponse({ error: `${body.name} is already in your library` }, 409)
-    return jsonResponse(add(body.name, body.difficulty ?? null), 201)
+    return jsonResponse(add(body), 201)
   })
 
   return {
     created,
-    addElsewhere: (name: string) => add(name),
+    addElsewhere: (name: string) => add({ name }),
     deleteElsewhere: (name: string) => {
       games = games.filter(game => game.name !== name)
     },

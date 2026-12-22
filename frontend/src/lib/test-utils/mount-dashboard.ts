@@ -15,7 +15,12 @@ import { routerOn } from './router'
 
 /** Games in the shape `GET /api/games` returns, one per name. */
 export function gamesNamed(...names: string[]): ListGamesResponse {
-  return names.map((name, index) => ({ id: index + 1, name, difficulty: null }))
+  return names.map((name, index) => ({
+    id: index + 1,
+    name,
+    difficulty: null,
+    tags: [],
+  }))
 }
 
 /** Mounts the dashboard on `/`, without waiting for the Games to load. */
