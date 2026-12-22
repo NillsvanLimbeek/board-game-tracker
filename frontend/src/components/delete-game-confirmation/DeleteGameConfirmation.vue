@@ -1,13 +1,15 @@
 <!-- Asks whether to delete a Game, in the quick actions sheet. -->
 <script setup lang="ts">
-defineProps<{
+interface Props {
   /** The Game's name. */
   name: string
   /** The Game is being deleted: neither button works until that settles. */
   deleting: boolean
   /** The last attempt failed. */
   failed: boolean
-}>()
+}
+
+defineProps<Props>()
 
 const emit = defineEmits<{
   confirm: []

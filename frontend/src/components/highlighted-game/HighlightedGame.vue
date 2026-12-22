@@ -3,9 +3,11 @@
 import type { Game } from 'shared'
 import { tileHighlightClass } from '@/lib/tile-color'
 
-defineProps<{
+interface Props {
   game: Game
-}>()
+}
+
+defineProps<Props>()
 </script>
 
 <template>

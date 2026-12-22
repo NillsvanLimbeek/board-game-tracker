@@ -37,6 +37,20 @@ A `v-for` body is the clearest case: the parent keeps the loop, and the item bec
 
 Every component under `src/components/` is registered globally (Nuxt UI's Vite plugin, which also keeps `components.d.ts` up to date), so templates use it by name with no import.
 
+### Props are a named interface
+
+Declare a component's props as an interface named `Props` in its `<script setup>`, and pass that to `defineProps`, even for a single prop. Doc comments go on the interface's members.
+
+```ts
+interface Props {
+  game: Game
+  /** The number of Games in the Library, now including this one; undefined if unknown. */
+  gameCount?: number
+}
+
+defineProps<Props>()
+```
+
 ## Tests
 
 ### Specs sit beside their unit

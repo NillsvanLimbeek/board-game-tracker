@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import type { Game } from 'shared'
 
-defineProps<{
+interface Props {
   game: Game
-}>()
+}
+
+defineProps<Props>()
 
 const emit = defineEmits<{
   quickActions: []

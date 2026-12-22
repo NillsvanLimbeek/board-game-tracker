@@ -6,10 +6,12 @@ import { useRouter } from 'vue-router'
 import { useDeleteGameMutation } from '@/api/games'
 import { MAX_TAP_MOVEMENT_PX } from '@/lib/constants/quick-actions'
 
-const props = defineProps<{
+interface Props {
   /** The Game whose quick actions to show; the sheet is closed while undefined. */
   game?: Game
-}>()
+}
+
+const props = defineProps<Props>()
 
 const emit = defineEmits<{
   close: []

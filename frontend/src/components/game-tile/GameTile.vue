@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { tileColorClass } from '@/lib/tile-color'
 
-withDefaults(defineProps<{
+interface Props {
   /** The Game's name: the tile shows its first letter, in the colour hashed from it. */
   name: string
   /** `row` in the Library list; `hero` as the centrepiece of a screen. */
   size?: 'row' | 'hero'
-}>(), {
+}
+
+withDefaults(defineProps<Props>(), {
   size: 'row',
 })
 </script>

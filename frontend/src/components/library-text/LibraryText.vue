@@ -5,9 +5,11 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
-const props = defineProps<{
+interface Props {
   text: string
-}>()
+}
+
+const props = defineProps<Props>()
 
 // Splitting on a capture group keeps the matches: odd indexes are "library".
 const parts = computed(() => props.text.split(/\b(library)\b/))

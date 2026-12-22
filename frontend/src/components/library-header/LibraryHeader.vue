@@ -1,8 +1,10 @@
 <script setup lang="ts">
-defineProps<{
+interface Props {
   /** The number of Games in the Library; undefined while it loads or when loading fails. */
   gameCount?: number
-}>()
+}
+
+defineProps<Props>()
 </script>
 
 <template>

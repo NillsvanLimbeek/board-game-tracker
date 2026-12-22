@@ -9,10 +9,12 @@ import { useCreateGameMutation } from '@/api/games'
 import { AddGameFormSchema } from '@/lib/add-game-form'
 import { DUPLICATE_GAME_MESSAGE } from '@/lib/constants/games'
 
-const props = defineProps<{
+interface Props {
   /** The Library as cached, to flag a taken name while typing; the API has the final say. */
   games?: Game[]
-}>()
+}
+
+const props = defineProps<Props>()
 
 const emit = defineEmits<{
   added: [game: Game]
