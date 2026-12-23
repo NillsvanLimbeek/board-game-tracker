@@ -15,13 +15,13 @@ export function errorDetails(wrapper: VueWrapper): string[] {
   return libraryLoadError(wrapper).findAll('[data-testid="error-details"] p').map(line => line.text())
 }
 
-/** Runs `mountPage`, skipping the wait for the failing query's retries. Stub the API to fail first. */
-export async function mountUntilRetriesFail(mountPage: () => Promise<VueWrapper>): Promise<VueWrapper> {
+/** Runs `loadGames`, skipping the wait for the failing query's retries. Stub the API to fail first. */
+export async function untilRetriesFail<T>(loadGames: () => Promise<T>): Promise<T> {
   vi.useFakeTimers()
   try {
-    const wrapper = await mountPage()
+    const result = await loadGames()
     await vi.advanceTimersByTimeAsync(QUERY_RETRIES_MS)
-    return wrapper
+    return result
   }
   finally {
     vi.useRealTimers()

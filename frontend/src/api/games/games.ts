@@ -8,6 +8,10 @@ export function gamesQuery(): UndefinedInitialQueryOptionsWithDataTag<ListGamesR
   return queryOptions({
     queryKey: GAMES_QUERY_KEY,
     queryFn: () => api<ListGamesResponse>('/games'),
+    // Fail without a connection, instead of showing the Library as loading until there is one.
+    networkMode: 'always',
+    // 'always' turns this off by default.
+    refetchOnReconnect: true,
   })
 }
 
