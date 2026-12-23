@@ -1,7 +1,7 @@
-import type { ApiErrorResponse, CreateGameResponse, Game, ListGamesResponse } from 'shared'
+import type { ApiErrorResponse, CreateGameResponse, Game, ListGamesResponse, UpdateGameResponse } from 'shared'
 import { vValidator } from '@hono/valibot-validator'
 import { eq } from 'drizzle-orm'
-import { CreateGameRequestSchema } from 'shared'
+import { CreateGameRequestSchema, UpdateGameRequestSchema } from 'shared'
 import { createApp } from '../app'
 import { createDb } from '../db'
 import { isGameNameTaken, lower } from '../db/names'
@@ -69,6 +69,44 @@ gamesRoute.post(
 )
 
 // Any other id can't exist, so it falls through to the app's 404.
+gamesRoute.put(
+  '/:id{[0-9]+}',
+  vValidator('json', UpdateGameRequestSchema, (result, c) => {
+    if (!result.success)
+      return c.json<ApiErrorResponse>({ error: result.issues[0].message }, 400)
+  }),
+  async (c) => {
+    const id = Number(c.req.param('id'))
+    const { name, difficulty, tags: tagNames } = c.req.valid('json')
+    const db = createDb(c.env.DB)
+
+    try {
+      // Tags left unused go last, so one that stays on the Game keeps its id and spelling.
+      const [[updated]] = await db.batch([
+        db.update(games)
+          .set({ name, difficulty })
+          .where(eq(games.id, id))
+          .returning(GAME_COLUMNS),
+        db.delete(gameTags).where(eq(gameTags.gameId, id)),
+        ...attachTags(db, eq(games.id, id), tagNames),
+        deleteUnusedTags(db),
+      ])
+      if (!updated)
+        return c.json<ApiErrorResponse>({ error: 'This Game does not exist' }, 404)
+      const body: UpdateGameResponse = {
+        ...updated,
+        tags: await tagsOfGame(db, id),
+      }
+      return c.json(body)
+    }
+    catch (error) {
+      if (isGameNameTaken(error))
+        return c.json<ApiErrorResponse>({ error: `${name} is already in your library` }, 409)
+      throw error
+    }
+  },
+)
+
 gamesRoute.delete('/:id{[0-9]+}', async (c) => {
   const db = createDb(c.env.DB)
   // Deleting the Game takes its `game_tags` rows along, which may leave Tags nobody carries.
