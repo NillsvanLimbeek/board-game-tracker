@@ -18,6 +18,21 @@ test.describe('without the Iconify API', () => {
     expect(requested).toEqual([])
   })
 
+  test('shows the icons of the search button and the search screen', async ({ page }) => {
+    const requested = await blockIconifyApi(page)
+    await page.goto('/')
+
+    const searchButton = page.getByRole('link', { name: 'Search' })
+    await expect(iconIn(searchButton)).toBeVisible()
+    await searchButton.click()
+    await expect(page.getByRole('textbox', { name: 'Search games' })).toBeFocused()
+    await expect(iconIn(page.locator('main'))).toHaveCount(1)
+    await page.keyboard.type('xyz')
+    await expect(page.getByRole('heading', { name: 'No games match' })).toBeVisible()
+    await expect(iconIn(page.locator('main'))).toHaveCount(2)
+    expect(requested).toEqual([])
+  })
+
   test('shows the icons of the add page', async ({ page }) => {
     const requested = await blockIconifyApi(page)
     await page.goto('/games/new')

@@ -57,7 +57,7 @@ test('invites adding a first Game when the Library is empty', async ({ page }) =
   await expect(page.locator('header').getByRole('link', { name: 'Add a game' })).toBeHidden()
 })
 
-test('shows only the Library tab in the bottom bar', async ({ page }) => {
+test('shows only the Library tab in the bottom bar when the Library is empty', async ({ page }) => {
   await page.goto('/')
 
   const nav = page.getByRole('navigation', { name: 'Main' })
