@@ -1,10 +1,12 @@
 import { onlineManager } from '@tanstack/vue-query'
 import { flushPromises } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { jsonResponse } from '@/lib/test-utils/fetch'
 import { button } from '@/lib/test-utils/form'
 import { busyLabels, skeletonRows } from '@/lib/test-utils/game-list-skeleton'
 import { waitForTitle } from '@/lib/test-utils/game-page'
 import { stubGamesApi } from '@/lib/test-utils/games-api'
+import { errorDetails, libraryLoadError, mountUntilRetriesFail } from '@/lib/test-utils/library-load-error'
 import { addFirstGameButton, emptyLibrary, gamesNamed, hasHeroPlaceholder, heroGame, listedNames, mountDashboard, mountFailedDashboard, mountLoadedDashboard, mountLoadingDashboard, mountWaitingDashboard, tapRow, tileColor, tileColorIn } from '@/lib/test-utils/mount-dashboard'
 import { addGameButton, libraryCount } from '@/lib/test-utils/mount-library-header'
 import { goTo, mountPages, openGameEarlier } from '@/lib/test-utils/mount-pages'
@@ -187,6 +189,71 @@ describe('dashboard', () => {
     expect(tabs[0]!.attributes('href')).toBe('/')
     expect(tabs[0]!.attributes('aria-current')).toBe('page')
     expect(wrapper.find('nav').text()).not.toContain('Campaigns')
+  })
+})
+
+describe('library load error', () => {
+  it('replaces the Library with the API\'s status and message when the API fails', async () => {
+    fetchMock.mockImplementation(async () => jsonResponse({ error: 'Internal server error' }, 500))
+    const wrapper = await mountUntilRetriesFail(() => mountPages('/'))
+
+    expect(libraryLoadError(wrapper).get('h2').text()).toBe('Couldn\'t load your library')
+    expect(errorDetails(wrapper)).toEqual(['GET /api/games · 500', 'Internal server error'])
+    expect(libraryLoadError(wrapper).get('svg').attributes('aria-hidden')).toBe('true')
+    expect(libraryCount(wrapper)).toBeUndefined()
+    expect(listedNames(wrapper)).toEqual([])
+    expect(emptyLibrary(wrapper).exists()).toBe(false)
+    expect(wrapper.find('nav').exists()).toBe(true)
+  })
+
+  it('shows the error\'s name and message when the API can\'t be reached', async () => {
+    fetchMock.mockRejectedValue(new TypeError('Failed to fetch'))
+    const wrapper = await mountUntilRetriesFail(() => mountPages('/'))
+
+    expect(errorDetails(wrapper)).toEqual([
+      'FetchError',
+      '[GET] "/api/games": <no response> Failed to fetch',
+    ])
+  })
+
+  it('makes way for the Games once trying again works', async () => {
+    const wrapper = await mountFailedDashboard(fetchMock)
+
+    stubGamesApi(fetchMock, ['Brass', 'Cascadia'])
+    await button(wrapper, 'Try again').trigger('click')
+
+    await vi.waitFor(() => expect(listedNames(wrapper)).toEqual(['Brass', 'Cascadia']))
+    expect(libraryLoadError(wrapper).exists()).toBe(false)
+    expect(libraryCount(wrapper)).toBe('2 games')
+  })
+
+  it('makes way for the empty Library when trying again finds no Games', async () => {
+    const wrapper = await mountFailedDashboard(fetchMock)
+
+    stubGamesApi(fetchMock)
+    await button(wrapper, 'Try again').trigger('click')
+
+    await vi.waitFor(() => expect(libraryCount(wrapper)).toBe('0 games'))
+    expect(libraryLoadError(wrapper).exists()).toBe(false)
+    expect(addFirstGameButton(wrapper).exists()).toBe(true)
+  })
+
+  it('stays away when refetching fails with the Games already loaded', async () => {
+    vi.useFakeTimers({
+      toFake: ['Date'],
+    })
+    const wrapper = await mountDashboard(fetchMock, gamesNamed('Brass', 'Cascadia'))
+    fetchMock.mockClear()
+    fetchMock.mockResolvedValue(jsonResponse({ error: 'Not found' }, 404))
+
+    vi.advanceTimersByTime(60_000)
+    window.dispatchEvent(new Event('visibilitychange'))
+    await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledOnce())
+    await flushPromises()
+
+    expect(libraryLoadError(wrapper).exists()).toBe(false)
+    expect(listedNames(wrapper)).toEqual(['Brass', 'Cascadia'])
+    expect(libraryCount(wrapper)).toBe('2 games')
   })
 })
 
