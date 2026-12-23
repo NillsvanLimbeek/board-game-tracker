@@ -15,6 +15,14 @@
 - Constants are module-level values fixed at write time, such as limits and config (`MAX_RETRIES`). Other `const` bindings are variables: `camelCase`.
 - Valibot schemas are `PascalCase` with a `Schema` suffix (`GameSchema`), beside the type inferred from them (`Game`).
 
+## Comments
+
+Templates, interfaces and tests are self-explanatory: names, types and `it` descriptions carry the meaning, with no comments. When one of them needs explaining, rename or extract until it reads on its own.
+
+Utils and other functions, composables included, get a comment only for what the code can't show, such as the reason behind a choice or a gotcha. Keep it to a line or two.
+
+When the explanation outgrows that, move it to an ADR in `docs/adr/` (format in the `domain-modeling` skill) and leave only the citation in the code: `// ADR 0008`. Code that is hard to explain earns an ADR on that ground alone, even if it misses the skill's bar for one.
+
 ## Constants, types, schemas and utils
 
 Each package keeps its constants in `src/lib/constants/`, its interfaces and type aliases in `src/lib/types/`, and its utils (plain functions, free of Vue state) in `src/lib/utils/`, one `kebab-case` file per concern (`lib/constants/query.ts`). Name each export so it reads on its own at the import site (`MAX_QUERY_RETRIES`, not `MAX_RETRIES`).
@@ -41,12 +49,11 @@ Every component under `src/components/` is registered globally (Nuxt UI's Vite p
 
 ### Props are a named interface
 
-Declare a component's props as an interface named `Props` in its `<script setup>`, and pass that to `defineProps`, even for a single prop. Doc comments go on the interface's members.
+Declare a component's props as an interface named `Props` in its `<script setup>`, and pass that to `defineProps`, even for a single prop.
 
 ```ts
 interface Props {
   game: Game
-  /** The number of Games in the Library, now including this one; undefined if unknown. */
   gameCount?: number
 }
 
