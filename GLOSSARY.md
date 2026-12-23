@@ -50,8 +50,8 @@ _Avoid_: Rule section, chapter, paragraph
 A table-specific change to a **Game**'s rules, switched on or off, optionally anchored to a **Section** and optionally tagged with an **Expansion**. Always shown visually distinct from the **Condensed rules** and **Rulebooks**.
 _Avoid_: Variant, custom rule, override
 
-## Tracking
+## Plugins
 
 **Game plugin**:
-Game-specific tracking for one **Game** (e.g. Gearlocs beaten per Tyrant for Too Many Bones, campaign progress for Gloomhaven). Each defines its own concepts; there is no shared tracking model across **Games**, and a **Game** without one has no tracking at all.
-_Avoid_: Tracker, module, generic tracking
+A small, self-contained tool made for exactly one **Game**, which can have several (e.g. a score calculator for Harmonies, character sheets for Too Many Bones, campaign progress for Gloomhaven). Each defines its own concepts and may keep its own data, but never changes the **Library** or the rules. All tracking happens in **Game plugins**: a **Game** without one has no tracking at all. A tool that isn't about one **Game**, such as dice, is not a **Game plugin**.
+_Avoid_: Tracker, module, extension, generic tracking

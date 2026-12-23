@@ -12,3 +12,5 @@ The server (D1, and R2 for Rulebooks) is the source of truth. Each device keeps 
 ## Consequences
 
 The app should call `navigator.storage.persist()` and be installed to the home screen so the cache is not evicted. Losing the cache costs nothing but a re-download.
+
+Game plugin data is the exception: it's written at the table, so it's saved on the device first (ADR 0012).

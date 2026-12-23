@@ -47,6 +47,10 @@ A `v-for` body is the clearest case: the parent keeps the loop, and the item bec
 
 Every component under `src/components/` is registered globally (Nuxt UI's Vite plugin, which also keeps `components.d.ts` up to date), so templates use it by name with no import.
 
+### Repeated looks become base components
+
+When the same look (a set of classes, such as the square icon button) turns up in a second place, extract it into a component named `Base…`. Keep a component that only carries a look free of **Games**, API calls and routing: take what it shows through props and slots, and emit what happens. It can then move to the `ui/` package unchanged once **Game plugins** need it (ADR 0012).
+
 ### Props are a named interface
 
 Declare a component's props as an interface named `Props` in its `<script setup>`, and pass that to `defineProps`, even for a single prop.
