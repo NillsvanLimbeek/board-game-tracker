@@ -10,7 +10,7 @@ shellEmulator: true
 packages:
   - frontend
   - backend
-  - shared
+  - contracts
 
 overrides:
   '@vue/compat': rc

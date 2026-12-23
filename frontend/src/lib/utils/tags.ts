@@ -1,4 +1,4 @@
-import type { Game } from 'shared'
+import type { Game } from 'contracts'
 import type { TagInUse } from '@/lib/types/tags'
 import { compareByName } from '@/lib/utils/names'
 

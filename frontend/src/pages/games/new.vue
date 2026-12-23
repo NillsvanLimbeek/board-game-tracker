@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { Game } from 'shared'
+import type { Game } from 'contracts'
 import { ref } from 'vue'
 import { useGamesQuery } from '@/api/games'
 import { useBackToLibrary } from '@/composables/use-back-to-library'

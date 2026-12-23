@@ -1,4 +1,4 @@
-import type { Game } from 'shared'
+import type { Game } from 'contracts'
 import type { ComputedRef, Ref } from 'vue'
 import type { TagInUse } from '@/lib/types/tags'
 import { computed, ref } from 'vue'

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { FormError, FormSubmitEvent } from '@nuxt/ui'
-import type { Game, UpdateGameRequest } from 'shared'
-import { DifficultySchema, GameNameSchema, TagNameSchema } from 'shared'
+import type { Game, UpdateGameRequest } from 'contracts'
+import { DifficultySchema, GameNameSchema, TagNameSchema } from 'contracts'
 import * as v from 'valibot'
 import { computed, reactive, ref, useTemplateRef } from 'vue'
 import { ApiError } from '@/api/client'

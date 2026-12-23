@@ -2,7 +2,7 @@
 
 Game plugins extend the app without changing it. Each one is a package in this pnpm workspace, built and deployed with the app. Dependencies run one way: core offers fixed places where a plugin can appear, and removing a plugin's package and its registration leaves a working app. Nothing is built yet. The packages below are created together with the first plugin.
 
-- **Packages.** `ui/` holds the colours, fonts and game-agnostic components. `plugin-kit/` holds the contract: what a plugin provides, and what it gets from core. Each plugin is a package under `plugins/`. It may import `ui`, `plugin-kit` and `shared`, never `frontend`, `backend` or another plugin.
+- **Packages.** `ui/` holds the colours, fonts and game-agnostic components. `plugin-kit/` holds the contract: what a plugin provides, and what it gets from core. Each plugin is a package under `plugins/`. It may import `ui`, `plugin-kit` and `contracts`, never `frontend`, `backend` or another plugin.
 - **Places.** A plugin gets a card on the Game page and its own screen below the Game's URL, whose code loads when it's opened. It adds nothing to the dashboard, the bottom bar or search.
 - **Core data.** A plugin can read its Game and the Active expansions, and never writes core data. Whether it uses the Active expansions is up to the plugin.
 - **Attaching.** A Game can have several plugins, attached by hand. Each plugin lists the names of the Game it's made for, and the app only suggests it when the names match.
@@ -13,7 +13,7 @@ Game plugins extend the app without changing it. Each one is a package in this p
 
 - **Plugins installed at runtime.** Rejected: a stable public API, versioning and sandboxing are of no use to an app with one user, who writes the plugins too.
 - **Plugins as folders inside `frontend/`.** Simpler, and they could use its components directly. Rejected because nothing would stop a plugin and core from importing each other's internals.
-- **UI components in `shared/`.** Rejected: `shared/` holds the API contracts (ADR 0008), which the backend imports too.
+- **UI components in `contracts/`.** Rejected: `contracts/` holds the API contracts (ADR 0008), which the backend imports too.
 - **Tables per plugin.** Queryable and strictly typed. Rejected: every plugin would bring migrations, routes and contracts, and leave its tables behind when removed. The data is small, and only its own plugin reads it.
 - **Finding the Game by its name alone.** Rejected: names are typed by hand, so renaming a Game would silently disconnect its plugin.
 - **Plugin data online only, like everything else.** Rejected: losing signal during a game could lose a character sheet.

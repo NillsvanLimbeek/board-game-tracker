@@ -1,5 +1,5 @@
 import type { DOMWrapper, VueWrapper } from '@vue/test-utils'
-import type { ListGamesResponse } from 'shared'
+import type { ListGamesResponse } from 'contracts'
 
 /** Games in the shape `GET /api/games` returns, from the names of the Tags each one carries. */
 export function gamesTagged(tagNamesByGame: Record<string, string[]>): ListGamesResponse {

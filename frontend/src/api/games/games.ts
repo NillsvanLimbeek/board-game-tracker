@@ -1,5 +1,5 @@
 import type { UndefinedInitialQueryOptionsWithDataTag, UseMutationReturnType, UseQueryReturnType } from '@tanstack/vue-query'
-import type { CreateGameRequest, CreateGameResponse, ListGamesResponse, UpdateGameRequest, UpdateGameResponse } from 'shared'
+import type { CreateGameRequest, CreateGameResponse, ListGamesResponse, UpdateGameRequest, UpdateGameResponse } from 'contracts'
 import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { api, ApiError } from '@/api/client'
 import { GAMES_QUERY_KEY } from '@/lib/constants/query'

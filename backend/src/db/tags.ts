@@ -1,7 +1,7 @@
+import type { Tag } from 'contracts'
 import type { SQL } from 'drizzle-orm'
 import type { BatchItem } from 'drizzle-orm/batch'
 import type { DrizzleD1Database } from 'drizzle-orm/d1'
-import type { Tag } from 'shared'
 import { eq, inArray, notInArray } from 'drizzle-orm'
 import { lower } from './names'
 import { games, gameTags, tags } from './schema'

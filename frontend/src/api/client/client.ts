@@ -1,4 +1,4 @@
-import type { ApiErrorResponse } from 'shared'
+import type { ApiErrorResponse } from 'contracts'
 import { ofetch } from 'ofetch'
 
 /** A failed API response: the API's `{ error }` message and the HTTP status. */
@@ -23,7 +23,7 @@ function errorMessage(body: unknown, status: number): string {
 }
 
 /**
- * Calls the Hono API under `/api`. Responses are typed from the `shared` contracts
+ * Calls the Hono API under `/api`. Responses are typed from the `contracts` package
  * but not parsed at runtime (ADR 0008). Failed responses throw an {@link ApiError}.
  */
 export const api = ofetch.create({

@@ -1,4 +1,4 @@
-import type { CreateGameRequest, Game, Tag, UpdateGameRequest } from 'shared'
+import type { CreateGameRequest, Game, Tag, UpdateGameRequest } from 'contracts'
 import type { Mock } from 'vitest'
 import { jsonResponse } from './fetch'
 

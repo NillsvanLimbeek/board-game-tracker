@@ -17,9 +17,9 @@
   },
   "dependencies": {
     "@hono/valibot-validator": "^0.6.3",
+    "contracts": "workspace:*",
     "drizzle-orm": "1.0.0-rc.6",
     "hono": "^5.0.3",
-    "shared": "workspace:*",
     "valibot": "^1.6.0"
   },
   "devDependencies": {

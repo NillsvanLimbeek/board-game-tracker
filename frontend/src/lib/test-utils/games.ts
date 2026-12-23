@@ -1,4 +1,4 @@
-import type { Game } from 'shared'
+import type { Game } from 'contracts'
 
 /** A Game without Tags or a Difficulty, except for what `details` sets. */
 export function gameWith(details: Partial<Game> = {}): Game {

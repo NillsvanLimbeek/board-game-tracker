@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { Game } from 'shared'
+import type { Game } from 'contracts'
 import { computed } from 'vue'
 import { compareByName } from '@/lib/utils/names'
 

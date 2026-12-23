@@ -1,4 +1,4 @@
-import type { Tag } from 'shared'
+import type { Tag } from 'contracts'
 
 export interface TagInUse extends Tag {
   gameCount: number

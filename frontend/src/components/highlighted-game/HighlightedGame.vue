@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { Game } from 'shared'
+import type { Game } from 'contracts'
 import { tileHighlightClass } from '@/lib/utils/tile-color'
 
 interface Props {

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { Game, UpdateGameRequest } from 'shared'
+import type { Game, UpdateGameRequest } from 'contracts'
 import { useUpdateGameMutation } from '@/api/games'
 
 interface Props {

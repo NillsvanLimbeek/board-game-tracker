@@ -1,4 +1,4 @@
-import type { Game } from 'shared'
+import type { Game } from 'contracts'
 import type { ComputedRef, Ref } from 'vue'
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'

@@ -32,7 +32,7 @@ Valibot schemas used by more than one file go in `src/lib/schemas/`, laid out th
 These stay where they are:
 
 - A component's props and emits types, inside the component.
-- API contracts, in `shared/` (ADR 0008), each inferred type beside its schema.
+- API contracts, in `contracts/` (ADR 0008), each inferred type beside its schema.
 - Test-only values, in `src/lib/test-utils/` (see _Spec files hold only tests_). Standalone scripts (`backend/scripts/`) keep theirs at the top of the script.
 
 ## Components

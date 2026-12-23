@@ -1,4 +1,4 @@
-import type { ListGamesResponse } from 'shared'
+import type { ListGamesResponse } from 'contracts'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createQueryClient } from '@/api/query-client'
 import { jsonResponse, requestedUrl } from '@/lib/test-utils/fetch'

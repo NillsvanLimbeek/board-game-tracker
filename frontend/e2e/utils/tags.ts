@@ -1,5 +1,5 @@
 import type { APIRequestContext, Locator, Page } from '@playwright/test'
-import type { CreateGameRequest, ListGamesResponse } from 'shared'
+import type { CreateGameRequest, ListGamesResponse } from 'contracts'
 import { expect } from '@playwright/test'
 
 /** Adds a Game through the API, for tests that need Games carrying Tags. */

@@ -1,4 +1,4 @@
-import type { ApiErrorResponse } from 'shared'
+import type { ApiErrorResponse } from 'contracts'
 import { HTTPException } from 'hono/http-exception'
 import { createApp } from './app'
 import { gamesRoute } from './routes/games'

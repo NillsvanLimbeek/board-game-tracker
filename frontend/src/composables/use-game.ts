@@ -1,4 +1,4 @@
-import type { Game } from 'shared'
+import type { Game } from 'contracts'
 import type { ComputedRef, MaybeRefOrGetter } from 'vue'
 import { computed, toValue } from 'vue'
 import { useGamesQuery } from '@/api/games'

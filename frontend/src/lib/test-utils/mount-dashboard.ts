@@ -1,5 +1,5 @@
 import type { DOMWrapper, VueWrapper } from '@vue/test-utils'
-import type { ListGamesResponse } from 'shared'
+import type { ListGamesResponse } from 'contracts'
 import type { Mock } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import { vi } from 'vitest'
