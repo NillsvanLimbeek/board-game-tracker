@@ -2,6 +2,7 @@ import type { DOMWrapper, VueWrapper } from '@vue/test-utils'
 import type { Game } from 'shared'
 import ui from '@nuxt/ui/vue-plugin'
 import { mount } from '@vue/test-utils'
+import { createMemoryHistory, createRouter } from 'vue-router'
 import GameHeader from '@/components/game-header/GameHeader.vue'
 import HeroCard from '@/components/hero-card/HeroCard.vue'
 import StubPage from './fixtures/StubPage.vue'
@@ -12,7 +13,15 @@ export function mountGameHeader(game: Game): VueWrapper {
   return mount(GameHeader, {
     props: { game },
     global: {
-      plugins: [ui],
+      plugins: [
+        ui,
+        createRouter({
+          history: createMemoryHistory(),
+          routes: [
+            { path: '/:path(.*)', component: StubPage },
+          ],
+        }),
+      ],
     },
   })
 }

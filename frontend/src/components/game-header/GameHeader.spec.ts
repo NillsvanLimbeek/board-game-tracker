@@ -60,4 +60,10 @@ describe('game header', () => {
 
     expect(wrapper.emitted('back')).toHaveLength(1)
   })
+
+  it('links to the page for editing the Game', () => {
+    const wrapper = mountGameHeader(gameWith({ id: 7 }))
+
+    expect(button(wrapper, 'Edit game').attributes('href')).toBe('/games/7/edit')
+  })
 })

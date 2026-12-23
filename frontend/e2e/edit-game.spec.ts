@@ -1,3 +1,4 @@
+import { holdRequests } from './utils/hold-requests'
 import { openQuickActions, quickActionsSheet, swipeSheetDownByButton } from './utils/quick-actions'
 import { createGame, tagNamesByGame } from './utils/tags'
 import { expect, test } from './utils/test'
@@ -237,6 +238,26 @@ test.describe('edit page', () => {
     await expect(page).toHaveURL(pageBefore)
   })
 
+  test('opens from the pencil on the Game page, and returns there after closing and after saving', async ({ page }) => {
+    await page.goto('/')
+    await page.getByRole('link', { name: 'Cascadia' }).click()
+
+    await page.getByRole('link', { name: 'Edit game' }).click()
+    await page.getByLabel('Name').fill('Azul')
+    await page.getByRole('button', { name: 'Close' }).click()
+    await expect(page).toHaveURL('/games/2')
+    await expect(page.getByRole('heading', { name: 'Cascadia' })).toBeVisible()
+
+    await page.getByRole('link', { name: 'Edit game' }).click()
+    await page.getByLabel('Name').fill('Azul')
+    await page.getByRole('button', { name: 'Save' }).click()
+    await expect(page).toHaveURL('/games/2')
+    await expect(page.getByRole('heading', { name: 'Azul' })).toBeVisible()
+
+    await page.getByRole('button', { name: 'Back' }).click()
+    await expect(page).toHaveURL('/')
+  })
+
   test('takes a Tag off and adds another', async ({ page, request }) => {
     await createGame(request, {
       name: 'Hanabi',
@@ -250,6 +271,19 @@ test.describe('edit page', () => {
 
     await expect(page).toHaveURL('/')
     expect((await tagNamesByGame(request)).Hanabi).toEqual(['Cards'])
+  })
+
+  test('can\'t be saved again while saving', async ({ page }) => {
+    const answer = await holdRequests(page, '/api/games/*')
+    await page.goto('/')
+    await page.getByRole('link', { name: 'Cascadia' }).click()
+    await page.getByRole('link', { name: 'Edit game' }).click()
+
+    await page.getByRole('button', { name: 'Save' }).click()
+    await expect(page.getByRole('button', { name: 'Save' })).toBeDisabled()
+    answer()
+
+    await expect(page).toHaveURL('/games/2')
   })
 
   test('stays on the dashboard when the sheet is swiped down by "Edit game"', async ({ page }) => {

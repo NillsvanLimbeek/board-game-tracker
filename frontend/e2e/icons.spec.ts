@@ -29,11 +29,12 @@ test.describe('without the Iconify API', () => {
     expect(requested).toEqual([])
   })
 
-  test('shows the icon of the Game page\'s back button', async ({ page }) => {
+  test('shows the icons of the Game page\'s back and edit buttons', async ({ page }) => {
     const requested = await blockIconifyApi(page)
     await page.goto('/games/1')
 
     await expect(iconIn(page.getByRole('button', { name: 'Back' }))).toBeVisible()
+    await expect(iconIn(page.getByRole('link', { name: 'Edit game' }))).toBeVisible()
     expect(requested).toEqual([])
   })
 
