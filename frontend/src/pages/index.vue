@@ -40,7 +40,9 @@ const lastOpenedGame = computed(() => games.value?.find(({ id }) => id === lastO
       @select="filterBy"
     />
 
-    <LibraryEmpty v-if="games?.length === 0" />
+    <GameListSkeleton v-if="isPending" />
+
+    <LibraryEmpty v-else-if="games?.length === 0" />
 
     <ul
       v-else

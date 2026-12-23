@@ -31,6 +31,15 @@ async function mountIndexPage(): Promise<VueWrapper> {
   return mount(IndexPage, pageMountOptions(router))
 }
 
+/** Resolves once the Games have been fetched and rendered. */
+async function waitForLibrary(wrapper: VueWrapper): Promise<void> {
+  await vi.waitFor(() => {
+    if (libraryCount(wrapper) === undefined)
+      throw new Error('The Library has not loaded yet')
+  })
+  await flushPromises()
+}
+
 /**
  * Mounts the dashboard on `/`, with the API answering `GET /api/games` with `games`.
  * Resolves once the Games have been fetched and rendered.
@@ -43,11 +52,7 @@ export async function mountDashboard(fetchMock: Mock<typeof fetch>, games: ListG
 /** Mounts the dashboard on `/` and resolves once the Games are rendered. Stub the API first. */
 export async function mountLoadedDashboard(): Promise<VueWrapper> {
   const wrapper = await mountIndexPage()
-  await vi.waitFor(() => {
-    if (libraryCount(wrapper) === undefined)
-      throw new Error('The Library has not loaded yet')
-  })
-  await flushPromises()
+  await waitForLibrary(wrapper)
   return wrapper
 }
 
@@ -58,6 +63,25 @@ export async function mountLoadingDashboard(fetchMock: Mock<typeof fetch>): Prom
   const wrapper = await mountIndexPage()
   await flushPromises()
   return wrapper
+}
+
+/** Mounts the dashboard on `/` with `GET /api/games` unanswered until `answer` is called, which resolves once the Games are rendered. */
+export async function mountWaitingDashboard(fetchMock: Mock<typeof fetch>): Promise<{
+  wrapper: VueWrapper
+  answer: (games: ListGamesResponse) => Promise<void>
+}> {
+  const { promise, resolve } = Promise.withResolvers<Response>()
+  fetchMock.mockReturnValue(promise)
+
+  const wrapper = await mountIndexPage()
+  await flushPromises()
+  return {
+    wrapper,
+    answer: async (games) => {
+      resolve(jsonResponse(games))
+      await waitForLibrary(wrapper)
+    },
+  }
 }
 
 /** Mounts the dashboard on `/` with `GET /api/games` failing with a client error, which is not retried. */
