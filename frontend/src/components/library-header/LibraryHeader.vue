@@ -16,12 +16,11 @@ const libraryIsEmpty = computed(() => props.gameCount === 0)
       <h1 class="display">
         <span class="capitalize after:text-yours after:content-['.']">library</span>
       </h1>
-      <p
-        v-if="gameCount !== undefined"
-        data-testid="library-count"
-        class="text-muted"
-      >
-        {{ gameCount }} {{ gameCount === 1 ? 'game' : 'games' }}
+      <p class="min-h-lh text-muted">
+        <span
+          v-if="gameCount !== undefined"
+          data-testid="library-count"
+        >{{ gameCount }} {{ gameCount === 1 ? 'game' : 'games' }}</span>
       </p>
     </div>
     <UButton
