@@ -36,6 +36,7 @@ declare module 'vue' {
     HighlightedGame: typeof import('./src/components/highlighted-game/HighlightedGame.vue')['default']
     LibraryEmpty: typeof import('./src/components/library-empty/LibraryEmpty.vue')['default']
     LibraryHeader: typeof import('./src/components/library-header/LibraryHeader.vue')['default']
+    LibraryLoadError: typeof import('./src/components/library-load-error/LibraryLoadError.vue')['default']
     LibraryText: typeof import('./src/components/library-text/LibraryText.vue')['default']
     QuickActionsSheet: typeof import('./src/components/quick-actions-sheet/QuickActionsSheet.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']
