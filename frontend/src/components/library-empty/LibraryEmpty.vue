@@ -3,76 +3,10 @@
     data-testid="library-empty"
     class="flex flex-col items-center pt-20 text-center"
   >
-    <svg
-      viewBox="0 0 188 104"
-      aria-hidden="true"
-      class="w-47"
-    >
-      <g class="fill-raised">
-        <rect
-          y="44"
-          width="188"
-          height="8"
-          rx="4"
-        />
-        <rect
-          y="96"
-          width="188"
-          height="8"
-          rx="4"
-        />
-      </g>
-      <g
-        class="fill-none stroke-muted/30"
-        stroke-width="4"
-        stroke-dasharray="6 5"
-      >
-        <rect
-          x="29"
-          y="58"
-          width="28"
-          height="40"
-          rx="6"
-        />
-        <rect
-          x="69"
-          y="58"
-          width="28"
-          height="40"
-          rx="6"
-        />
-      </g>
-      <g class="fill-yours">
-        <circle
-          cx="142"
-          cy="60"
-          r="8"
-        />
-        <path d="M134 98V76a8 8 0 0 1 16 0v22z" />
-      </g>
-      <g transform="rotate(12 129 21)">
-        <rect
-          x="112"
-          y="4"
-          width="34"
-          height="34"
-          rx="8"
-          class="fill-tile-orange"
-        />
-        <g class="fill-bg">
-          <circle
-            cx="122"
-            cy="17"
-            r="3.5"
-          />
-          <circle
-            cx="136"
-            cy="25"
-            r="3.5"
-          />
-        </g>
-      </g>
-    </svg>
+    <UIcon
+      name="i-lucide-package-open"
+      class="size-28 text-yours"
+    />
 
     <h2 class="section mt-8">
       Your <span class="capitalize">library</span> is empty

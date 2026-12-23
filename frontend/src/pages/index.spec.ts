@@ -103,7 +103,7 @@ describe('dashboard', () => {
     expect(addFirstGameButton(wrapper).text()).toBe('Add a game')
   })
 
-  it('hides the empty Library\'s illustration from screen readers', async () => {
+  it('hides the empty Library\'s icon from screen readers', async () => {
     const wrapper = await mountDashboard(fetchMock, [])
 
     expect(emptyLibrary(wrapper).get('svg').attributes('aria-hidden')).toBe('true')
