@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test'
 import { columnBox, pageScrollTop } from './utils/column'
+import { holdRequests } from './utils/hold-requests'
 import { askToDelete, confirmDelete, holdSheetAtEndOfSlide, openQuickActions, quickActionsSheet, sheetLayout, swipeSheetDown, swipeSheetDownByButton, tapOutsideSheet } from './utils/quick-actions'
 import { expect, test } from './utils/test'
 
@@ -144,14 +145,7 @@ test.describe('quick actions sheet', () => {
   })
 
   test('stays open while the Game is being deleted', async ({ page }) => {
-    let answer = (): void => {}
-    const held = new Promise<void>((resolve) => {
-      answer = resolve
-    })
-    await page.route('/api/games/*', async (route) => {
-      await held
-      await route.continue()
-    })
+    const answer = await holdRequests(page, '/api/games/*')
     await page.goto('/')
 
     await askToDelete(page, 'Cascadia')
