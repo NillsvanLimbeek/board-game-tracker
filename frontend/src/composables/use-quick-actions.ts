@@ -5,9 +5,8 @@ import { useRoute, useRouter } from 'vue-router'
 import { QUICK_ACTIONS_QUERY_PARAM } from '@/lib/constants/quick-actions'
 
 /**
- * Which Game's quick actions are open, kept in the URL (`/?actions=<id>`). Opening adds a
- * history entry, so the browser's or phone's back button closes the sheet. A reload doesn't
- * bring the sheet back: UDrawer reports itself closed when it mounts, which clears the parameter.
+ * Which Game's quick actions are open, kept in the URL (`?actions=<id>`) so the back button closes them.
+ * A reload doesn't bring them back: UDrawer reports itself closed when it mounts, clearing the parameter.
  */
 export function useQuickActions(games: Readonly<Ref<Game[] | undefined>>): {
   /** The Game whose quick actions are open; undefined while closed or when it isn't in the Library. */
@@ -20,7 +19,7 @@ export function useQuickActions(games: Readonly<Ref<Game[] | undefined>>): {
 
   const openId = computed(() => route.query[QUICK_ACTIONS_QUERY_PARAM])
   // Going back takes a moment, and one swipe or tap can ask to close more than once:
-  // only the first may go back, or the next would leave the dashboard.
+  // only the first may go back, or the next would leave the page.
   const isClosing = ref(false)
   watch(openId, () => {
     isClosing.value = false
@@ -32,7 +31,7 @@ export function useQuickActions(games: Readonly<Ref<Game[] | undefined>>): {
 
   function open({ id }: Game): void {
     router.push({
-      query: { [QUICK_ACTIONS_QUERY_PARAM]: id },
+      query: { ...route.query, [QUICK_ACTIONS_QUERY_PARAM]: id },
     })
   }
 
@@ -41,10 +40,14 @@ export function useQuickActions(games: Readonly<Ref<Game[] | undefined>>): {
       return
     isClosing.value = true
     // Nothing to go back to when this URL was opened directly.
-    if (router.options.history.state.back)
+    if (router.options.history.state.back) {
       router.back()
-    else
-      router.replace({ query: {} })
+    }
+    else {
+      router.replace({
+        query: { ...route.query, [QUICK_ACTIONS_QUERY_PARAM]: undefined },
+      })
+    }
   }
 
   return { game, open, close }
