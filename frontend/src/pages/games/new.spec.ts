@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { button, field, fieldError, fillIn, waitForFieldError } from '@/lib/test-utils/form'
+import { button, field, fieldError, fillIn, submitForm, waitForFieldError } from '@/lib/test-utils/form'
 import { stubGamesApi } from '@/lib/test-utils/games-api'
-import { addToLibrary, mountAddGame, waitForAdded } from '@/lib/test-utils/mount-add-game'
+import { mountAddGame, waitForAdded } from '@/lib/test-utils/mount-add-game'
 import { listedNames, tileColor, tileColorIn } from '@/lib/test-utils/mount-dashboard'
 import { libraryCount } from '@/lib/test-utils/mount-library-header'
 import { currentPath } from '@/lib/test-utils/router'
@@ -24,7 +24,7 @@ describe('add game page', () => {
     const wrapper = await mountAddGame()
 
     await fillIn(wrapper, 'Name', '  Wingspan ')
-    await addToLibrary(wrapper)
+    await submitForm(wrapper)
     await waitForAdded(wrapper)
 
     expect(api.created).toEqual([
@@ -40,7 +40,7 @@ describe('add game page', () => {
     const wrapper = await mountAddGame()
 
     await fillIn(wrapper, 'Name', 'Cartographers')
-    await addToLibrary(wrapper)
+    await submitForm(wrapper)
     await waitForAdded(wrapper)
     expect(wrapper.text()).toContain('Game 3')
     await button(wrapper, 'Back to the library').trigger('click')
@@ -55,7 +55,7 @@ describe('add game page', () => {
     const wrapper = await mountAddGame()
 
     await fillIn(wrapper, 'Name', 'Cartographers')
-    await addToLibrary(wrapper)
+    await submitForm(wrapper)
     await waitForAdded(wrapper)
     const addedColor = tileColorIn(wrapper)
     await button(wrapper, 'Back to the library').trigger('click')
@@ -77,7 +77,7 @@ describe('add game page', () => {
 
     await fillIn(wrapper, 'Name', 'Wingspan')
     await fillIn(wrapper, 'Difficulty', typed)
-    await addToLibrary(wrapper)
+    await submitForm(wrapper)
     await waitForAdded(wrapper)
 
     expect(api.created).toEqual([
@@ -97,7 +97,7 @@ describe('add game page', () => {
 
     await fillIn(wrapper, 'Name', 'Wingspan')
     await fillIn(wrapper, 'Difficulty', typed)
-    await addToLibrary(wrapper)
+    await submitForm(wrapper)
 
     expect(await waitForFieldError(wrapper, 'Difficulty')).toMatch(/from 1 to 5|two decimals/)
     expect(api.created).toEqual([])
@@ -108,7 +108,7 @@ describe('add game page', () => {
     const wrapper = await mountAddGame()
 
     await fillIn(wrapper, 'Name', typed)
-    await addToLibrary(wrapper)
+    await submitForm(wrapper)
 
     expect(await waitForFieldError(wrapper, 'Name')).toBe('Enter a name')
     expect(api.created).toEqual([])
@@ -137,7 +137,7 @@ describe('add game page', () => {
     api.addElsewhere('Wingspan')
 
     await fillIn(wrapper, 'Name', 'Wingspan')
-    await addToLibrary(wrapper)
+    await submitForm(wrapper)
 
     expect(await waitForFieldError(wrapper, 'Name')).toBe('This Game is already in your library')
     expect(api.created).toEqual([

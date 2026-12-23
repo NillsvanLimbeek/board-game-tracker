@@ -15,6 +15,7 @@ declare module 'vue' {
     AddGameForm: typeof import('./src/components/add-game-form/AddGameForm.vue')['default']
     BannerPill: typeof import('./src/components/banner-pill/BannerPill.vue')['default']
     BaseBanner: typeof import('./src/components/base-banner/BaseBanner.vue')['default']
+    BaseGameForm: typeof import('./src/components/base-game-form/BaseGameForm.vue')['default']
     BaseGameMessage: typeof import('./src/components/base-game-message/BaseGameMessage.vue')['default']
     BottomBar: typeof import('./src/components/BottomBar.vue')['default']
     DeleteGameConfirmation: typeof import('./src/components/delete-game-confirmation/DeleteGameConfirmation.vue')['default']
