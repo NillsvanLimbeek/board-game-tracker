@@ -33,6 +33,7 @@ These stay where they are:
 
 - A component's props and emits types, inside the component.
 - API contracts, in `contracts/` (ADR 0008), each inferred type beside its schema.
+- The API client's route maps, beside the client in `frontend/src/api/client/` (see _API calls_).
 - Test-only values, in `src/lib/test-utils/` (see _Spec files hold only tests_). Standalone scripts (`backend/scripts/`) keep theirs at the top of the script.
 
 ## Components
@@ -92,6 +93,21 @@ Draw icons with `UIcon`, or with a component's own icon prop (`icon`, `leading-i
 ```
 
 Write the name out in full in a `.vue` file. The build bundles the icons it finds there; one it misses, such as a name in a `.ts` file or one put together at runtime, is fetched from the Iconify API and doesn't show offline (ADR 0005).
+
+## API calls
+
+The frontend calls the API with `get`, `post`, `put` and `del` from `@/api/client`. Each accepts only the routes in its own map (`routes-get.ts`, …), so a new endpoint starts there, with its types from `contracts/`. Write routes out in full, and type an id as `${number}`: `${string}` would match the routes nested below it too.
+
+```ts
+export interface ApiPutRoutes {
+  [route: `/api/games/${number}`]: {
+    body: UpdateGameRequest
+    response: UpdateGameResponse
+  }
+}
+```
+
+A resource's queries and mutations share one file (`api/games/games.ts`) and call the client directly. Move the calls to a `games.api.ts` beside it once they convert data or are used outside a query or mutation.
 
 ## Backend routes
 

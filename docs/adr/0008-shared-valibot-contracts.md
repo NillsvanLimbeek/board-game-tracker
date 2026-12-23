@@ -1,6 +1,6 @@
 # API contracts are shared Valibot schemas, not Hono's AppType
 
-The contract between the SPA and the Hono API lives in a `contracts/` workspace package as Valibot schemas and types, one set per endpoint, for requests and responses. The backend validates request bodies against them (`@hono/valibot-validator`) and types every response against them. The frontend calls the API with ofetch typed from them, and forms reuse the same request schemas. Changing the API shape therefore means editing `contracts/` on purpose, rather than following from a change to a handler or a Drizzle query, and the frontend never type-checks against backend internals.
+The contract between the SPA and the Hono API lives in a `contracts/` workspace package as Valibot schemas and types, one set per endpoint, for requests and responses. The backend validates request bodies against them (`@hono/valibot-validator`) and types every response against them. The frontend calls the API with ofetch typed from them, and forms reuse the same request schemas. Its client has one route map per HTTP method (`frontend/src/api/client/routes-*.ts`), which ties each route to its contract types, so a call can't name an unknown route or state the wrong type. Changing the API shape therefore means editing `contracts/` on purpose, rather than following from a change to a handler or a Drizzle query, and the frontend never type-checks against backend internals.
 
 ## Considered Options
 
