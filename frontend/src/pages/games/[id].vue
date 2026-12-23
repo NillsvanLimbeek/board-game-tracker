@@ -1,14 +1,20 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useGamesQuery } from '@/api/games'
 import { useBackToLibrary } from '@/composables/use-back-to-library'
+import { rememberLastOpenedGame } from '@/lib/utils/last-opened'
 
 const route = useRoute('/games/[id]')
 const { data: games, isPending, isFetching, isError, refetch } = useGamesQuery()
 const backToLibrary = useBackToLibrary()
 
 const game = computed(() => games.value?.find(({ id }) => String(id) === route.params.id))
+
+watch(() => game.value?.id, (id) => {
+  if (id !== undefined)
+    rememberLastOpenedGame(id)
+}, { immediate: true })
 </script>
 
 <template>

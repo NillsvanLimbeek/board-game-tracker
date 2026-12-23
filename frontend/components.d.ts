@@ -27,6 +27,7 @@ declare module 'vue' {
     GameRow: typeof import('./src/components/game-row/GameRow.vue')['default']
     GameTile: typeof import('./src/components/game-tile/GameTile.vue')['default']
     HeroCard: typeof import('./src/components/hero-card/HeroCard.vue')['default']
+    HeroCardSkeleton: typeof import('./src/components/hero-card-skeleton/HeroCardSkeleton.vue')['default']
     HighlightedGame: typeof import('./src/components/highlighted-game/HighlightedGame.vue')['default']
     LibraryHeader: typeof import('./src/components/library-header/LibraryHeader.vue')['default']
     LibraryText: typeof import('./src/components/library-text/LibraryText.vue')['default']

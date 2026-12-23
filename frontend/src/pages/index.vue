@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { useGamesQuery } from '@/api/games'
 import { useQuickActions } from '@/composables/use-quick-actions'
 import { useTagFilter } from '@/composables/use-tag-filter'
+import { lastOpenedGameId } from '@/lib/utils/last-opened'
 import { compareByName } from '@/lib/utils/names'
 
 const { data: games, isPending } = useGamesQuery()
@@ -12,11 +13,24 @@ const { game: quickActionsGame, open: openQuickActions, close: closeQuickActions
 const sortedGames = computed(() =>
   (filteredGames.value ?? []).slice().sort(compareByName),
 )
+
+const lastOpenedId = lastOpenedGameId()
+const lastOpenedGame = computed(() => games.value?.find(({ id }) => id === lastOpenedId))
 </script>
 
 <template>
   <main class="px-5 pt-12 pb-28">
     <LibraryHeader :game-count="filteredGames?.length" />
+
+    <HeroCard
+      v-if="lastOpenedGame"
+      :game="lastOpenedGame"
+      class="mb-4"
+    />
+    <HeroCardSkeleton
+      v-else-if="isPending && lastOpenedId !== undefined"
+      class="mb-4"
+    />
 
     <TagChipsSkeleton v-if="isPending" />
     <TagChips

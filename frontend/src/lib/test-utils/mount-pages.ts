@@ -1,10 +1,13 @@
 import type { VueWrapper } from '@vue/test-utils'
+import type { Mock } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import { defineComponent, h } from 'vue'
 import { RouterView } from 'vue-router'
 import GamePage from '@/pages/games/[id].vue'
 import NewGamePage from '@/pages/games/new.vue'
 import IndexPage from '@/pages/index.vue'
+import { waitForTitle } from './game-page'
+import { stubGamesApi } from './games-api'
 import { pageMountOptions } from './page-mount-options'
 import { routerOn } from './router'
 
@@ -29,4 +32,12 @@ export async function mountPages(path: string): Promise<VueWrapper> {
 export async function goTo(wrapper: VueWrapper, path: string): Promise<void> {
   await wrapper.vm.$router.push(path)
   await flushPromises()
+}
+
+/** Opens the page of the only Game in a Library, then closes the app, so this device has a last-opened Game: id 1. */
+export async function openGameEarlier(fetchMock: Mock<typeof fetch>): Promise<void> {
+  stubGamesApi(fetchMock, ['Brass'])
+  const wrapper = await mountPages('/games/1')
+  await waitForTitle(wrapper, 'Brass')
+  wrapper.unmount()
 }

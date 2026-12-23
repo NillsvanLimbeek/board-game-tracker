@@ -108,3 +108,16 @@ export function tileColor(wrapper: VueWrapper, name: string): string | undefined
 export function tileColorIn(container: Pick<DOMWrapper<Element>, 'get'>): string | undefined {
   return container.get('[data-testid="game-tile"]').classes().find(cls => cls.startsWith('bg-tile-'))
 }
+
+/** The Game on the hero card; undefined while there's no card. */
+export function heroGame(wrapper: VueWrapper): string | undefined {
+  const card = wrapper.find('[data-testid="hero-card"]')
+  return card.exists()
+    ? card.get('h2').text()
+    : undefined
+}
+
+/** Whether a placeholder stands in for the hero card. */
+export function hasHeroPlaceholder(wrapper: VueWrapper): boolean {
+  return wrapper.find('[data-testid="hero-card-skeleton"]').exists()
+}

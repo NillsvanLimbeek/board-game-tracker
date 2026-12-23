@@ -11,6 +11,7 @@ defineProps<Props>()
 
 <template>
   <BaseBanner
+    data-testid="hero-card"
     :game="game"
     heading="h2"
     class="rounded-3xl border-2 border-game p-5 text-3xl shadow-[0_0_40px_-4px] shadow-game/40 [--coin-top:20%]"

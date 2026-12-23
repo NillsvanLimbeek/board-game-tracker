@@ -1,9 +1,12 @@
 import { onlineManager } from '@tanstack/vue-query'
 import { enableAutoUnmount, flushPromises } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { button } from '@/lib/test-utils/form'
+import { waitForTitle } from '@/lib/test-utils/game-page'
 import { stubGamesApi } from '@/lib/test-utils/games-api'
-import { addFirstGameButton, gamesNamed, listedNames, mountDashboard, mountFailedDashboard, mountLoadedDashboard, mountLoadingDashboard, tapRow, tileColor, tileColorIn } from '@/lib/test-utils/mount-dashboard'
+import { addFirstGameButton, gamesNamed, hasHeroPlaceholder, heroGame, listedNames, mountDashboard, mountFailedDashboard, mountLoadedDashboard, mountLoadingDashboard, tapRow, tileColor, tileColorIn } from '@/lib/test-utils/mount-dashboard'
 import { addGameButton, libraryCount } from '@/lib/test-utils/mount-library-header'
+import { goTo, mountPages, openGameEarlier } from '@/lib/test-utils/mount-pages'
 import { clickInSheet, deleteGame, openQuickActions, openSheet, pressEscape, quickActionsSheet, sheetButton, sheetButtons, sheetTitle } from '@/lib/test-utils/quick-actions'
 import { currentPath } from '@/lib/test-utils/router'
 import { activeChips, chipLabels, hasChipPlaceholders, TAGGED_GAMES, tapChip } from '@/lib/test-utils/tag-chips'
@@ -19,6 +22,7 @@ afterEach(() => {
   vi.unstubAllGlobals()
   vi.useRealTimers()
   onlineManager.setOnline(true)
+  localStorage.clear()
   document.body.innerHTML = ''
 })
 
@@ -161,6 +165,88 @@ describe('dashboard', () => {
     expect(tabs[0]!.attributes('href')).toBe('/')
     expect(tabs[0]!.attributes('aria-current')).toBe('page')
     expect(wrapper.find('nav').text()).not.toContain('Campaigns')
+  })
+})
+
+describe('hero card', () => {
+  it('is absent while no Game has been opened on this device', async () => {
+    const wrapper = await mountDashboard(fetchMock, gamesNamed('Brass'))
+
+    expect(heroGame(wrapper)).toBeUndefined()
+  })
+
+  it('shows the Game opened last, which stays in the list and the count', async () => {
+    stubGamesApi(fetchMock, ['Brass', 'Cascadia'])
+    const wrapper = await mountPages('/games/1')
+    await waitForTitle(wrapper, 'Brass')
+    await goTo(wrapper, '/games/2')
+    await waitForTitle(wrapper, 'Cascadia')
+
+    await goTo(wrapper, '/')
+
+    expect(heroGame(wrapper)).toBe('Cascadia')
+    expect(listedNames(wrapper)).toEqual(['Brass', 'Cascadia'])
+    expect(libraryCount(wrapper)).toBe('2 games')
+  })
+
+  it('opens the Game\'s page', async () => {
+    await openGameEarlier(fetchMock)
+    const wrapper = await mountLoadedDashboard()
+
+    await button(wrapper, 'Open game').trigger('click')
+
+    expect(await currentPath(wrapper)).toBe('/games/1')
+  })
+
+  it('keeps the last Game that exists when an unknown one is opened', async () => {
+    await openGameEarlier(fetchMock)
+    const wrapper = await mountPages('/games/99')
+    await waitForTitle(wrapper, 'Game not found')
+
+    await goTo(wrapper, '/')
+
+    expect(heroGame(wrapper)).toBe('Brass')
+  })
+
+  it('stays when filtering by a Tag the Game doesn\'t carry', async () => {
+    await openGameEarlier(fetchMock)
+    stubGamesApi(fetchMock, [
+      { name: 'Brass' },
+      {
+        name: 'Cascadia',
+        tags: ['Solo'],
+      },
+    ])
+    const wrapper = await mountLoadedDashboard()
+
+    await tapChip(wrapper, 'Solo 1')
+
+    expect(listedNames(wrapper)).toEqual(['Cascadia'])
+    expect(heroGame(wrapper)).toBe('Brass')
+  })
+
+  it('disappears when the Game is deleted', async () => {
+    await openGameEarlier(fetchMock)
+    const wrapper = await mountLoadedDashboard()
+    expect(heroGame(wrapper)).toBe('Brass')
+
+    await deleteGame(wrapper, 'Brass')
+
+    await vi.waitFor(() => expect(heroGame(wrapper)).toBeUndefined())
+  })
+
+  it('has a placeholder while the Library loads, if a Game was opened before', async () => {
+    expect(hasHeroPlaceholder(await mountLoadingDashboard(fetchMock))).toBe(false)
+
+    await openGameEarlier(fetchMock)
+    expect(hasHeroPlaceholder(await mountLoadedDashboard())).toBe(false)
+    expect(hasHeroPlaceholder(await mountLoadingDashboard(fetchMock))).toBe(true)
+  })
+
+  it('has no placeholder when the Library fails to load', async () => {
+    await openGameEarlier(fetchMock)
+
+    expect(hasHeroPlaceholder(await mountFailedDashboard(fetchMock))).toBe(false)
   })
 })
 
