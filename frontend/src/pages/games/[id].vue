@@ -1,18 +1,13 @@
 <script setup lang="ts">
-import { computed, watch } from 'vue'
+import { watch } from 'vue'
 import { useRoute } from 'vue-router'
-import { useGamesQuery } from '@/api/games'
 import { useBackToLibrary } from '@/composables/use-back-to-library'
+import { useGame } from '@/composables/use-game'
 import { rememberLastOpenedGame } from '@/lib/utils/last-opened'
 
 const route = useRoute('/games/[id]')
-const { data: games, isPending, isFetching, isError, refetch } = useGamesQuery()
+const { game, mayStillLoad, loadFailed, retry } = useGame(() => String(route.params.id))
 const backToLibrary = useBackToLibrary()
-
-const game = computed(() => games.value?.find(({ id }) => String(id) === route.params.id))
-
-// A cached Library may miss a Game added on another device, until it's refetched.
-const gameMayStillLoad = computed(() => isPending.value || isFetching.value)
 
 watch(() => game.value?.id, (id) => {
   if (id !== undefined)
@@ -27,10 +22,10 @@ watch(() => game.value?.id, (id) => {
       :game="game"
       @back="backToLibrary"
     />
-    <GameHeaderSkeleton v-else-if="gameMayStillLoad" />
+    <GameHeaderSkeleton v-else-if="mayStillLoad" />
     <GameLoadError
-      v-else-if="isError"
-      @retry="refetch()"
+      v-else-if="loadFailed"
+      @retry="retry"
     />
     <GameNotFound v-else />
   </main>
