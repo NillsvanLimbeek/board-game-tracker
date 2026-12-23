@@ -26,6 +26,7 @@ async function mountIndexPage(): Promise<VueWrapper> {
   const router = await routerOn('/', [
     { path: '/', component: IndexPage },
     { path: '/games/new', component: StubPage },
+    { path: '/games/:id', component: StubPage },
   ])
 
   return mount(IndexPage, pageMountOptions(router))
@@ -90,6 +91,12 @@ function gameRow(wrapper: VueWrapper, name: string): DOMWrapper<Element> {
   if (!row)
     throw new Error(`No row for ${name}`)
   return row
+}
+
+/** Taps the row of the Game called `name`, on its name. */
+export async function tapRow(wrapper: VueWrapper, name: string): Promise<void> {
+  await gameRow(wrapper, name).get('[data-testid="game-name"]').trigger('click')
+  await flushPromises()
 }
 
 /** The theme colour class (`bg-tile-*`) on the letter tile of the Game called `name`. */

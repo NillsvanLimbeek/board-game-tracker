@@ -2,7 +2,7 @@ import { onlineManager } from '@tanstack/vue-query'
 import { enableAutoUnmount, flushPromises } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { stubGamesApi } from '@/lib/test-utils/games-api'
-import { addFirstGameButton, gamesNamed, listedNames, mountDashboard, mountFailedDashboard, mountLoadedDashboard, mountLoadingDashboard, tileColor, tileColorIn } from '@/lib/test-utils/mount-dashboard'
+import { addFirstGameButton, gamesNamed, listedNames, mountDashboard, mountFailedDashboard, mountLoadedDashboard, mountLoadingDashboard, tapRow, tileColor, tileColorIn } from '@/lib/test-utils/mount-dashboard'
 import { addGameButton, libraryCount } from '@/lib/test-utils/mount-library-header'
 import { clickInSheet, deleteGame, openQuickActions, openSheet, pressEscape, quickActionsSheet, sheetButton, sheetButtons, sheetTitle } from '@/lib/test-utils/quick-actions'
 import { currentPath } from '@/lib/test-utils/router'
@@ -127,6 +127,14 @@ describe('dashboard', () => {
 
     expect(libraryCount(wrapper)).toBeUndefined()
     expect(addGameButton(wrapper).exists()).toBe(true)
+  })
+
+  it('opens a Game\'s page when its row is tapped', async () => {
+    const wrapper = await mountDashboard(fetchMock, gamesNamed('Brass', 'Cascadia'))
+
+    await tapRow(wrapper, 'Cascadia')
+
+    expect(await currentPath(wrapper)).toBe('/games/2')
   })
 
   it('opens the add page from the header\'s Add button', async () => {
