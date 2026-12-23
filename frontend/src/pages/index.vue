@@ -6,7 +6,7 @@ import { useTagFilter } from '@/composables/use-tag-filter'
 import { lastOpenedGameId } from '@/lib/utils/last-opened'
 import { compareByName } from '@/lib/utils/names'
 
-const { data: games, isPending } = useGamesQuery()
+const { data: games, error, isPending, refetch } = useGamesQuery()
 const { tags, activeTagId, filteredGames, filterBy } = useTagFilter(games)
 const { game: quickActionsGame, open: openQuickActions, close: closeQuickActions } = useQuickActions(games)
 
@@ -41,6 +41,12 @@ const lastOpenedGame = computed(() => games.value?.find(({ id }) => id === lastO
     />
 
     <GameListSkeleton v-if="isPending" />
+
+    <LibraryLoadError
+      v-else-if="error && !games"
+      :error="error"
+      @retry="refetch()"
+    />
 
     <LibraryEmpty v-else-if="games?.length === 0" />
 
