@@ -6,7 +6,7 @@ import { button } from '@/lib/test-utils/form'
 import { busyLabels, skeletonRows } from '@/lib/test-utils/game-list-skeleton'
 import { waitForTitle } from '@/lib/test-utils/game-page'
 import { stubGamesApi } from '@/lib/test-utils/games-api'
-import { errorDetails, libraryLoadError, mountUntilRetriesFail } from '@/lib/test-utils/library-load-error'
+import { errorDetails, libraryLoadError, untilRetriesFail } from '@/lib/test-utils/library-load-error'
 import { addFirstGameButton, emptyLibrary, gamesNamed, hasHeroPlaceholder, heroGame, listedNames, mountDashboard, mountFailedDashboard, mountLoadedDashboard, mountLoadingDashboard, mountWaitingDashboard, tapRow, tileColor, tileColorIn } from '@/lib/test-utils/mount-dashboard'
 import { addGameButton, libraryCount } from '@/lib/test-utils/mount-library-header'
 import { goTo, mountPages, openGameEarlier } from '@/lib/test-utils/mount-pages'
@@ -195,7 +195,7 @@ describe('dashboard', () => {
 describe('library load error', () => {
   it('replaces the Library with the API\'s status and message when the API fails', async () => {
     fetchMock.mockImplementation(async () => jsonResponse({ error: 'Internal server error' }, 500))
-    const wrapper = await mountUntilRetriesFail(() => mountPages('/'))
+    const wrapper = await untilRetriesFail(() => mountPages('/'))
 
     expect(libraryLoadError(wrapper).get('h2').text()).toBe('Couldn\'t load your library')
     expect(errorDetails(wrapper)).toEqual(['GET /api/games · 500', 'Internal server error'])
@@ -208,7 +208,7 @@ describe('library load error', () => {
 
   it('shows the error\'s name and message when the API can\'t be reached', async () => {
     fetchMock.mockRejectedValue(new TypeError('Failed to fetch'))
-    const wrapper = await mountUntilRetriesFail(() => mountPages('/'))
+    const wrapper = await untilRetriesFail(() => mountPages('/'))
 
     expect(errorDetails(wrapper)).toEqual([
       'FetchError',
@@ -236,6 +236,22 @@ describe('library load error', () => {
     await vi.waitFor(() => expect(libraryCount(wrapper)).toBe('0 games'))
     expect(libraryLoadError(wrapper).exists()).toBe(false)
     expect(addFirstGameButton(wrapper).exists()).toBe(true)
+  })
+
+  it('comes back when trying again without a connection, until there is one', async () => {
+    const wrapper = await mountFailedDashboard(fetchMock)
+    onlineManager.setOnline(false)
+    fetchMock.mockRejectedValue(new TypeError('Failed to fetch'))
+
+    await untilRetriesFail(() => button(wrapper, 'Try again').trigger('click'))
+
+    expect(errorDetails(wrapper)[0]).toBe('FetchError')
+
+    stubGamesApi(fetchMock, ['Brass'])
+    onlineManager.setOnline(true)
+
+    await vi.waitFor(() => expect(listedNames(wrapper)).toEqual(['Brass']))
+    expect(libraryLoadError(wrapper).exists()).toBe(false)
   })
 
   it('stays away when refetching fails with the Games already loaded', async () => {
