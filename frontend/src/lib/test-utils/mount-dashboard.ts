@@ -73,7 +73,7 @@ export async function mountFailedDashboard(fetchMock: Mock<typeof fetch>): Promi
   return wrapper
 }
 
-/** The empty Library's illustration, copy and button; it doesn't exist unless the Library is empty. */
+/** The empty Library's icon, copy and button; it doesn't exist unless the Library is empty. */
 export function emptyLibrary(wrapper: VueWrapper): DOMWrapper<Element> {
   return wrapper.find('[data-testid="library-empty"]')
 }
