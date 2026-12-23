@@ -1,13 +1,13 @@
 import type { UndefinedInitialQueryOptionsWithDataTag, UseMutationReturnType, UseQueryReturnType } from '@tanstack/vue-query'
 import type { CreateGameRequest, CreateGameResponse, ListGamesResponse, UpdateGameRequest, UpdateGameResponse } from 'contracts'
 import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
-import { api, ApiError } from '@/api/client'
+import { ApiError, del, get, post, put } from '@/api/client'
 import { GAMES_QUERY_KEY } from '@/lib/constants/query'
 
 export function gamesQuery(): UndefinedInitialQueryOptionsWithDataTag<ListGamesResponse, Error, ListGamesResponse, typeof GAMES_QUERY_KEY> {
   return queryOptions({
     queryKey: GAMES_QUERY_KEY,
-    queryFn: () => api<ListGamesResponse>('/games'),
+    queryFn: () => get('/api/games'),
     // Fail without a connection, instead of showing the Library as loading until there is one.
     networkMode: 'always',
     // 'always' turns this off by default.
@@ -23,8 +23,7 @@ export function useGamesQuery(): UseQueryReturnType<ListGamesResponse, Error> {
 export function useCreateGameMutation(): UseMutationReturnType<CreateGameResponse, Error, CreateGameRequest, unknown> {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (body: CreateGameRequest) =>
-      api<CreateGameResponse>('/games', { method: 'POST', body }),
+    mutationFn: (body: CreateGameRequest) => post('/api/games', body),
     // Refetch whether it worked or not: a 409 means the Library changed elsewhere.
     // Returning the promise makes the mutation settle only once the list is fresh.
     onSettled: () => queryClient.invalidateQueries({ queryKey: GAMES_QUERY_KEY }),
@@ -36,7 +35,7 @@ export function useUpdateGameMutation(): UseMutationReturnType<UpdateGameRespons
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: ({ id, fields }: { id: number, fields: UpdateGameRequest }) =>
-      api<UpdateGameResponse>(`/games/${id}`, { method: 'PUT', body: fields }),
+      put(`/api/games/${id}`, fields),
     // Fail without a connection, instead of waiting for one and saving later.
     networkMode: 'always',
     // Show the change right away, so a failing refetch can't hide it.
@@ -61,7 +60,7 @@ export function useDeleteGameMutation(): UseMutationReturnType<void, Error, numb
   return useMutation({
     mutationFn: async (id: number) => {
       try {
-        await api(`/games/${id}`, { method: 'DELETE' })
+        await del(`/api/games/${id}`)
       }
       catch (error) {
         if (!(error instanceof ApiError && error.status === 404))
