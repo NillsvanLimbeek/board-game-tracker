@@ -9,11 +9,9 @@ const emit = defineEmits<{
     role="alert"
     title="Couldn't load this Game"
   >
-    <UButton
+    <BasePrimaryButton
       label="Try again"
-      size="xl"
-      color="neutral"
-      class="rounded-2xl bg-yours px-8 py-4 font-display text-xl text-bg hover:bg-house"
+      class="px-8"
       @click="emit('retry')"
     />
   </BaseGameMessage>
