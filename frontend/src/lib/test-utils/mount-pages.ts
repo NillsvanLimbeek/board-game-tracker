@@ -3,6 +3,7 @@ import type { Mock } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import { defineComponent, h } from 'vue'
 import { RouterView } from 'vue-router'
+import EditGamePage from '@/pages/games/[id].edit.vue'
 import GamePage from '@/pages/games/[id].vue'
 import NewGamePage from '@/pages/games/new.vue'
 import IndexPage from '@/pages/index.vue'
@@ -21,6 +22,7 @@ export async function mountPages(path: string): Promise<VueWrapper> {
     { path: '/', component: IndexPage },
     { path: '/games/new', component: NewGamePage },
     { path: '/games/:id', component: GamePage },
+    { path: '/games/:id/edit', component: EditGamePage },
   ])
 
   const wrapper = mount(Host, pageMountOptions(router))

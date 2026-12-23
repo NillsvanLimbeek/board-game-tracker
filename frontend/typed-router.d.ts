@@ -45,6 +45,13 @@ declare module 'vue-router/auto-routes' {
       { id: ParamValue<false> },
       | never
     >,
+    '/games/[id].edit': RouteRecordInfo<
+      '/games/[id].edit',
+      '/games/:id/edit',
+      { id: ParamValue<true> },
+      { id: ParamValue<false> },
+      | never
+    >,
     '/games/new': RouteRecordInfo<
       '/games/new',
       '/games/new',
@@ -76,6 +83,14 @@ declare module 'vue-router/auto-routes' {
     'src/pages/games/[id].vue': {
       routes:
         | '/games/[id]'
+      views:
+        | never
+      pathParamNames:
+        | 'id'
+    }
+    'src/pages/games/[id].edit.vue': {
+      routes:
+        | '/games/[id].edit'
       views:
         | never
       pathParamNames:
