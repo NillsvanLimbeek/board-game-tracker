@@ -40,18 +40,7 @@ const lastOpenedGame = computed(() => games.value?.find(({ id }) => id === lastO
       @select="filterBy"
     />
 
-    <div
-      v-if="games?.length === 0"
-      class="flex flex-col items-center pt-16"
-    >
-      <UButton
-        label="Add your first game"
-        to="/games/new"
-        size="xl"
-        color="neutral"
-        class="rounded-2xl bg-yours px-8 py-5 text-xl font-semibold text-bg hover:bg-house"
-      />
-    </div>
+    <LibraryEmpty v-if="games?.length === 0" />
 
     <ul
       v-else

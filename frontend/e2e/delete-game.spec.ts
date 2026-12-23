@@ -67,7 +67,7 @@ test.describe('quick actions sheet', () => {
     await askToDelete(page, 'Brass')
     await confirmDelete(page)
 
-    await expect(page.getByRole('link', { name: 'Add your first game' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Your library is empty' })).toBeVisible()
   })
 
   const waysToClose: [string, (page: Page) => Promise<unknown>][] = [

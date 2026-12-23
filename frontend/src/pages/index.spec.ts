@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { button } from '@/lib/test-utils/form'
 import { waitForTitle } from '@/lib/test-utils/game-page'
 import { stubGamesApi } from '@/lib/test-utils/games-api'
-import { addFirstGameButton, gamesNamed, hasHeroPlaceholder, heroGame, listedNames, mountDashboard, mountFailedDashboard, mountLoadedDashboard, mountLoadingDashboard, tapRow, tileColor, tileColorIn } from '@/lib/test-utils/mount-dashboard'
+import { addFirstGameButton, emptyLibrary, gamesNamed, hasHeroPlaceholder, heroGame, listedNames, mountDashboard, mountFailedDashboard, mountLoadedDashboard, mountLoadingDashboard, tapRow, tileColor, tileColorIn } from '@/lib/test-utils/mount-dashboard'
 import { addGameButton, libraryCount } from '@/lib/test-utils/mount-library-header'
 import { goTo, mountPages, openGameEarlier } from '@/lib/test-utils/mount-pages'
 import { clickInSheet, deleteGame, openQuickActions, openSheet, pressEscape, quickActionsSheet, sheetButton, sheetButtons, sheetTitle } from '@/lib/test-utils/quick-actions'
@@ -97,13 +97,34 @@ describe('dashboard', () => {
 
     expect(libraryCount(wrapper)).toBe('0 games')
     expect(listedNames(wrapper)).toEqual([])
-    expect(addFirstGameButton(wrapper).exists()).toBe(true)
+    const invitation = emptyLibrary(wrapper)
+    expect(invitation.get('h2').text()).toBe('Your library is empty')
+    expect(invitation.get('p').text()).toBe('Add tonight\'s game. A name is all it takes to start.')
+    expect(addFirstGameButton(wrapper).text()).toBe('Add a game')
+  })
+
+  it('hides the empty Library\'s illustration from screen readers', async () => {
+    const wrapper = await mountDashboard(fetchMock, [])
+
+    expect(emptyLibrary(wrapper).get('svg').attributes('aria-hidden')).toBe('true')
   })
 
   it('does not invite adding a first Game once the Library has Games', async () => {
     const wrapper = await mountDashboard(fetchMock, gamesNamed('Cascadia'))
 
-    expect(wrapper.text()).not.toContain('Add your first game')
+    expect(emptyLibrary(wrapper).exists()).toBe(false)
+  })
+
+  it('does not call the Library empty while it loads', async () => {
+    const wrapper = await mountLoadingDashboard(fetchMock)
+
+    expect(emptyLibrary(wrapper).exists()).toBe(false)
+  })
+
+  it('does not call the Library empty when it fails to load', async () => {
+    const wrapper = await mountFailedDashboard(fetchMock)
+
+    expect(emptyLibrary(wrapper).exists()).toBe(false)
   })
 
   it('offers adding a Game from the header once the Library has Games', async () => {
