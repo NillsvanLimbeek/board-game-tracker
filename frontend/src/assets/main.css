@@ -33,8 +33,8 @@
   --color-game: #ef8251;
 
   /*
-   * Letter tiles: a Game's tile takes one of these, picked from a hash of its name
-   * (see lib/tile-color.ts). Dark text sits on all of them.
+   * Letter tiles: a Game's tile takes one of these, picked by its id
+   * (see lib/utils/tile-color.ts). Dark text sits on all of them.
    */
   --color-tile-green: #7fdc9f;
   --color-tile-blue: #84b6ff;

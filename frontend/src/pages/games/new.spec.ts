@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { button, field, fieldError, fillIn, waitForFieldError } from '@/lib/test-utils/form'
 import { stubGamesApi } from '@/lib/test-utils/games-api'
 import { addToLibrary, mountAddGame, waitForAdded } from '@/lib/test-utils/mount-add-game'
-import { listedNames } from '@/lib/test-utils/mount-dashboard'
+import { listedNames, tileColor, tileColorIn } from '@/lib/test-utils/mount-dashboard'
 import { libraryCount } from '@/lib/test-utils/mount-library-header'
 import { currentPath } from '@/lib/test-utils/router'
 
@@ -48,6 +48,21 @@ describe('add game page', () => {
     expect(await currentPath(wrapper)).toBe('/')
     expect(listedNames(wrapper)).toEqual(['Brass', 'Cartographers', 'Cascadia'])
     expect(libraryCount(wrapper)).toBe('3 games')
+  })
+
+  it('shows the added Game in the tile colour it has in the Library', async () => {
+    stubGamesApi(fetchMock, ['Brass', 'Cascadia'])
+    const wrapper = await mountAddGame()
+
+    await fillIn(wrapper, 'Name', 'Cartographers')
+    await addToLibrary(wrapper)
+    await waitForAdded(wrapper)
+    const addedColor = tileColorIn(wrapper)
+    await button(wrapper, 'Back to the library').trigger('click')
+
+    expect(await currentPath(wrapper)).toBe('/')
+    expect(addedColor).toMatch(/^bg-tile-/)
+    expect(tileColor(wrapper, 'Cartographers')).toBe(addedColor)
   })
 
   it.each([

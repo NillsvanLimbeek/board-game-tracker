@@ -61,7 +61,7 @@ Bind conditional classes with Vue's object syntax: each key is a set of classes,
 <span
   class="grid place-items-center"
   :class="[
-    tileColorClass(name),
+    tileColorClass(game.id),
     {
       'size-44 text-8xl': size === 'hero',
       'size-16 text-3xl': size === 'row',

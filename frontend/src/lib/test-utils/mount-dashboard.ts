@@ -105,5 +105,10 @@ export function tileColor(wrapper: VueWrapper, name: string): string | undefined
     .find(row => row.find('[data-testid="game-name"]').text() === name)
   if (!row)
     throw new Error(`No row for ${name}`)
-  return row.find('[data-testid="game-tile"]').classes().find(cls => cls.startsWith('bg-tile-'))
+  return tileColorIn(row)
+}
+
+/** The theme colour class (`bg-tile-*`) on the one letter tile inside `container`. */
+export function tileColorIn(container: Pick<DOMWrapper<Element>, 'get'>): string | undefined {
+  return container.get('[data-testid="game-tile"]').classes().find(cls => cls.startsWith('bg-tile-'))
 }

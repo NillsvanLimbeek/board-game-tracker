@@ -2,7 +2,7 @@ import { onlineManager } from '@tanstack/vue-query'
 import { enableAutoUnmount, flushPromises } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { stubGamesApi } from '@/lib/test-utils/games-api'
-import { addFirstGameButton, gamesNamed, listedNames, mountDashboard, mountFailedDashboard, mountLoadedDashboard, mountLoadingDashboard, tileColor } from '@/lib/test-utils/mount-dashboard'
+import { addFirstGameButton, gamesNamed, listedNames, mountDashboard, mountFailedDashboard, mountLoadedDashboard, mountLoadingDashboard, tileColor, tileColorIn } from '@/lib/test-utils/mount-dashboard'
 import { addGameButton, libraryCount } from '@/lib/test-utils/mount-library-header'
 import { clickInSheet, deleteGame, openQuickActions, openSheet, pressEscape, quickActionsSheet, sheetButton, sheetButtons, sheetTitle } from '@/lib/test-utils/quick-actions'
 import { currentPath } from '@/lib/test-utils/router'
@@ -52,13 +52,23 @@ describe('dashboard', () => {
   })
 
   it('gives a Game the same palette colour whatever else is in the Library', async () => {
-    const first = await mountDashboard(fetchMock, gamesNamed('Cascadia', 'Spirit Island'))
-    const second = await mountDashboard(fetchMock, gamesNamed('Brass', 'Spirit Island', 'Arkham Horror', 'Cascadia'))
+    const library = gamesNamed('Brass', 'Spirit Island', 'Arkham Horror', 'Cascadia')
+    const all = await mountDashboard(fetchMock, library)
+    const fewer = await mountDashboard(fetchMock, library.slice(2))
 
-    expect(tileColor(first, 'Cascadia')).toMatch(/^bg-tile-/)
-    expect(tileColor(first, 'Spirit Island')).toMatch(/^bg-tile-/)
-    expect(tileColor(second, 'Cascadia')).toBe(tileColor(first, 'Cascadia'))
-    expect(tileColor(second, 'Spirit Island')).toBe(tileColor(first, 'Spirit Island'))
+    expect(tileColor(all, 'Cascadia')).toMatch(/^bg-tile-/)
+    expect(tileColor(fewer, 'Cascadia')).toBe(tileColor(all, 'Cascadia'))
+  })
+
+  it('keeps a Game\'s colour when it is renamed', async () => {
+    const [game] = gamesNamed('Cascadia')
+    const before = await mountDashboard(fetchMock, [game!])
+    const after = await mountDashboard(fetchMock, [
+      { ...game!, name: 'Spirit Island' },
+    ])
+
+    expect(tileColor(before, 'Cascadia')).toMatch(/^bg-tile-/)
+    expect(tileColor(after, 'Spirit Island')).toBe(tileColor(before, 'Cascadia'))
   })
 
   it('spreads the palette colours over different Games', async () => {
@@ -258,8 +268,10 @@ describe('quick actions sheet', () => {
 
     await openQuickActions(wrapper, 'Cascadia')
 
-    const color = tileColor(wrapper, 'Cascadia')!.replace('bg-', '')
-    expect(openSheet().get('[data-testid="highlighted-game"]').classes()).toContain(`border-${color}`)
+    const color = tileColor(wrapper, 'Cascadia')!
+    const highlighted = openSheet().get('[data-testid="highlighted-game"]')
+    expect(tileColorIn(highlighted)).toBe(color)
+    expect(highlighted.classes()).toContain(color.replace('bg-', 'border-'))
   })
 
   it('stays closed when the rest of the row is tapped', async () => {

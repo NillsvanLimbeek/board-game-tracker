@@ -21,7 +21,7 @@ const emit = defineEmits<{
   >
     <div class="flex flex-1 flex-col items-center justify-center px-5 py-12 text-center">
       <GameTile
-        :name="game.name"
+        :game="game"
         size="hero"
         class="-rotate-3 shadow-[0_0_60px_-10px] shadow-yours/30"
       />
