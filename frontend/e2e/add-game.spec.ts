@@ -74,7 +74,7 @@ test.describe('with Games in the Library', () => {
 test('opens the add page from the empty Library\'s invitation', async ({ page }) => {
   await page.goto('/')
 
-  await page.getByRole('link', { name: 'Add your first game' }).click()
+  await page.getByTestId('library-empty').getByRole('link', { name: 'Add a game' }).click()
 
   await expect(page).toHaveURL('/games/new')
   await expect(page.getByRole('heading', { name: 'The basics' })).toBeVisible()

@@ -21,7 +21,7 @@ test.describe('with Games in the Library', () => {
       'Spirit Island',
       'Under Falling Skies',
     ])
-    await expect(page.getByRole('link', { name: 'Add your first game' })).toBeHidden()
+    await expect(page.getByRole('heading', { name: 'Your library is empty' })).toBeHidden()
   })
 
   test('offers adding a Game from the header, beside the title and count', async ({ page }) => {
@@ -39,8 +39,9 @@ test('invites adding a first Game when the Library is empty', async ({ page }) =
 
   await expect(page.getByTestId('library-count')).toHaveText('0 games')
   await expect(page.getByTestId('game-row')).toHaveCount(0)
-  await expect(page.getByRole('link', { name: 'Add your first game' })).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Add a game' })).toBeHidden()
+  await expect(page.getByRole('heading', { name: 'Your library is empty' })).toBeVisible()
+  await expect(page.getByTestId('library-empty').getByRole('link', { name: 'Add a game' })).toBeVisible()
+  await expect(page.locator('header').getByRole('link', { name: 'Add a game' })).toBeHidden()
 })
 
 test('shows only the Library tab in the bottom bar', async ({ page }) => {

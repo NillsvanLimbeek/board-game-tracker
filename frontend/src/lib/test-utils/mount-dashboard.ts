@@ -6,7 +6,6 @@ import { vi } from 'vitest'
 import IndexPage from '@/pages/index.vue'
 import { jsonResponse } from './fetch'
 import StubPage from './fixtures/StubPage.vue'
-import { button } from './form'
 import { libraryCount } from './mount-library-header'
 import { pageMountOptions } from './page-mount-options'
 import { routerOn } from './router'
@@ -74,9 +73,14 @@ export async function mountFailedDashboard(fetchMock: Mock<typeof fetch>): Promi
   return wrapper
 }
 
+/** The empty Library's illustration, copy and button; it doesn't exist unless the Library is empty. */
+export function emptyLibrary(wrapper: VueWrapper): DOMWrapper<Element> {
+  return wrapper.find('[data-testid="library-empty"]')
+}
+
 /** The empty Library's button for adding a first Game. */
 export function addFirstGameButton(wrapper: VueWrapper): DOMWrapper<Element> {
-  return button(wrapper, 'Add your first game')
+  return wrapper.find('[data-testid="library-empty"] a[href="/games/new"]')
 }
 
 /** The Game names in the order the dashboard lists them. */
