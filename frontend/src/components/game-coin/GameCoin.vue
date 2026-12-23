@@ -18,10 +18,10 @@ defineProps<Props>()
   <div
     data-testid="game-coin"
     aria-hidden="true"
-    class="pointer-events-none absolute inset-0 [container-type:size]"
+    class="@container-size pointer-events-none absolute inset-0"
   >
-    <div class="absolute top-(--coin-top,50%) left-[88%] size-(--coin-size) -translate-1/2 rounded-full border-4 border-game [--coin-size:min(75cqh,54cqw)]">
-      <span class="absolute inset-[7%] grid place-items-center rounded-full bg-game font-display text-[length:calc(var(--coin-size)*0.45)] leading-none text-bg">
+    <div class="border-game absolute top-(--coin-top,50%) left-[88%] size-(--coin-size) -translate-1/2 rounded-full border-4 [--coin-size:min(75cqh,54cqw)]">
+      <span class="bg-game text-bg absolute inset-[7%] grid place-items-center rounded-full font-display leading-none text-[calc(var(--coin-size)*0.45)]">
         {{ initialOf(game.name) }}
       </span>
     </div>
