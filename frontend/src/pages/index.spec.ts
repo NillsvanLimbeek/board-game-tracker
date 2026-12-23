@@ -353,7 +353,7 @@ describe('quick actions sheet', () => {
     const highlighted = openSheet().get('[data-testid="highlighted-game"]')
     expect(highlighted.text()).toContain('Cascadia')
     expect(highlighted.get('[data-testid="game-tile"]').text()).toBe('C')
-    expect(sheetButtons()).toEqual(['Delete game'])
+    expect(sheetButtons()).toEqual(['Edit game', 'Delete game'])
   })
 
   it('highlights the Game in its tile colour', async () => {
@@ -426,7 +426,7 @@ describe('quick actions sheet', () => {
     await clickInSheet('Delete game')
     await clickInSheet('Cancel')
 
-    expect(sheetButtons()).toEqual(['Delete game'])
+    expect(sheetButtons()).toEqual(['Edit game', 'Delete game'])
     expect(sheetTitle()).toBe('Quick actions for Cascadia')
     expect(listedNames(wrapper)).toEqual(['Brass', 'Cascadia'])
   })
@@ -440,7 +440,7 @@ describe('quick actions sheet', () => {
     await pressEscape()
     await openQuickActions(wrapper, 'Cascadia')
 
-    expect(sheetButtons()).toEqual(['Delete game'])
+    expect(sheetButtons()).toEqual(['Edit game', 'Delete game'])
   })
 
   it('deletes the Game once confirmed, updating the list and count', async () => {

@@ -45,6 +45,7 @@ test.describe('without the Iconify API', () => {
 
     await expect(iconIn(page.getByRole('button', { name: 'Quick actions for Cascadia' }))).toBeVisible()
     await openQuickActions(page, 'Cascadia')
+    await expect(iconIn(page.getByRole('button', { name: 'Edit game' }))).toBeVisible()
     await expect(iconIn(page.getByRole('button', { name: 'Delete game' }))).toBeVisible()
     await page.getByRole('button', { name: 'Delete game' }).click()
     await expect(page.getByRole('heading', { name: 'Delete Cascadia?' })).toBeVisible()

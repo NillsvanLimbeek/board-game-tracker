@@ -1,4 +1,4 @@
-import type { CreateGameRequest, Game, Tag } from 'shared'
+import type { CreateGameRequest, Game, Tag, UpdateGameRequest } from 'shared'
 import type { Mock } from 'vitest'
 import { jsonResponse } from './fetch'
 
@@ -7,19 +7,22 @@ function isTaken(games: Game[], name: string): boolean {
 }
 
 /**
- * Answers `fetch` like the games API, starting with `library`, a Game per name or request
- * body: `GET /api/games` lists them, and `POST /api/games` adds one (201) or rejects a name
- * already taken, ignoring case (409). Tags are matched by name, ignoring case, or created.
+ * Answers `fetch` like the games API, starting with `library`: a Game per name or request body.
  * Validation is left to the real API; this trusts the body.
- * `DELETE /api/games/:id` deletes one (204), or answers 404 when it doesn't exist.
  */
 export function stubGamesApi(fetchMock: Mock<typeof fetch>, library: (string | CreateGameRequest)[] = []): {
   /** The bodies of every `POST /api/games`, in order. */
   created: CreateGameRequest[]
+  /** The bodies of every `PUT /api/games/:id`, in order. */
+  updated: UpdateGameRequest[]
   /** Adds a Game on the server only, as if from another device, so the app's cached list misses it. */
   addElsewhere: (name: string) => Game
   /** Deletes a Game on the server only, as if from another device, so the app still lists it. */
   deleteElsewhere: (name: string) => void
+  /** Makes the next `PUT` fail with a 500, leaving the Game as it was. */
+  failNextUpdate: () => void
+  /** Keeps every `PUT` from being answered until the returned function is called. */
+  holdUpdates: () => () => void
   /** Makes the next `DELETE` fail with a 500, leaving the Game in place. */
   failNextDelete: () => void
   /** Keeps every `DELETE` from being answered until the returned function is called. */
@@ -28,9 +31,12 @@ export function stubGamesApi(fetchMock: Mock<typeof fetch>, library: (string | C
   let games: Game[] = []
   let lastId = 0
   let lastTagId = 0
+  let updateFails = false
+  let updatesHeld: Promise<void> | undefined
   let deleteFails = false
   let deletesHeld: Promise<void> | undefined
   const created: CreateGameRequest[] = []
+  const updated: UpdateGameRequest[] = []
 
   /** The Tag called `name`, as long as a Game still carries it, or else a new one. */
   function tagNamed(name: string): Tag {
@@ -52,6 +58,28 @@ export function stubGamesApi(fetchMock: Mock<typeof fetch>, library: (string | C
     ? { name: game }
     : game))
 
+  async function answerUpdate(id: number, body: UpdateGameRequest): Promise<Response> {
+    updated.push(body)
+    await updatesHeld
+    if (updateFails) {
+      updateFails = false
+      return jsonResponse({ error: 'Internal server error' }, 500)
+    }
+    if (isTaken(games.filter(game => game.id !== id), body.name))
+      return jsonResponse({ error: `${body.name} is already in your library` }, 409)
+    if (!games.some(game => game.id === id))
+      return jsonResponse({ error: 'This Game does not exist' }, 404)
+    const game = {
+      ...body,
+      id,
+      tags: body.tags.map(tagNamed),
+    }
+    games = games.map(existing => existing.id === id
+      ? game
+      : existing)
+    return jsonResponse(game)
+  }
+
   async function answerDelete(id: number): Promise<Response> {
     await deletesHeld
     if (deleteFails) {
@@ -66,8 +94,11 @@ export function stubGamesApi(fetchMock: Mock<typeof fetch>, library: (string | C
 
   fetchMock.mockImplementation(async (input, init) => {
     const method = init?.method?.toUpperCase()
+    const idInUrl = Number(String(input).split('/').at(-1))
     if (method === 'DELETE')
-      return answerDelete(Number(String(input).split('/').at(-1)))
+      return answerDelete(idInUrl)
+    if (method === 'PUT')
+      return answerUpdate(idInUrl, JSON.parse(String(init?.body)) as UpdateGameRequest)
     if (!init || method !== 'POST')
       return jsonResponse(games)
 
@@ -80,9 +111,18 @@ export function stubGamesApi(fetchMock: Mock<typeof fetch>, library: (string | C
 
   return {
     created,
+    updated,
     addElsewhere: (name: string) => add({ name }),
     deleteElsewhere: (name: string) => {
       games = games.filter(game => game.name !== name)
+    },
+    failNextUpdate: () => {
+      updateFails = true
+    },
+    holdUpdates: () => {
+      const { promise, resolve } = Promise.withResolvers<void>()
+      updatesHeld = promise
+      return resolve
     },
     failNextDelete: () => {
       deleteFails = true

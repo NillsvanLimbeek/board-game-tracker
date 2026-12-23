@@ -42,7 +42,8 @@ const title = computed(() => {
 })
 
 // Back would close the sheet, which has to wait until the Game is deleted.
-onScopeDispose(useRouter().beforeEach(() => !deleting.value))
+const router = useRouter()
+onScopeDispose(router.beforeEach(() => !deleting.value))
 
 // The view that hides may hold the focus: keep it in the sheet.
 const views = useTemplateRef('views')
@@ -53,6 +54,11 @@ watch(confirmingDelete, () => {
 function showActions(): void {
   confirmingDelete.value = false
   deleteFailed.value = false
+}
+
+/** Takes the open sheet's place in the history, so going back from the edit page finds it closed. */
+function editGame(id: number): void {
+  router.replace(`/games/${id}/edit`)
 }
 
 async function confirmDelete(id: number): Promise<void> {
@@ -130,7 +136,22 @@ function focusSheet(event: Event): void {
           ref="views"
           class="grid grid-cols-1 items-start *:[grid-area:1/1]"
         >
-          <div :class="{ invisible: confirmingDelete }">
+          <div
+            class="flex flex-col gap-3"
+            :class="{ invisible: confirmingDelete }"
+          >
+            <UButton
+              block
+              icon="i-lucide-pencil"
+              size="xl"
+              color="neutral"
+              variant="soft"
+              class="justify-start gap-4 rounded-2xl bg-raised px-5 py-4 text-lg font-semibold text-text hover:bg-card"
+              :ui="{ leadingIcon: 'text-muted' }"
+              @click="editGame(shownGame.id)"
+            >
+              Edit game
+            </UButton>
             <UButton
               block
               icon="i-lucide-trash-2"

@@ -12,6 +12,7 @@ import { tagsInUse } from '@/lib/utils/tags'
 
 interface Props {
   games?: Game[]
+  editedGame?: Game
   save: (game: UpdateGameRequest) => Promise<unknown>
   saveFailedMessage: string
 }
@@ -44,9 +45,9 @@ type GameFormState = v.InferInput<typeof GameFormSchema>
 const inputUi = { base: 'rounded-2xl bg-card py-4 ring-2 ring-transparent focus-visible:ring-yours aria-invalid:ring-error' }
 
 const state = reactive<GameFormState>({
-  name: '',
-  difficulty: '',
-  tags: [],
+  name: props.editedGame?.name ?? '',
+  difficulty: props.editedGame?.difficulty?.toString() ?? '',
+  tags: props.editedGame?.tags.map(tag => tag.name) ?? [],
 })
 const existingTags = computed(() => tagsInUse(props.games ?? []).map(tag => tag.name))
 const form = useTemplateRef('form')
@@ -54,7 +55,7 @@ const tagSelect = useTemplateRef('tagSelect')
 const saveFailed = ref(false)
 
 function isTaken(name: string): boolean {
-  return props.games?.some(game => isSameName(game.name, name)) ?? false
+  return props.games?.some(game => game.id !== props.editedGame?.id && isSameName(game.name, name)) ?? false
 }
 
 function validate(state: Partial<GameFormState>): FormError[] {
