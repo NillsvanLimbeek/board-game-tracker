@@ -1,4 +1,5 @@
 import type { DOMWrapper, VueWrapper } from '@vue/test-utils'
+import { flushPromises } from '@vue/test-utils'
 import { vi } from 'vitest'
 
 /** The input labelled `label`. */
@@ -31,6 +32,12 @@ export async function waitForFieldError(wrapper: VueWrapper, label: string): Pro
       throw new Error(`No error for ${label} yet`)
     return error
   })
+}
+
+/** Submits the page's form and lets the request and any navigation settle. */
+export async function submitForm(wrapper: VueWrapper): Promise<void> {
+  await wrapper.get('form').trigger('submit')
+  await flushPromises()
 }
 
 /** The button whose text or accessible name is `name`. */
