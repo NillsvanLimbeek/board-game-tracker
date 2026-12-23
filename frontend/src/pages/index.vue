@@ -63,7 +63,9 @@ const lastOpenedGame = computed(() => games.value?.find(({ id }) => id === lastO
     </ul>
   </main>
 
-  <BottomBar />
+  <BottomBar>
+    <SearchButton v-if="games?.length !== 0" />
+  </BottomBar>
 
   <QuickActionsSheet
     :game="quickActionsGame"

@@ -13,5 +13,6 @@
       />
       <span class="text-sm font-semibold capitalize">library</span>
     </RouterLink>
+    <slot />
   </nav>
 </template>
