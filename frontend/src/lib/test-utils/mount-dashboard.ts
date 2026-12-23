@@ -1,16 +1,14 @@
 import type { DOMWrapper, VueWrapper } from '@vue/test-utils'
 import type { ListGamesResponse } from 'shared'
 import type { Mock } from 'vitest'
-import ui from '@nuxt/ui/vue-plugin'
-import { VueQueryPlugin } from '@tanstack/vue-query'
 import { flushPromises, mount } from '@vue/test-utils'
 import { vi } from 'vitest'
-import { createQueryClient } from '@/api/query-client'
 import IndexPage from '@/pages/index.vue'
 import { jsonResponse } from './fetch'
 import StubPage from './fixtures/StubPage.vue'
 import { button } from './form'
 import { libraryCount } from './mount-library-header'
+import { pageMountOptions } from './page-mount-options'
 import { routerOn } from './router'
 
 /** Games in the shape `GET /api/games` returns, one per name. */
@@ -30,21 +28,7 @@ async function mountIndexPage(): Promise<VueWrapper> {
     { path: '/games/new', component: StubPage },
   ])
 
-  return mount(IndexPage, {
-    attachTo: document.body,
-    global: {
-      plugins: [
-        ui,
-        router,
-        [
-          VueQueryPlugin,
-          {
-            queryClient: createQueryClient(),
-          },
-        ],
-      ],
-    },
-  })
+  return mount(IndexPage, pageMountOptions(router))
 }
 
 /**
@@ -99,13 +83,18 @@ export function listedNames(wrapper: VueWrapper): string[] {
   return wrapper.findAll('[data-testid="game-name"]').map(name => name.text())
 }
 
-/** The theme colour class (`bg-tile-*`) on the letter tile of the Game called `name`. */
-export function tileColor(wrapper: VueWrapper, name: string): string | undefined {
+/** The row of the Game called `name`. */
+function gameRow(wrapper: VueWrapper, name: string): DOMWrapper<Element> {
   const row = wrapper.findAll('[data-testid="game-row"]')
     .find(row => row.find('[data-testid="game-name"]').text() === name)
   if (!row)
     throw new Error(`No row for ${name}`)
-  return tileColorIn(row)
+  return row
+}
+
+/** The theme colour class (`bg-tile-*`) on the letter tile of the Game called `name`. */
+export function tileColor(wrapper: VueWrapper, name: string): string | undefined {
+  return tileColorIn(gameRow(wrapper, name))
 }
 
 /** The theme colour class (`bg-tile-*`) on the one letter tile inside `container`. */
