@@ -1,11 +1,12 @@
-import type { ApiErrorResponse, CreateGameResponse, Game, ListGamesResponse, Tag } from 'shared'
+import type { ApiErrorResponse, CreateGameResponse, Game, ListGamesResponse } from 'shared'
 import { vValidator } from '@hono/valibot-validator'
-import { eq, inArray, notInArray } from 'drizzle-orm'
+import { eq } from 'drizzle-orm'
 import { CreateGameRequestSchema } from 'shared'
 import { createApp } from '../app'
 import { createDb } from '../db'
 import { isGameNameTaken, lower } from '../db/names'
 import { games, gameTags, tags } from '../db/schema'
+import { attachTags, deleteUnusedTags, TAG_COLUMNS, tagsOfGame } from '../db/tags'
 
 // `satisfies` on the literal also rejects columns the contract doesn't have.
 const GAME_COLUMNS = {
@@ -13,11 +14,6 @@ const GAME_COLUMNS = {
   name: games.name,
   difficulty: games.difficulty,
 } satisfies Record<keyof Omit<Game, 'tags'>, unknown>
-
-const TAG_COLUMNS = {
-  id: tags.id,
-  name: tags.name,
-} satisfies Record<keyof Tag, unknown>
 
 export const gamesRoute = createApp()
 
@@ -51,29 +47,16 @@ gamesRoute.post(
     const insertGame = db.insert(games)
       .values({ name, difficulty: difficulty ?? null })
       .returning(GAME_COLUMNS)
-    const attachTags = tagNames.length > 0
-      ? [
-          // Tags that exist already, ignoring case, stay as they are.
-          db.insert(tags).values(tagNames.map(name => ({ name }))).onConflictDoNothing(),
-          db.insert(gameTags).select(
-            db.select({ gameId: games.id, tagId: tags.id })
-              .from(games)
-              .innerJoin(tags, inArray(lower(tags.name), tagNames.map(lower)))
-              .where(eq(lower(games.name), lower(name))),
-          ),
-        ]
-      : []
 
     try {
       // A batch is one transaction, so a taken name leaves the Tags alone too.
-      const [[created]] = await db.batch([insertGame, ...attachTags])
+      const [[created]] = await db.batch([
+        insertGame,
+        ...attachTags(db, eq(lower(games.name), lower(name)), tagNames),
+      ])
       const body: CreateGameResponse = {
         ...created!,
-        tags: await db.select(TAG_COLUMNS)
-          .from(tags)
-          .innerJoin(gameTags, eq(gameTags.tagId, tags.id))
-          .where(eq(gameTags.gameId, created!.id))
-          .orderBy(lower(tags.name)),
+        tags: await tagsOfGame(db, created!.id),
       }
       return c.json(body, 201)
     }
@@ -93,8 +76,7 @@ gamesRoute.delete('/:id{[0-9]+}', async (c) => {
     db.delete(games)
       .where(eq(games.id, Number(c.req.param('id'))))
       .returning({ id: games.id }),
-    db.delete(tags)
-      .where(notInArray(tags.id, db.select({ id: gameTags.tagId }).from(gameTags))),
+    deleteUnusedTags(db),
   ])
   if (!deleted)
     return c.json<ApiErrorResponse>({ error: 'This Game does not exist' }, 404)
