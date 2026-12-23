@@ -18,19 +18,15 @@ const failure = computed(() => props.error instanceof ApiError
 </script>
 
 <template>
-  <div
+  <BaseNotice
     role="alert"
     data-testid="library-load-error"
-    class="flex flex-col items-center pt-16 text-center"
+    icon="i-lucide-package-x"
+    icon-class="text-stamp"
   >
-    <UIcon
-      name="i-lucide-package-x"
-      class="size-28 text-stamp"
-    />
-
-    <h2 class="section mt-8">
+    <template #title>
       Couldn't load your <span class="capitalize">library</span>
-    </h2>
+    </template>
 
     <BasePrimaryButton
       label="Try again"
@@ -50,5 +46,5 @@ const failure = computed(() => props.error instanceof ApiError
         <p>{{ error.message }}</p>
       </div>
     </section>
-  </div>
+  </BaseNotice>
 </template>
