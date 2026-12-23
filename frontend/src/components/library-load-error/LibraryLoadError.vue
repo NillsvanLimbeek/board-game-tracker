@@ -32,11 +32,9 @@ const failure = computed(() => props.error instanceof ApiError
       Couldn't load your <span class="capitalize">library</span>
     </h2>
 
-    <UButton
+    <BasePrimaryButton
       label="Try again"
-      size="xl"
-      color="neutral"
-      class="mt-6 rounded-2xl bg-yours px-8 py-4 font-display text-xl text-bg hover:bg-house"
+      class="mt-6 px-8"
       @click="emit('retry')"
     />
 
