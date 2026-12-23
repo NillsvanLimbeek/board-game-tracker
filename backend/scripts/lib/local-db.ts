@@ -10,8 +10,9 @@ import * as schema from '../../src/db/schema.ts'
 
 // Resolved from this file, so the scripts work whatever directory they're run from.
 const BACKEND_DIR = fileURLToPath(new URL('../..', import.meta.url))
-// The state the frontend's Vite plugin shares (see frontend/vite.config.ts).
-const LOCAL_STATE_DIR = '.wrangler/state'
+// The state the frontend's Vite plugin shares (see frontend/vite.config.ts). The e2e tests
+// set LOCAL_STATE_DIR to use a database of their own.
+const LOCAL_STATE_DIR = process.env.LOCAL_STATE_DIR ?? '.wrangler/state'
 
 export type SeedGame = Pick<typeof schema.games.$inferInsert, 'name' | 'difficulty'>
 

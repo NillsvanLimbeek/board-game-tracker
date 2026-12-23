@@ -7,8 +7,15 @@ import { defineConfig } from 'vite'
 import vueDevTools from 'vite-plugin-vue-devtools'
 import VueRouter from 'vue-router/vite'
 
+// Set by the e2e tests, whose server has its own database and can run beside `pnpm dev`.
+const e2eStateDir = process.env.LOCAL_STATE_DIR
+
 // https://vite.dev/config/
 export default defineConfig({
+  // Two servers sharing a cache could rebuild dependencies under each other.
+  cacheDir: e2eStateDir
+    ? 'node_modules/.vite-e2e'
+    : 'node_modules/.vite',
   plugins: [
     // must be placed before vue()
     VueRouter({
@@ -45,7 +52,7 @@ export default defineConfig({
     cloudflare({
       configPath: '../backend/wrangler.jsonc',
       // Share the local D1 database with wrangler and drizzle-kit run from ../backend.
-      persistState: { path: '../backend/.wrangler/state' },
+      persistState: { path: `../backend/${e2eStateDir ?? '.wrangler/state'}` },
     }),
   ],
   resolve: {

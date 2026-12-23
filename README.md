@@ -79,7 +79,7 @@ A pnpm workspace with two packages. Run the scripts below from the repo root; th
 - `frontend/`: the Vue SPA (Vite, Nuxt UI, vue-router, Vitest, Playwright).
 - `backend/`: the Cloudflare Worker API (`src/`), Drizzle schema (`src/db/schema.ts`), migrations (`drizzle/`) and `wrangler.jsonc`.
 
-The SPA and the API ship as one Cloudflare Worker. Requests to `/api/*` go to the Worker; all other paths are served as static assets with SPA fallback. `frontend/vite.config.ts` points `@cloudflare/vite-plugin` at `backend/wrangler.jsonc`, so `pnpm dev` runs both. To run only the Worker, use `pnpm dev:backend` (`wrangler dev` on port 8787). It serves the last frontend build from `frontend/dist/client`, so run `pnpm build` first if you want the SPA there too. Both modes share the local D1 database in `backend/.wrangler/`.
+The SPA and the API ship as one Cloudflare Worker. Requests to `/api/*` go to the Worker; all other paths are served as static assets with SPA fallback. `frontend/vite.config.ts` points `@cloudflare/vite-plugin` at `backend/wrangler.jsonc`, so `pnpm dev` runs both. To run only the Worker, use `pnpm dev:backend` (`wrangler dev` on port 8787). It serves the last frontend build from `frontend/dist/client`, so run `pnpm build` first if you want the SPA there too. Both modes share the local D1 database in `backend/.wrangler/state/`. The end-to-end tests start their own server on port 5273, with their own database in `backend/.wrangler/e2e-state/`, so they leave yours alone and can run beside `pnpm dev`.
 
 After changing `backend/wrangler.jsonc`, run `pnpm cf-typegen` to regenerate `backend/worker-configuration.d.ts`.
 

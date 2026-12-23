@@ -1,7 +1,7 @@
 // Empties every table in the LOCAL D1 database, then adds a Game for each name
 // passed on the command line:
 //   node scripts/reset-local-db.ts "Spirit Island" "Cascadia"
-// The e2e tests run this before each test. See lib/local-db.ts for why it can't
+// The e2e tests run this before each test, on their own database. See lib/local-db.ts for why it can't
 // touch the remote database.
 import process from 'node:process'
 import { refuseOptions, resetLocalDb } from './lib/local-db.ts'
