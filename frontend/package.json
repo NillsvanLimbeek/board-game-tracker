@@ -19,6 +19,7 @@
     "@nuxt/ui": "^4.13.2",
     "@tanstack/vue-query": "^5.108.9",
     "contracts": "workspace:*",
+    "fuse.js": "^7.5.0",
     "ofetch": "^1.5.1",
     "pinia": "^4.1.0",
     "tailwindcss": "^4.3.5",

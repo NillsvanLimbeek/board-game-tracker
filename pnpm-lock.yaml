@@ -103,6 +103,9 @@ importers:
       contracts:
         specifier: workspace:*
         version: link:../contracts
+      fuse.js:
+        specifier: ^7.5.0
+        version: 7.5.0
       ofetch:
         specifier: ^1.5.1
         version: 1.5.1
