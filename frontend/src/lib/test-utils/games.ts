@@ -1,0 +1,12 @@
+import type { Game } from 'shared'
+
+/** A Game without Tags or a Difficulty, except for what `details` sets. */
+export function gameWith(details: Partial<Game> = {}): Game {
+  return {
+    id: 1,
+    name: 'Too Many Bones',
+    difficulty: null,
+    tags: [],
+    ...details,
+  }
+}

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { Game } from 'shared'
+import { initialOf } from '@/lib/utils/names'
 import { tileColorClass } from '@/lib/utils/tile-color'
 
 interface Props {
@@ -27,6 +28,6 @@ withDefaults(defineProps<Props>(), {
       },
     ]"
   >
-    {{ game.name.charAt(0).toUpperCase() }}
+    {{ initialOf(game.name) }}
   </span>
 </template>

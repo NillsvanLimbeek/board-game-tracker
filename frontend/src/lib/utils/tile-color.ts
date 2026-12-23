@@ -12,3 +12,9 @@ export function tileColorClass(gameId: number): typeof TILE_COLOR_CLASSES[number
 export function tileHighlightClass(gameId: number): string {
   return TILE_HIGHLIGHT_CLASSES[tileColorClass(gameId)]
 }
+
+/** The style that makes a Game's tile colour the accent (`--color-game`) of an element and all inside it. */
+export function gameAccentStyle(gameId: number): Record<'--color-game', string> {
+  const token = tileColorClass(gameId).replace('bg-', '--color-')
+  return { '--color-game': `var(${token})` }
+}

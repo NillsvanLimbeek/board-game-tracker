@@ -7,7 +7,7 @@
  * Colour tokens.
  * - Yellow (yours / house) always means "yours": search hits and house rules.
  * - Violet (expansion) always means expansion.
- * - The game accent (from cover art) themes headers, tabs, progress and glows only.
+ * - The game accent (a Game's tile colour) themes headers, tabs, progress and glows only.
  */
 @theme {
   /* Surfaces, darkest to lightest */
@@ -27,8 +27,8 @@
   --color-stamp: #ff4d4d;
 
   /*
-   * Game accent: a default only. Override per game at runtime, e.g.
-   * <header :style="{ '--color-game': game.accent }" class="bg-game">
+   * Game accent: a default only. Override per game at runtime with its tile colour, e.g.
+   * <header :style="gameAccentStyle(game.id)" class="bg-game">
    */
   --color-game: #ef8251;
 

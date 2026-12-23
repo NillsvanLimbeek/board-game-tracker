@@ -7,3 +7,8 @@ export function isSameName(a: string, b: string): boolean {
 export function compareByName(a: { name: string }, b: { name: string }): number {
   return a.name.localeCompare(b.name, undefined, { sensitivity: 'base' })
 }
+
+/** The capital letter that stands for a Game, on its tile and coin. */
+export function initialOf(name: string): string {
+  return name.charAt(0).toUpperCase()
+}
