@@ -2,9 +2,10 @@ import { onlineManager } from '@tanstack/vue-query'
 import { flushPromises } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { button } from '@/lib/test-utils/form'
+import { busyLabels, skeletonRows } from '@/lib/test-utils/game-list-skeleton'
 import { waitForTitle } from '@/lib/test-utils/game-page'
 import { stubGamesApi } from '@/lib/test-utils/games-api'
-import { addFirstGameButton, emptyLibrary, gamesNamed, hasHeroPlaceholder, heroGame, listedNames, mountDashboard, mountFailedDashboard, mountLoadedDashboard, mountLoadingDashboard, tapRow, tileColor, tileColorIn } from '@/lib/test-utils/mount-dashboard'
+import { addFirstGameButton, emptyLibrary, gamesNamed, hasHeroPlaceholder, heroGame, listedNames, mountDashboard, mountFailedDashboard, mountLoadedDashboard, mountLoadingDashboard, mountWaitingDashboard, tapRow, tileColor, tileColorIn } from '@/lib/test-utils/mount-dashboard'
 import { addGameButton, libraryCount } from '@/lib/test-utils/mount-library-header'
 import { goTo, mountPages, openGameEarlier } from '@/lib/test-utils/mount-pages'
 import { clickInSheet, deleteGame, openQuickActions, openSheet, pressEscape, quickActionsSheet, sheetButton, sheetButtons, sheetTitle } from '@/lib/test-utils/quick-actions'
@@ -360,6 +361,46 @@ describe('tag chips', () => {
     const failed = await mountFailedDashboard(fetchMock)
     expect(chipLabels(failed)).toEqual([])
     expect(hasChipPlaceholders(failed)).toBe(false)
+  })
+})
+
+describe('loading the Library', () => {
+  it('shows three skeleton rows until the Games arrive, then the list', async () => {
+    const { wrapper, answer } = await mountWaitingDashboard(fetchMock)
+
+    expect(skeletonRows(wrapper)).toHaveLength(3)
+    expect(wrapper.get('h1').text()).toBe('library')
+    expect(libraryCount(wrapper)).toBeUndefined()
+    expect(emptyLibrary(wrapper).exists()).toBe(false)
+    expect(listedNames(wrapper)).toEqual([])
+    expect(wrapper.find('main ul').exists()).toBe(false)
+
+    await answer(gamesNamed('Cascadia', 'Brass'))
+
+    expect(skeletonRows(wrapper)).toHaveLength(0)
+    expect(listedNames(wrapper)).toEqual(['Brass', 'Cascadia'])
+  })
+
+  it('makes way for the invitation when the Library turns out empty', async () => {
+    const { wrapper, answer } = await mountWaitingDashboard(fetchMock)
+
+    await answer([])
+
+    expect(skeletonRows(wrapper)).toHaveLength(0)
+    expect(addFirstGameButton(wrapper).exists()).toBe(true)
+  })
+
+  it('tells assistive tech once that the Games are loading, whatever placeholders are shown', async () => {
+    await openGameEarlier(fetchMock)
+    const { wrapper, answer } = await mountWaitingDashboard(fetchMock)
+
+    expect(hasHeroPlaceholder(wrapper)).toBe(true)
+    expect(hasChipPlaceholders(wrapper)).toBe(true)
+    expect(busyLabels(wrapper)).toEqual(['Loading games'])
+
+    await answer(gamesNamed('Brass'))
+
+    expect(busyLabels(wrapper)).toEqual([])
   })
 })
 
