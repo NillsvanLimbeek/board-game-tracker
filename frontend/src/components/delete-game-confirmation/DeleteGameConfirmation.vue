@@ -51,23 +51,9 @@ const emit = defineEmits<{
       :loading="deleting"
       :aria-busy="deleting"
       class="justify-center gap-3 rounded-2xl bg-stamp py-4 text-lg font-semibold text-bg hover:bg-stamp/90 disabled:bg-stamp"
+      :ui="{ leadingIcon: 'size-5' }"
       @click="emit('confirm')"
     >
-      <!-- Always filled, so the button doesn't fetch its default loading icon. -->
-      <template #leading>
-        <svg
-          v-if="deleting"
-          aria-hidden="true"
-          viewBox="0 0 24 24"
-          class="size-5 animate-spin"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="3"
-          stroke-linecap="round"
-        >
-          <path d="M12 3a9 9 0 1 0 9 9" />
-        </svg>
-      </template>
       Delete game
     </UButton>
     <UButton

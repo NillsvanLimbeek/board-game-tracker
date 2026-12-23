@@ -141,25 +141,13 @@ function focusSheet(event: Event): void {
           <div :class="{ invisible: confirmingDelete }">
             <UButton
               block
+              icon="i-lucide-trash-2"
               size="xl"
               color="neutral"
               variant="outline"
               class="justify-start gap-4 rounded-2xl bg-transparent px-5 py-4 text-lg font-semibold text-stamp ring-2 ring-stamp/30 hover:bg-stamp/10"
               @click="confirmingDelete = true"
             >
-              <!-- Bin -->
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 24 24"
-                class="size-6"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5" />
-              </svg>
               Delete game
             </UButton>
           </div>

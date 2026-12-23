@@ -90,23 +90,12 @@ async function onSubmit(event: FormSubmitEvent<v.InferOutput<typeof AddGameFormS
     <div class="flex-1 px-5 pt-6 pb-8">
       <UButton
         aria-label="Close"
+        icon="i-lucide-x"
         color="neutral"
         variant="soft"
         class="mb-6 size-12 justify-center rounded-2xl bg-raised text-text hover:bg-card"
         @click="emit('close')"
-      >
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 24 24"
-          class="size-5"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2.5"
-          stroke-linecap="round"
-        >
-          <path d="M6 6l12 12M18 6 6 18" />
-        </svg>
-      </UButton>
+      />
 
       <p class="label text-muted uppercase">
         Add a game

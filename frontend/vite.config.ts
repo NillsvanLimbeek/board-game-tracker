@@ -21,6 +21,12 @@ export default defineConfig({
       // components.d.ts and auto-imports.d.ts describe the app. Under Vitest they'd
       // also pick up test-only components (and a build would then drop them again).
       dts: !process.env.VITEST,
+      // Bundle the icons that the templates name, so they show without a connection (ADR 0005)
+      // instead of being fetched from the Iconify API. Nuxt UI's default icons (a chevron, the
+      // loading spinner) are bundled either way, as long as @iconify-json/lucide is installed.
+      icon: {
+        clientBundle: { scan: true },
+      },
       ui: {
         // The app renders in a phone-width column (see App.vue). Size the modal
         // against that column instead of the window, so it isn't clipped on desktop.

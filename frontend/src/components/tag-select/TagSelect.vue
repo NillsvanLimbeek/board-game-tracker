@@ -77,6 +77,7 @@ defineExpose({ pickTypedName })
         base: 'min-h-15 rounded-2xl bg-card py-3 ps-3 ring-2 ring-transparent focus-within:ring-yours',
         tagsItem: 'gap-1 rounded-xl bg-raised py-1.5 ps-3 pe-1.5 text-base font-semibold text-text',
         tagsItemDelete: 'grid size-6 place-items-center text-muted hover:bg-card hover:text-text',
+        trailingIcon: 'text-muted',
         content: 'rounded-2xl bg-raised ring-0',
         item: 'px-3 py-2.5 text-base before:rounded-xl data-highlighted:not-data-disabled:before:bg-card',
         empty: 'text-base',
@@ -85,19 +86,6 @@ defineExpose({ pickTypedName })
     >
       <template #tags-item-text="{ item }">
         <span data-testid="picked-tag">{{ item }}</span>
-      </template>
-      <template #tags-item-delete>
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 24 24"
-          class="size-4"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2.5"
-          stroke-linecap="round"
-        >
-          <path d="M6 6l12 12M18 6 6 18" />
-        </svg>
       </template>
       <template #create-item-label>
         <template v-if="pickedMatch">
@@ -109,20 +97,6 @@ defineExpose({ pickTypedName })
       </template>
       <template #empty>
         {{ existingTags.length > 0 ? 'No more Tags. Type a name to create one.' : 'No Tags yet. Type a name to create one.' }}
-      </template>
-      <template #trailing>
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 24 24"
-          class="size-6 text-muted"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2.5"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        >
-          <path d="m6 9 6 6 6-6" />
-        </svg>
       </template>
     </UInputMenu>
   </div>

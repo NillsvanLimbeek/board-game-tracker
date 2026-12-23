@@ -70,6 +70,18 @@ Bind conditional classes with Vue's object syntax: each key is a set of classes,
 >
 ```
 
+### Icons come from Lucide, through `UIcon`
+
+Draw icons with `UIcon`, or with a component's own icon prop (`icon`, `leading-icon`), from the bundled Lucide collection. Don't write them as inline `<svg>`. Illustrations, such as the drawing in an empty state, do stay inline.
+
+```vue
+<UButton icon="i-lucide-plus">
+  Add
+</UButton>
+```
+
+Write the name out in full in a `.vue` file. The build bundles the icons it finds there; one it misses, such as a name in a `.ts` file or one put together at runtime, is fetched from the Iconify API and doesn't show offline (ADR 0005).
+
 ## Backend routes
 
 Register each route as its own statement on a named app, with a blank line between routes, so each one reads on its own. Mounting sub-apps in `src/index.ts` works the same way (`app.route('/games', gamesRoute)`).

@@ -1,0 +1,47 @@
+import { blockIconifyApi, iconIn } from './utils/icons'
+import { confirmDelete, openQuickActions } from './utils/quick-actions'
+import { enterTag } from './utils/tags'
+import { expect, test } from './utils/test'
+
+test.describe('without the Iconify API', () => {
+  test.use({
+    library: ['Cascadia'],
+  })
+
+  test('shows the icons of the Library tab and the Add button', async ({ page }) => {
+    const requested = await blockIconifyApi(page)
+    await page.goto('/')
+
+    const libraryTab = page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'library' })
+    await expect(iconIn(libraryTab)).toBeVisible()
+    await expect(iconIn(page.getByRole('link', { name: 'Add a game' }))).toBeVisible()
+    expect(requested).toEqual([])
+  })
+
+  test('shows the icons of the add page', async ({ page }) => {
+    const requested = await blockIconifyApi(page)
+    await page.goto('/games/new')
+    await enterTag(page, 'Solo')
+
+    await expect(iconIn(page.getByRole('button', { name: 'Close' }))).toBeVisible()
+    await expect(iconIn(page.getByRole('button', { name: 'Solo' }))).toBeVisible()
+    await expect(iconIn(page.getByRole('button', { name: 'Show options' }))).toBeVisible()
+    expect(requested).toEqual([])
+  })
+
+  test('shows the icons of the quick actions, up to deleting the Game', async ({ page }) => {
+    const requested = await blockIconifyApi(page)
+    // Never answered, so the deletion stays in progress.
+    await page.route('/api/games/*', () => {})
+    await page.goto('/')
+
+    await expect(iconIn(page.getByRole('button', { name: 'Quick actions for Cascadia' }))).toBeVisible()
+    await openQuickActions(page, 'Cascadia')
+    await expect(iconIn(page.getByRole('button', { name: 'Delete game' }))).toBeVisible()
+    await page.getByRole('button', { name: 'Delete game' }).click()
+    await expect(page.getByRole('heading', { name: 'Delete Cascadia?' })).toBeVisible()
+    await confirmDelete(page)
+    await expect(iconIn(page.getByRole('button', { name: 'Delete game' }))).toBeVisible()
+    expect(requested).toEqual([])
+  })
+})

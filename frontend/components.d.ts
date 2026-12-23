@@ -33,6 +33,7 @@ declare module 'vue' {
     UDrawer: typeof import('./../node_modules/.pnpm/@nuxt+ui@4.13.2_b77aec88bcbd29ada69cec30b86866fb/node_modules/@nuxt/ui/dist/runtime/components/Drawer.vue')['default']
     UForm: typeof import('./../node_modules/.pnpm/@nuxt+ui@4.13.2_b77aec88bcbd29ada69cec30b86866fb/node_modules/@nuxt/ui/dist/runtime/components/Form.vue')['default']
     UFormField: typeof import('./../node_modules/.pnpm/@nuxt+ui@4.13.2_b77aec88bcbd29ada69cec30b86866fb/node_modules/@nuxt/ui/dist/runtime/components/FormField.vue')['default']
+    UIcon: typeof import('./../node_modules/.pnpm/@nuxt+ui@4.13.2_b77aec88bcbd29ada69cec30b86866fb/node_modules/@nuxt/ui/dist/runtime/vue/components/Icon.vue')['default']
     UInput: typeof import('./../node_modules/.pnpm/@nuxt+ui@4.13.2_b77aec88bcbd29ada69cec30b86866fb/node_modules/@nuxt/ui/dist/runtime/components/Input.vue')['default']
     UInputMenu: typeof import('./../node_modules/.pnpm/@nuxt+ui@4.13.2_b77aec88bcbd29ada69cec30b86866fb/node_modules/@nuxt/ui/dist/runtime/components/InputMenu.vue')['default']
   }

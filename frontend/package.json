@@ -28,6 +28,7 @@
   },
   "devDependencies": {
     "@cloudflare/vite-plugin": "^1.72.2",
+    "@iconify-json/lucide": "^1.2.169",
     "@playwright/test": "^1.65.2",
     "@tsconfig/node26": "^26.0.2",
     "@types/jsdom": "^30.0.0",

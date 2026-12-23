@@ -26,22 +26,13 @@ defineProps<Props>()
       v-if="gameCount !== 0"
       to="/games/new"
       aria-label="Add a game"
+      icon="i-lucide-plus"
       size="lg"
       color="neutral"
       variant="outline"
       class="shrink-0 gap-2 rounded-2xl bg-card px-4 py-3 font-semibold text-text ring-2 ring-yours hover:bg-raised"
+      :ui="{ leadingIcon: 'text-yours' }"
     >
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 24 24"
-        class="size-5 text-yours"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2.5"
-        stroke-linecap="round"
-      >
-        <path d="M12 5v14M5 12h14" />
-      </svg>
       Add
     </UButton>
   </header>
