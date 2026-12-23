@@ -7,6 +7,7 @@ import EditGamePage from '@/pages/games/[id].edit.vue'
 import GamePage from '@/pages/games/[id].vue'
 import NewGamePage from '@/pages/games/new.vue'
 import IndexPage from '@/pages/index.vue'
+import SearchPage from '@/pages/search.vue'
 import { waitForTitle } from './game-page'
 import { stubGamesApi } from './games-api'
 import { pageMountOptions } from './page-mount-options'
@@ -20,6 +21,7 @@ const Host = defineComponent({
 export async function mountPages(path: string): Promise<VueWrapper> {
   const router = await routerOn(path, [
     { path: '/', component: IndexPage },
+    { path: '/search', component: SearchPage },
     { path: '/games/new', component: NewGamePage },
     { path: '/games/:id', component: GamePage },
     { path: '/games/:id/edit', component: EditGamePage },

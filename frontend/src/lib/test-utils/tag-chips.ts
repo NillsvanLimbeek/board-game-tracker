@@ -1,5 +1,6 @@
 import type { DOMWrapper, VueWrapper } from '@vue/test-utils'
 import type { ListGamesResponse } from 'contracts'
+import { flushPromises } from '@vue/test-utils'
 
 /** Games in the shape `GET /api/games` returns, from the names of the Tags each one carries. */
 export function gamesTagged(tagNamesByGame: Record<string, string[]>): ListGamesResponse {
@@ -49,6 +50,7 @@ export async function tapChip(wrapper: VueWrapper, label: string): Promise<void>
   if (!chip)
     throw new Error(`No chip reading ${label}`)
   await chip.trigger('click')
+  await flushPromises()
 }
 
 /** Whether placeholders stand in for the chips. */

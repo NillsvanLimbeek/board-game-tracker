@@ -59,6 +59,13 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
+    '/search': RouteRecordInfo<
+      '/search',
+      '/search',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
   }
 
   /**
@@ -99,6 +106,14 @@ declare module 'vue-router/auto-routes' {
     'src/pages/games/new.vue': {
       routes:
         | '/games/new'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/search.vue': {
+      routes:
+        | '/search'
       views:
         | never
       pathParamNames:

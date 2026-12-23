@@ -12,6 +12,7 @@ import { addGameButton, libraryCount } from '@/lib/test-utils/mount-library-head
 import { goTo, mountPages, openGameEarlier } from '@/lib/test-utils/mount-pages'
 import { clickInSheet, deleteGame, openQuickActions, openSheet, pressEscape, quickActionsSheet, sheetButton, sheetButtons, sheetTitle } from '@/lib/test-utils/quick-actions'
 import { currentPath } from '@/lib/test-utils/router'
+import { searchButton } from '@/lib/test-utils/search-page'
 import { activeChips, chipLabels, hasChipPlaceholders, TAGGED_GAMES, tapChip } from '@/lib/test-utils/tag-chips'
 import { unmountPagesAfterEach } from '@/lib/test-utils/unmount-pages'
 
@@ -184,11 +185,15 @@ describe('dashboard', () => {
   it('shows a bottom bar with the current Library tab and no Campaigns tab', async () => {
     const wrapper = await mountDashboard(fetchMock, gamesNamed('Cascadia'))
 
-    const tabs = wrapper.findAll('nav a')
-    expect(tabs.map(tab => tab.text())).toEqual(['library'])
-    expect(tabs[0]!.attributes('href')).toBe('/')
-    expect(tabs[0]!.attributes('aria-current')).toBe('page')
+    const tab = button(wrapper, 'library')
+    expect(tab.attributes('href')).toBe('/')
+    expect(tab.attributes('aria-current')).toBe('page')
     expect(wrapper.find('nav').text()).not.toContain('Campaigns')
+  })
+
+  it('offers searching from the bottom bar, except when the Library is empty', async () => {
+    expect(searchButton(await mountDashboard(fetchMock, gamesNamed('Cascadia'))).attributes('href')).toBe('/search')
+    expect(searchButton(await mountDashboard(fetchMock, [])).exists()).toBe(false)
   })
 })
 
