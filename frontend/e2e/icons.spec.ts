@@ -29,6 +29,14 @@ test.describe('without the Iconify API', () => {
     expect(requested).toEqual([])
   })
 
+  test('shows the icon of the Game page\'s back button', async ({ page }) => {
+    const requested = await blockIconifyApi(page)
+    await page.goto('/games/1')
+
+    await expect(iconIn(page.getByRole('button', { name: 'Back' }))).toBeVisible()
+    expect(requested).toEqual([])
+  })
+
   test('shows the icons of the quick actions, up to deleting the Game', async ({ page }) => {
     const requested = await blockIconifyApi(page)
     // Never answered, so the deletion stays in progress.

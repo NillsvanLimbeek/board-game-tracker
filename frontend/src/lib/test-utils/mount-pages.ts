@@ -2,6 +2,7 @@ import type { VueWrapper } from '@vue/test-utils'
 import { flushPromises, mount } from '@vue/test-utils'
 import { defineComponent, h } from 'vue'
 import { RouterView } from 'vue-router'
+import GamePage from '@/pages/games/[id].vue'
 import NewGamePage from '@/pages/games/new.vue'
 import IndexPage from '@/pages/index.vue'
 import { pageMountOptions } from './page-mount-options'
@@ -16,6 +17,7 @@ export async function mountPages(path: string): Promise<VueWrapper> {
   const router = await routerOn(path, [
     { path: '/', component: IndexPage },
     { path: '/games/new', component: NewGamePage },
+    { path: '/games/:id', component: GamePage },
   ])
 
   const wrapper = mount(Host, pageMountOptions(router))
