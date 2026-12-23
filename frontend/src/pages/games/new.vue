@@ -1,20 +1,12 @@
 <script setup lang="ts">
 import type { Game } from 'shared'
 import { ref } from 'vue'
-import { useRouter } from 'vue-router'
 import { useGamesQuery } from '@/api/games'
+import { useBackToLibrary } from '@/composables/use-back-to-library'
 
-const router = useRouter()
+const backToLibrary = useBackToLibrary()
 const { data: games } = useGamesQuery()
 const added = ref<Game>()
-
-/** Back to the page this was opened from, or to the Library when it was opened directly. */
-function backToLibrary(): void {
-  if (router.options.history.state.back)
-    router.back()
-  else
-    router.replace('/')
-}
 </script>
 
 <template>
