@@ -29,13 +29,16 @@ export const DifficultySchema = v.nullable(v.pipe(
   v.check(hasAtMostTwoDecimals, 'Use at most two decimals'),
 ))
 
+/** A Game's name as sent to the API. */
+export const GameNameSchema = v.pipe(
+  v.string(),
+  v.trim(),
+  v.nonEmpty('Enter a name'),
+)
+
 /** `POST /api/games` */
 export const CreateGameRequestSchema = v.object({
-  name: v.pipe(
-    v.string(),
-    v.trim(),
-    v.nonEmpty('Enter a name'),
-  ),
+  name: GameNameSchema,
   difficulty: v.optional(DifficultySchema),
   tags: v.optional(v.array(TagNameSchema)),
 })
@@ -46,3 +49,17 @@ export type CreateGameRequest = v.InferInput<typeof CreateGameRequestSchema>
 export const CreateGameResponseSchema = GameSchema
 
 export type CreateGameResponse = v.InferOutput<typeof CreateGameResponseSchema>
+
+/** `PUT /api/games/:id`: every field, as each one replaces the Game's current value. */
+export const UpdateGameRequestSchema = v.object({
+  name: GameNameSchema,
+  difficulty: DifficultySchema,
+  tags: v.array(TagNameSchema),
+})
+
+export type UpdateGameRequest = v.InferInput<typeof UpdateGameRequestSchema>
+
+/** `PUT /api/games/:id` 200: the updated Game. */
+export const UpdateGameResponseSchema = GameSchema
+
+export type UpdateGameResponse = v.InferOutput<typeof UpdateGameResponseSchema>
