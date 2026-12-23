@@ -32,6 +32,7 @@ declare module 'vue' {
     HeroCard: typeof import('./src/components/hero-card/HeroCard.vue')['default']
     HeroCardSkeleton: typeof import('./src/components/hero-card-skeleton/HeroCardSkeleton.vue')['default']
     HighlightedGame: typeof import('./src/components/highlighted-game/HighlightedGame.vue')['default']
+    LibraryEmpty: typeof import('./src/components/library-empty/LibraryEmpty.vue')['default']
     LibraryHeader: typeof import('./src/components/library-header/LibraryHeader.vue')['default']
     LibraryText: typeof import('./src/components/library-text/LibraryText.vue')['default']
     QuickActionsSheet: typeof import('./src/components/quick-actions-sheet/QuickActionsSheet.vue')['default']
