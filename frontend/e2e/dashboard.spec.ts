@@ -1,3 +1,4 @@
+import { holdRequests } from './utils/hold-requests'
 import { expect, test } from './utils/test'
 
 test.describe('with Games in the Library', () => {
@@ -31,6 +32,18 @@ test.describe('with Games in the Library', () => {
     await expect(header.getByRole('link', { name: 'Add a game' })).toHaveText('Add')
     await expect(header.getByRole('heading', { name: 'library' })).toBeVisible()
     await expect(header.getByTestId('library-count')).toBeVisible()
+  })
+
+  test('puts the Games exactly where their skeleton rows were', async ({ page }) => {
+    const answer = await holdRequests(page, '/api/games')
+    await page.goto('/')
+    const placeholder = await page.getByTestId('game-row-skeleton').first().boundingBox()
+    expect(placeholder).not.toBeNull()
+
+    answer()
+
+    await expect(page.getByTestId('game-row')).toHaveCount(4)
+    expect(await page.getByTestId('game-row').first().boundingBox()).toEqual(placeholder)
   })
 })
 
