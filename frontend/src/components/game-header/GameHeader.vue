@@ -50,6 +50,14 @@ const sortedTags = computed(() => props.game.tags.slice().sort(compareByName))
         class="absolute top-6 left-5 size-12 justify-center rounded-2xl bg-bg/60 text-text hover:bg-bg"
         @click="emit('back')"
       />
+      <UButton
+        :to="`/games/${game.id}/edit`"
+        aria-label="Edit game"
+        icon="i-lucide-pencil"
+        color="neutral"
+        variant="soft"
+        class="absolute top-6 right-5 size-12 justify-center rounded-2xl bg-bg/60 text-text hover:bg-bg"
+      />
     </template>
   </BaseBanner>
 </template>
