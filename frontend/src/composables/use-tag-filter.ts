@@ -4,8 +4,14 @@ import type { TagInUse } from '@/lib/types/tags'
 import { computed, ref } from 'vue'
 import { tagsInUse } from '@/lib/utils/tags'
 
-/** Filters `games` by at most one Tag. Starts out, and falls back to, showing every Game. */
-export function useTagFilter(games: Readonly<Ref<Game[] | undefined>>): {
+/**
+ * Filters `games` by at most one Tag, falling back to every Game when no Game carries it.
+ * Pass `chosenTagId` to keep the choice elsewhere, such as in the URL.
+ */
+export function useTagFilter(
+  games: Readonly<Ref<Game[] | undefined>>,
+  chosenTagId: Ref<number | undefined> = ref(),
+): {
   /** Every Tag in use, counted over all Games whatever the filter. */
   tags: ComputedRef<TagInUse[]>
   /** The Tag filtered by; undefined while every Game is shown. */
@@ -15,7 +21,6 @@ export function useTagFilter(games: Readonly<Ref<Game[] | undefined>>): {
   /** Filters by the Tag with this id, or shows every Game when undefined. */
   filterBy: (tagId: number | undefined) => void
 } {
-  const chosenTagId = ref<number>()
   const tags = computed(() => tagsInUse(games.value ?? []))
 
   // The chosen Tag is gone once no Game carries it any more.

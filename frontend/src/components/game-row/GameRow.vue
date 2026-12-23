@@ -25,7 +25,7 @@ const emit = defineEmits<{
       <span
         data-testid="game-name"
         class="min-w-0 flex-1 truncate text-lg font-semibold"
-      >{{ game.name }}</span>
+      ><slot>{{ game.name }}</slot></span>
     </RouterLink>
     <UButton
       :aria-label="`Quick actions for ${game.name}`"
