@@ -1,4 +1,3 @@
-import { enableAutoUnmount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { jsonResponse } from '@/lib/test-utils/fetch'
 import { button } from '@/lib/test-utils/form'
@@ -6,6 +5,7 @@ import { hasHeaderPlaceholder, waitForTitle } from '@/lib/test-utils/game-page'
 import { stubGamesApi } from '@/lib/test-utils/games-api'
 import { goTo, mountPages } from '@/lib/test-utils/mount-pages'
 import { currentPath } from '@/lib/test-utils/router'
+import { unmountPagesAfterEach } from '@/lib/test-utils/unmount-pages'
 
 const fetchMock = vi.fn<typeof fetch>()
 
@@ -21,8 +21,7 @@ afterEach(() => {
   document.body.innerHTML = ''
 })
 
-// Hooks run last to first, so this unmounts before the page is emptied above.
-enableAutoUnmount(afterEach)
+unmountPagesAfterEach()
 
 describe('game page', () => {
   it('shows the header of the Game in the URL, without the bottom bar', async () => {

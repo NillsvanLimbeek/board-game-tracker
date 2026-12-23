@@ -1,4 +1,3 @@
-<!-- The bottom sheet with a Game's quick actions, under a highlighted copy of its row. -->
 <script setup lang="ts">
 import type { Game } from 'shared'
 import { computed, onScopeDispose, ref, shallowRef, useTemplateRef, watch } from 'vue'
@@ -6,8 +5,8 @@ import { useRouter } from 'vue-router'
 import { useDeleteGameMutation } from '@/api/games'
 import { MAX_TAP_MOVEMENT_PX } from '@/lib/constants/quick-actions'
 
+// ADR 0010
 interface Props {
-  /** The Game whose quick actions to show; the sheet is closed while undefined. */
   game?: Game
 }
 
@@ -100,11 +99,6 @@ function focusSheet(event: Event): void {
 </script>
 
 <template>
-  <!--
-    - The container doesn't clip, so the highlighted Game can sit above the sheet and move along with it.
-    - The sheet slides by its own height plus 10rem, to take the highlighted Game and its glow off the screen too.
-    - Tapping the handle would close even a sheet that isn't dismissible, so it ignores taps while deleting.
-  -->
   <UDrawer
     :open="game !== undefined || deleting"
     :dismissible="!deleting"
@@ -132,8 +126,6 @@ function focusSheet(event: Event): void {
           :game="shownGame"
           class="absolute inset-x-3 bottom-full mb-5"
         />
-        <!-- Both views share one grid cell, so the sheet is always as tall as the taller one.
-          `invisible` also keeps the other view from taps, the focus and screen readers. -->
         <div
           ref="views"
           class="grid grid-cols-1 items-start *:[grid-area:1/1]"

@@ -1,4 +1,3 @@
-<!-- A placeholder the size of the HeroCard, while the Games are loading. -->
 <template>
   <div
     data-testid="hero-card-skeleton"

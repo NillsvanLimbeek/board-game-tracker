@@ -4,9 +4,7 @@ import { initialOf } from '@/lib/utils/names'
 import { tileColorClass } from '@/lib/utils/tile-color'
 
 interface Props {
-  /** The tile shows the first letter of its name, in the colour derived from its id. */
   game: Game
-  /** `row` in the Library list; `hero` as the centrepiece of a screen. */
   size?: 'row' | 'hero'
 }
 

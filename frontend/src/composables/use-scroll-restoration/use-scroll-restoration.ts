@@ -5,7 +5,7 @@ import { useRouter } from 'vue-router'
 /**
  * Scroll handling for a scroll container that stays mounted across routes.
  * The router's own scrollBehavior only moves the window, which never scrolls
- * in this app (see App.vue).
+ * in this app (ADR 0009).
  *
  * - Push and replace navigations start the new page at the top.
  * - Back and forward navigations restore where you were on that history entry.

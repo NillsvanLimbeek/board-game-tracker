@@ -28,7 +28,7 @@ export default defineConfig({
         clientBundle: { scan: true },
       },
       ui: {
-        // The app renders in a phone-width column (see App.vue). Size the modal
+        // The app renders in a phone-width column (ADR 0009). Size the modal
         // against that column instead of the window, so it isn't clipped on desktop.
         modal: {
           variants: {

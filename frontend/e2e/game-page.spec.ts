@@ -36,7 +36,6 @@ test('goes back in history when the page was opened from the dashboard', async (
   await page.getByRole('button', { name: 'Back' }).click()
   await expect(page).toHaveURL('/')
 
-  // Only there to go forward to if "Back" went back, rather than on to the dashboard.
   await page.goForward()
   await expect(page).toHaveURL('/games/1')
 })

@@ -85,7 +85,7 @@ test.describe('Tags in the games API', () => {
     })
   })
 
-  test('deletes a Tag along with the last Game carrying it', async ({ request }) => {
+  test('deletes a Tag along with the last Game carrying it, freeing its name for a new spelling', async ({ request }) => {
     await createGame(request, {
       name: 'Spirit Island',
       tags: ['Co-op', 'Solo'],
@@ -100,7 +100,6 @@ test.describe('Tags in the games API', () => {
     expect(await tagNamesByGame(request)).toEqual({
       Hanabi: ['Co-op'],
     })
-    // A deleted Tag's name is free again: reusing it takes the new spelling.
     await createGame(request, {
       name: 'Wingspan',
       tags: ['SOLO', 'CO-OP'],
@@ -122,11 +121,11 @@ test.describe('Tags in the app', () => {
     await openAddPage(page)
 
     await page.getByLabel('Name').fill('Spirit Island')
+    const existingTagInAnotherCase = 'co-op'
+    const newTagWithinAnExistingName = 'Campaign '
     await enterTag(page, 'Solo')
-    // An existing Tag in another case, which another Tag's name starts with too.
-    await enterTag(page, 'co-op')
-    // Part of an existing Tag's name, but a new Tag.
-    await enterTag(page, 'Campaign ')
+    await enterTag(page, existingTagInAnotherCase)
+    await enterTag(page, newTagWithinAnExistingName)
     await expect(pickedTags(page)).toHaveText(['Solo', 'Co-op', 'Campaign'])
     await page.getByRole('button', { name: 'Add to library' }).click()
     await page.getByRole('button', { name: 'Back to the library' }).click()
@@ -200,7 +199,7 @@ test.describe('Tags in the app', () => {
     await expect(pickedTags(page)).toHaveText(['Solo'])
   })
 
-  test('includes a Tag that was typed but not entered when saving', async ({ page, request }) => {
+  test('keeps a typed Tag in the field when leaving it, and includes it when saving', async ({ page, request }) => {
     await createGame(request, {
       name: 'Hanabi',
       tags: ['Co-op'],
@@ -210,7 +209,6 @@ test.describe('Tags in the app', () => {
     await enterTag(page, 'Solo')
     const field = page.getByRole('combobox', { name: 'Tags' })
     await field.pressSequentially('co-op ')
-    // Leaving the field keeps the text, so it's clear what will be saved.
     await page.getByLabel('Name').click()
     await expect(page.getByRole('option')).toHaveCount(0)
     await expect(field).toHaveValue('co-op ')

@@ -39,8 +39,8 @@ test.describe('without the Iconify API', () => {
 
   test('shows the icons of the quick actions, up to deleting the Game', async ({ page }) => {
     const requested = await blockIconifyApi(page)
-    // Never answered, so the deletion stays in progress.
-    await page.route('/api/games/*', () => {})
+    const neverAnswer = (): void => {}
+    await page.route('/api/games/*', neverAnswer)
     await page.goto('/')
 
     await expect(iconIn(page.getByRole('button', { name: 'Quick actions for Cascadia' }))).toBeVisible()

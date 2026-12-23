@@ -1,26 +1,18 @@
-<!--
-  The look shared by every banner about one Game: a background tinted in its tile colour,
-  its coin and its name. Build each banner on top of this, adding the frame, padding and
-  the name's text size through `class`; `--color-game` is the Game's colour in there too.
--->
 <script setup lang="ts">
 import type { Game } from 'shared'
 import { gameAccentStyle } from '@/lib/utils/tile-color'
 
+// ADR 0011
 interface Props {
   game: Game
-  /** The heading the name is: `h1` when the page is about this Game. */
   heading: 'h1' | 'h2'
 }
 
 defineProps<Props>()
 
 defineSlots<{
-  /** Pills above the name. */
   pills?: () => unknown
-  /** One line of text under the name. */
   subtitle?: () => unknown
-  /** Buttons, under the text unless positioned elsewhere in the banner. */
   controls?: () => unknown
 }>()
 </script>
@@ -34,7 +26,6 @@ defineSlots<{
       :game="game"
       class="-z-10"
     />
-    <!-- Narrow enough to stay clear of the coin, whatever its size. -->
     <div class="max-w-3/5">
       <div
         v-if="$slots.pills"

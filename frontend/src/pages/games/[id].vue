@@ -11,6 +11,9 @@ const backToLibrary = useBackToLibrary()
 
 const game = computed(() => games.value?.find(({ id }) => String(id) === route.params.id))
 
+// A cached Library may miss a Game added on another device, until it's refetched.
+const gameMayStillLoad = computed(() => isPending.value || isFetching.value)
+
 watch(() => game.value?.id, (id) => {
   if (id !== undefined)
     rememberLastOpenedGame(id)
@@ -24,8 +27,7 @@ watch(() => game.value?.id, (id) => {
       :game="game"
       @back="backToLibrary"
     />
-    <!-- Also while refetching: a cached Library may miss a Game added on another device. -->
-    <GameHeaderSkeleton v-else-if="isPending || isFetching" />
+    <GameHeaderSkeleton v-else-if="gameMayStillLoad" />
     <GameLoadError
       v-else-if="isError"
       @retry="refetch()"

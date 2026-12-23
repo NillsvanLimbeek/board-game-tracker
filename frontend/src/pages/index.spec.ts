@@ -1,5 +1,5 @@
 import { onlineManager } from '@tanstack/vue-query'
-import { enableAutoUnmount, flushPromises } from '@vue/test-utils'
+import { flushPromises } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { button } from '@/lib/test-utils/form'
 import { waitForTitle } from '@/lib/test-utils/game-page'
@@ -10,6 +10,7 @@ import { goTo, mountPages, openGameEarlier } from '@/lib/test-utils/mount-pages'
 import { clickInSheet, deleteGame, openQuickActions, openSheet, pressEscape, quickActionsSheet, sheetButton, sheetButtons, sheetTitle } from '@/lib/test-utils/quick-actions'
 import { currentPath } from '@/lib/test-utils/router'
 import { activeChips, chipLabels, hasChipPlaceholders, TAGGED_GAMES, tapChip } from '@/lib/test-utils/tag-chips'
+import { unmountPagesAfterEach } from '@/lib/test-utils/unmount-pages'
 
 const fetchMock = vi.fn<typeof fetch>()
 
@@ -26,8 +27,7 @@ afterEach(() => {
   document.body.innerHTML = ''
 })
 
-// Hooks run last to first, so this unmounts before the page is emptied above.
-enableAutoUnmount(afterEach)
+unmountPagesAfterEach()
 
 describe('dashboard', () => {
   it('lists the Games alphabetically, ignoring case', async () => {

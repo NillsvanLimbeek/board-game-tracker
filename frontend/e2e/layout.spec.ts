@@ -3,7 +3,6 @@ import { ROUTES } from './utils/routes'
 import { expect, test } from './utils/test'
 
 for (const route of ROUTES) {
-  // At a phone viewport this means the column fills the screen.
   test(`renders ${route} in a centred column, phone-width at most`, async ({ page }) => {
     await page.goto(route)
     const viewport = page.viewportSize()!
@@ -35,7 +34,6 @@ test('keeps fixed elements inside the column, even when the page scrolls', async
   const barHeight = 64
   await page.goto('/')
 
-  // Stand-ins for a bottom bar and a full-screen overlay rendered by a page.
   await page.evaluate((height) => {
     const content = document.querySelector('[data-app-content]')!
     const spacer = document.createElement('div')

@@ -1,10 +1,7 @@
-<!-- One chip in the row that filters the Library: a Tag, or "All". -->
 <script setup lang="ts">
 interface Props {
   label: string
-  /** The number of Games carrying the Tag; left out for "All". */
   gameCount?: number
-  /** The Library is filtered by this chip. */
   active: boolean
 }
 

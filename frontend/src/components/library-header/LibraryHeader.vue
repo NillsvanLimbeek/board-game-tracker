@@ -1,10 +1,13 @@
 <script setup lang="ts">
+import { computed } from 'vue'
+
 interface Props {
-  /** The number of Games shown, after filtering; undefined while it loads or when loading fails. */
   gameCount?: number
 }
 
-defineProps<Props>()
+const props = defineProps<Props>()
+
+const libraryIsEmpty = computed(() => props.gameCount === 0)
 </script>
 
 <template>
@@ -21,9 +24,8 @@ defineProps<Props>()
         {{ gameCount }} {{ gameCount === 1 ? 'game' : 'games' }}
       </p>
     </div>
-    <!-- Shown while loading and on error too; an empty Library has its own invitation instead. -->
     <UButton
-      v-if="gameCount !== 0"
+      v-if="!libraryIsEmpty"
       to="/games/new"
       aria-label="Add a game"
       icon="i-lucide-plus"

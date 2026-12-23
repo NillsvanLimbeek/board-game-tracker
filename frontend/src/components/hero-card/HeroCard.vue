@@ -1,4 +1,3 @@
-<!-- The dashboard's shortcut to the last-opened Game. -->
 <script setup lang="ts">
 import type { Game } from 'shared'
 

@@ -12,7 +12,6 @@ import { isSameName } from '@/lib/utils/names'
 import { tagsInUse } from '@/lib/utils/tags'
 
 interface Props {
-  /** The Library as cached, for its Tags and to flag a taken name while typing; the API has the final say. */
   games?: Game[]
 }
 

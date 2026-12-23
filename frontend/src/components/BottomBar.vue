@@ -1,7 +1,3 @@
-<!--
-  The app's bottom navigation. Fixed to the bottom of the app column (see App.vue),
-  so pages that show it need bottom padding to keep their last item clear of it.
--->
 <template>
   <nav
     aria-label="Main"

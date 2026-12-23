@@ -4,8 +4,7 @@ import ui from '@nuxt/ui/vue-plugin'
 import { VueQueryPlugin } from '@tanstack/vue-query'
 import { createQueryClient } from '@/api/query-client'
 
-// A type alias, not an interface: `mount` only takes types with an implicit index signature.
-// eslint-disable-next-line ts/consistent-type-definitions
+// eslint-disable-next-line ts/consistent-type-definitions -- `mount` needs an implicit index signature
 type PageMountOptions = {
   attachTo: HTMLElement
   global: {

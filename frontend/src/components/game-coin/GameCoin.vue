@@ -1,12 +1,8 @@
-<!--
-  A large coin with a Game's initial, running off the right edge of the positioned
-  element it's in. Its size follows that element's (cqh and cqw), within limits that
-  keep the initial in the right-hand quarter. `--coin-top` moves its centre up or down.
--->
 <script setup lang="ts">
 import type { Game } from 'shared'
 import { initialOf } from '@/lib/utils/names'
 
+// ADR 0011
 interface Props {
   game: Game
 }

@@ -1,10 +1,8 @@
-<!-- A form field for a Game's Tags, by name: pick existing ones, or type a new name and press enter. -->
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { isSameName } from '@/lib/utils/names'
 
 interface Props {
-  /** The names of the Tags in use, in the order to offer them. */
   existingTags: string[]
 }
 

@@ -1,7 +1,6 @@
 <script setup lang="ts">
 interface Props {
   label: string
-  /** `status` is solid, for what the app says about the Game; `tag` is muted, for a Tag. */
   kind: 'status' | 'tag'
 }
 

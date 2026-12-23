@@ -13,7 +13,6 @@ const BACKEND_DIR = fileURLToPath(new URL('../..', import.meta.url))
 // The state the frontend's Vite plugin shares (see frontend/vite.config.ts).
 const LOCAL_STATE_DIR = '.wrangler/state'
 
-/** A row to insert into `games`, typed from the schema so the two can't drift apart. */
 export type SeedGame = Pick<typeof schema.games.$inferInsert, 'name' | 'difficulty'>
 
 /** Exits if any option (such as `--remote`) is passed: these scripts only touch local D1. */

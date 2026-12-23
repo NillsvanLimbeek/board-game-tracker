@@ -1,7 +1,3 @@
-<!--
-  Fills a Game's page when there's no Game to show: a title, any actions in the default
-  slot, and always a way back to the Library. Build each message on top of this.
--->
 <script setup lang="ts">
 interface Props {
   title: string

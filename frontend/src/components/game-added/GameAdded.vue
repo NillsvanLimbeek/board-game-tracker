@@ -3,7 +3,6 @@ import type { Game } from 'shared'
 
 interface Props {
   game: Game
-  /** The number of Games in the Library, now including this one; undefined if unknown. */
   gameCount?: number
 }
 

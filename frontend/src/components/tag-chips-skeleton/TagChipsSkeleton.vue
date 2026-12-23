@@ -1,4 +1,3 @@
-<!-- Placeholders the size of the Tag chips, while the Games are loading. -->
 <template>
   <div
     data-testid="tag-chips-skeleton"

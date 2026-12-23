@@ -72,3 +72,8 @@ export async function tapOutsideSheet(page: Page): Promise<void> {
   const column = await columnBox(page)
   await page.mouse.click(column.x + column.width / 2, 20)
 }
+
+/** Waits long enough for the sheet to have slid out, had anything closed it. */
+export async function waitOutSheetSlide(page: Page): Promise<void> {
+  await page.waitForTimeout(700)
+}

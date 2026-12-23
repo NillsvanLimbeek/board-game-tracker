@@ -1,4 +1,3 @@
-<!-- The top of a Game's page. -->
 <script setup lang="ts">
 import type { Game } from 'shared'
 import { computed } from 'vue'

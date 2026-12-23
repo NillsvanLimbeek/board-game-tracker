@@ -1,11 +1,8 @@
-<!-- Asks whether to delete a Game, in the quick actions sheet. -->
 <script setup lang="ts">
+// ADR 0010
 interface Props {
-  /** The Game's name. */
   name: string
-  /** The Game is being deleted: neither button works until that settles. */
   deleting: boolean
-  /** The last attempt failed. */
   failed: boolean
 }
 
@@ -19,7 +16,6 @@ const emit = defineEmits<{
 
 <template>
   <div class="flex flex-col gap-3">
-    <!-- The sheet's own title and description already say this to screen readers. -->
     <div class="mb-1 text-center">
       <p
         aria-hidden="true"
@@ -27,8 +23,6 @@ const emit = defineEmits<{
       >
         Delete {{ name }}?
       </p>
-      <!-- The error takes the place of the warning, so the sheet keeps its height. Its text is
-        smaller to fit one line on a narrow phone, inside a line of the same height. -->
       <p
         v-if="failed"
         role="alert"

@@ -1,7 +1,3 @@
-<!--
-  Text whose every "library" displays as "Library". The word is written lowercase and
-  capitalised with CSS, so copy built from strings (form errors) matches the markup.
--->
 <script setup lang="ts">
 import { computed } from 'vue'
 
@@ -11,6 +7,7 @@ interface Props {
 
 const props = defineProps<Props>()
 
+// "library" is written lowercase and capitalised with CSS, so copy from strings matches the markup.
 // Splitting on a capture group keeps the matches: odd indexes are "library".
 const parts = computed(() => props.text.split(/\b(library)\b/))
 </script>

@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test'
 import { columnBox, pageScrollTop } from './utils/column'
 import { holdRequests } from './utils/hold-requests'
-import { askToDelete, confirmDelete, holdSheetAtEndOfSlide, openQuickActions, quickActionsSheet, sheetLayout, swipeSheetDown, swipeSheetDownByButton, tapOutsideSheet } from './utils/quick-actions'
+import { askToDelete, confirmDelete, holdSheetAtEndOfSlide, openQuickActions, quickActionsSheet, sheetLayout, swipeSheetDown, swipeSheetDownByButton, tapOutsideSheet, waitOutSheetSlide } from './utils/quick-actions'
 import { expect, test } from './utils/test'
 
 test.describe('DELETE /api/games/:id', () => {
@@ -84,8 +84,8 @@ test.describe('quick actions sheet', () => {
   ]
   for (const [description, close] of waysToClose) {
     test(`closes with ${description}, staying on the dashboard`, async ({ page }) => {
-      // A page before the dashboard, so going back once too often would show.
-      await page.goto('/games/new')
+      const pageBeforeDashboard = '/games/new'
+      await page.goto(pageBeforeDashboard)
       await page.goto('/')
 
       await openQuickActions(page, 'Cascadia')
@@ -156,9 +156,7 @@ test.describe('quick actions sheet', () => {
     await tapOutsideSheet(page)
     await swipeSheetDown(page)
     await page.evaluate(() => history.back())
-    // Long enough for the sheet to have slid out, had any of these closed it.
-    // eslint-disable-next-line playwright/no-wait-for-timeout
-    await page.waitForTimeout(700)
+    await waitOutSheetSlide(page)
     await expect(page.getByRole('heading', { name: 'Delete Cascadia?' })).toBeVisible()
 
     answer()

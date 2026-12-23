@@ -1,7 +1,3 @@
-<!--
-  The yellow full-width action stuck to the bottom of a full-screen page. Attributes
-  (label, type, @click) and the default slot go to the button; the `above` slot sits above it.
--->
 <script setup lang="ts">
 defineOptions({
   inheritAttrs: false,
@@ -18,7 +14,6 @@ defineOptions({
       color="neutral"
       class="justify-center rounded-2xl bg-yours py-4 font-display text-xl text-bg hover:bg-house"
     >
-      <!-- One flex item, so text and inline spans in the label aren't spaced apart by the button's gap. -->
       <span><slot /></span>
     </UButton>
   </footer>

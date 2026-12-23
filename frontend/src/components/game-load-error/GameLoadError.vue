@@ -1,4 +1,3 @@
-<!-- Shown on a Game's page when the Games couldn't be loaded. -->
 <script setup lang="ts">
 const emit = defineEmits<{
   retry: []

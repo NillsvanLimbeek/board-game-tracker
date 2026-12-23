@@ -1,4 +1,3 @@
-<!-- A page with an open modal, for testing how the app shell handles overlays. -->
 <template>
   <h1 data-testid="page">
     Page
