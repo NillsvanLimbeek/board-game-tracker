@@ -1,3 +1,4 @@
+import { onlineManager } from '@tanstack/vue-query'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { button, field, fieldError, fillIn, submitForm, waitForFieldError } from '@/lib/test-utils/form'
 import { stubGamesApi } from '@/lib/test-utils/games-api'
@@ -15,6 +16,7 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.unstubAllGlobals()
+  onlineManager.setOnline(true)
   document.body.innerHTML = ''
 })
 
@@ -145,6 +147,18 @@ describe('add game page', () => {
     ])
     expect(await currentPath(wrapper)).toBe('/games/new')
     expect(wrapper.find('[data-testid="game-added"]').exists()).toBe(false)
+  })
+
+  it('shows the error right away without a connection, instead of waiting for one', async () => {
+    stubGamesApi(fetchMock, ['Cascadia'])
+    const wrapper = await mountAddGame()
+    await fillIn(wrapper, 'Name', 'Wingspan')
+
+    onlineManager.setOnline(false)
+    fetchMock.mockRejectedValueOnce(new TypeError('Failed to fetch'))
+    await submitForm(wrapper)
+
+    await vi.waitFor(() => expect(wrapper.get('[role="alert"]').text()).toBe('Couldn\'t add the Game. Try again.'))
   })
 
   it('closes without saving and without asking', async () => {
