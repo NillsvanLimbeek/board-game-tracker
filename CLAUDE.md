@@ -15,3 +15,7 @@ Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/ag
 ## Coding standards
 
 Before writing or reviewing code, read `CODING_STANDARDS.md`.
+
+## Finishing work
+
+Leave finished work staged for the user's review, also when a skill says to commit. The user ships it with `/open-pr`.
