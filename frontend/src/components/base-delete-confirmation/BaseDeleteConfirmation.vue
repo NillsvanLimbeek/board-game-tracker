@@ -2,6 +2,8 @@
 // ADR 0010
 interface Props {
   name: string
+  confirmLabel: string
+  failedMessage: string
   deleting: boolean
   failed: boolean
 }
@@ -28,7 +30,7 @@ const emit = defineEmits<{
         role="alert"
         class="mt-1 text-stamp"
       >
-        <span class="text-sm">Couldn't delete the Game. Try again.</span>
+        <span class="text-sm">{{ failedMessage }}</span>
       </p>
       <p
         v-else
@@ -48,7 +50,7 @@ const emit = defineEmits<{
       :ui="{ leadingIcon: 'size-5' }"
       @click="emit('confirm')"
     >
-      Delete game
+      {{ confirmLabel }}
     </UButton>
     <UButton
       block

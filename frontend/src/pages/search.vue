@@ -10,7 +10,7 @@ import { searchGames } from '@/lib/utils/search'
 const { data: games, error, isPending, refetch } = useGamesQuery()
 const { text, tagId, clear } = useSearch()
 const { tags, activeTagId, filteredGames, filterBy } = useTagFilter(games, tagId)
-const { game: quickActionsGame, open: openQuickActions, close: closeQuickActions } = useQuickActions(games)
+const { item: quickActionsGame, open: openQuickActions, close: closeQuickActions } = useQuickActions(games)
 const backToLibrary = useBackToLibrary()
 
 const hasText = computed(() => text.value.trim() !== '')

@@ -8,7 +8,7 @@ import { compareByName } from '@/lib/utils/names'
 
 const { data: games, error, isPending, refetch } = useGamesQuery()
 const { tags, activeTagId, filteredGames, filterBy } = useTagFilter(games)
-const { game: quickActionsGame, open: openQuickActions, close: closeQuickActions } = useQuickActions(games)
+const { item: quickActionsGame, open: openQuickActions, close: closeQuickActions } = useQuickActions(games)
 
 const sortedGames = computed(() =>
   (filteredGames.value ?? []).slice().sort(compareByName),
