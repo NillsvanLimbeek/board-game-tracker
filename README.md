@@ -1,72 +1,63 @@
 # board-game-tracker
 
-This template should help get you started developing with Vue 3 in Vite.
+A personal app for looking up board game rules at the table: official Rulebooks, hand-written Condensed rules and House rules side by side.
 
-## Recommended IDE Setup
+So far it covers the Library: adding, editing and deleting Games, giving them a Difficulty and Tags, and searching and filtering them. Rulebooks, Condensed rules, House rules, Expansions and Game plugins are still to come.
 
-[VS Code](https://code.visualstudio.com/) + [Vue (Official)](https://marketplace.visualstudio.com/items?itemName=Vue.volar) (and disable Vetur).
+[`GLOSSARY.md`](GLOSSARY.md) defines these terms, [`docs/adr/`](docs/adr/) records the design decisions, and [`CODING_STANDARDS.md`](CODING_STANDARDS.md) describes how the code is written.
 
-## Recommended Browser Setup
+## Setup
 
-- Chromium-based browsers (Chrome, Edge, Brave, etc.):
-  - [Vue.js devtools](https://chromewebstore.google.com/detail/vuejs-devtools/nhdogjmejiglipccpnnnanhbledajbpd)
-  - [Turn on Custom Object Formatter in Chrome DevTools](http://bit.ly/object-formatters)
-- Firefox:
-  - [Vue.js devtools](https://addons.mozilla.org/en-US/firefox/addon/vue-js-devtools/)
-  - [Turn on Custom Object Formatter in Firefox DevTools](https://fxdx.dev/firefox-devtools-custom-object-formatters/)
-
-## Type Support for `.vue` Imports in TS
-
-TypeScript cannot handle type information for `.vue` imports by default, so we replace the `tsc` CLI with `vue-tsc` for type checking. In editors, we need [Volar](https://marketplace.visualstudio.com/items?itemName=Vue.volar) to make the TypeScript language service aware of `.vue` types.
-
-## Customize configuration
-
-See [Vite Configuration Reference](https://vite.dev/config/).
-
-## Project Setup
+You need Node (the version in `.node-version`) and pnpm (the version in `package.json`).
 
 ```sh
 pnpm install
+pnpm db:migrate:local   # creates the local database
 ```
 
-### Compile and Hot-Reload for Development
+### Development
+
+Serves the SPA and the API together.
 
 ```sh
 pnpm dev
 ```
 
-### Type-Check, Compile and Minify for Production
+### Production build
+
+Type-checks the frontend and builds the SPA and the Worker.
 
 ```sh
 pnpm build
 ```
 
-### Run Unit Tests with [Vitest](https://vitest.dev/)
+### Unit tests
+
+Vitest, in watch mode. Add `--run` to run them once.
 
 ```sh
 pnpm test:unit
 ```
 
-### Run End-to-End Tests with [Playwright](https://playwright.dev)
+### End-to-end tests
+
+Playwright, on the projects in `frontend/playwright.config.ts`.
 
 ```sh
-# Install browsers for the first run
+# Once: install the browsers
 pnpm --filter frontend exec playwright install
 
-# When testing on CI, must build the project first
-pnpm build
-
-# Runs the end-to-end tests
+# All projects
 pnpm test:e2e
-# Runs the tests only on Chromium
-pnpm test:e2e --project=chromium
-# Runs the tests of a specific file
-pnpm test:e2e tests/example.spec.ts
-# Runs the tests in debug mode
+# One project: phone-chromium, phone-webkit, desktop-chromium or desktop-firefox
+pnpm test:e2e --project=phone-chromium
+# One spec from frontend/e2e/
+pnpm test:e2e search.spec.ts
+# Step through the tests in Playwright's inspector
 pnpm test:e2e --debug
 ```
 
-### Lint with [ESLint](https://eslint.org/)
+### Lint
 
 ```sh
 # Fixes what it can
@@ -77,12 +68,13 @@ pnpm lint:check
 
 ## Project layout
 
-A pnpm workspace with two packages. Run the scripts below from the repo root; they forward to the right package.
+A pnpm workspace with three packages. Run the scripts below from the repo root; they forward to the right package.
 
 - `frontend/`: the Vue SPA (Vite, Nuxt UI, vue-router, Vitest, Playwright).
 - `backend/`: the Cloudflare Worker API (`src/`), Drizzle schema (`src/db/schema.ts`), migrations (`drizzle/`) and `wrangler.jsonc`.
+- `contracts/`: the API contract, as Valibot schemas and types for each endpoint's requests and responses. Both other packages import it ([ADR 0008](docs/adr/0008-shared-valibot-contracts.md)).
 
-The SPA and the API ship as one Cloudflare Worker. Requests to `/api/*` go to the Worker; all other paths are served as static assets with SPA fallback. `frontend/vite.config.ts` points `@cloudflare/vite-plugin` at `backend/wrangler.jsonc`, so `pnpm dev` runs both. To run only the Worker, use `pnpm dev:backend` (`wrangler dev` on port 8787). It serves the last frontend build from `frontend/dist/client`, so run `pnpm build` first if you want the SPA there too. Both modes share the local D1 database in `backend/.wrangler/state/`. The end-to-end tests start their own server on port 5273, with their own database in `backend/.wrangler/e2e-state/`, so they leave yours alone and can run beside `pnpm dev`.
+The SPA and the API ship as one Cloudflare Worker. Requests to `/api/*` go to the Worker; all other paths are served as static assets with SPA fallback. `frontend/vite.config.ts` points `@cloudflare/vite-plugin` at `backend/wrangler.jsonc`, so `pnpm dev` runs both. To run only the Worker, use `pnpm dev:backend` (`wrangler dev` on port 8787). It serves the last frontend build from `frontend/dist/client` and won't start without one, so run `pnpm build` first. Both modes share the local D1 database in `backend/.wrangler/state/`. The end-to-end tests start their own server on port 5273, with their own database in `backend/.wrangler/e2e-state/`, so they leave yours alone and can run beside `pnpm dev`.
 
 After changing `backend/wrangler.jsonc`, run `pnpm cf-typegen` to regenerate `backend/worker-configuration.d.ts`.
 
@@ -91,9 +83,11 @@ After changing `backend/wrangler.jsonc`, run `pnpm cf-typegen` to regenerate `ba
 ```sh
 pnpm db:generate        # after schema changes: writes a migration to backend/drizzle/
 pnpm db:migrate:local   # applies pending migrations to the local database
+pnpm db:seed:local      # replaces everything in the local database with sample Games
+pnpm db:reset:local     # empties the local database
 ```
 
-drizzle-kit writes each migration to its own folder (`backend/drizzle/<name>/migration.sql`), but `wrangler d1 migrations apply` only reads flat `.sql` files. The migrate scripts first run `pnpm db:flatten`, which copies them into `backend/migrations/` (generated, not committed). Wrangler applies them and records which migrations have run.
+drizzle-kit writes each migration to its own folder (`backend/drizzle/<name>/migration.sql`), but `wrangler d1 migrations apply` only reads flat `.sql` files. The migrate scripts first run the backend's `db:flatten` script, which copies them into `backend/migrations/` (generated, not committed). Wrangler applies them and records which migrations have run.
 
 ### Remote database and deploy
 
