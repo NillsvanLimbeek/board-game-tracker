@@ -27,7 +27,7 @@ Then check every commit, and lint the result:
 
 ```sh
 git rebase --autostash --exec 'pnpm type-check && pnpm test:unit --run' "$(git merge-base origin/main HEAD)"
-pnpm exec eslint .
+pnpm lint:check
 ```
 
 When the rebase stops because a commit lacks something from a later one, amend it in and run `git rebase --continue`.
