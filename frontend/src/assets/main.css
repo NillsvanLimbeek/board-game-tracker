@@ -84,6 +84,11 @@
   text-transform: uppercase;
 }
 
+/* A surface tinted with the Game's accent. Not a token: it has to follow `--color-game` where it's used. */
+@utility bg-game-tint {
+  background-color: color-mix(in srgb, var(--color-game) 12%, var(--color-bg));
+}
+
 @layer base {
   body {
     font-family: var(--font-sans);
