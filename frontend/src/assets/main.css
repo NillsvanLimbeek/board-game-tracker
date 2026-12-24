@@ -43,6 +43,13 @@
   --color-tile-orange: #f59a6c;
   --color-tile-pink: #ff9cc8;
 
+  /*
+   * What sticks to the top of the Condensed rules: the bar with the Game's name, and the chips
+   * below it. The last Section fills the rest of the screen, so its chip can scroll to it too.
+   */
+  --spacing-rules-bar: 5.25rem;
+  --spacing-rules-chips: 4.25rem;
+
   /* Type. Rules text never goes below 16px. */
   --font-display: "Lilita One", ui-rounded, system-ui, sans-serif;
   --font-sans: "Lexend Variable", ui-sans-serif, system-ui, sans-serif;

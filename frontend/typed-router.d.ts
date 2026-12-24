@@ -45,6 +45,13 @@ declare module 'vue-router/auto-routes' {
       { id: ParamValue<false> },
       | never
     >,
+    '/games/[id].condensed-rules': RouteRecordInfo<
+      '/games/[id].condensed-rules',
+      '/games/:id/condensed-rules',
+      { id: ParamValue<true> },
+      { id: ParamValue<false> },
+      | never
+    >,
     '/games/[id].edit': RouteRecordInfo<
       '/games/[id].edit',
       '/games/:id/edit',
@@ -90,6 +97,14 @@ declare module 'vue-router/auto-routes' {
     'src/pages/games/[id].vue': {
       routes:
         | '/games/[id]'
+      views:
+        | never
+      pathParamNames:
+        | 'id'
+    }
+    'src/pages/games/[id].condensed-rules.vue': {
+      routes:
+        | '/games/[id].condensed-rules'
       views:
         | never
       pathParamNames:

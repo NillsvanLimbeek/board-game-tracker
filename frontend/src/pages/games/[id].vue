@@ -22,10 +22,10 @@ watch(() => game.value?.id, (id) => {
         :game="game"
         @back="backToLibrary"
       />
-      <ExpansionList
-        :game="game"
-        class="px-5 pt-6 pb-8"
-      />
+      <div class="flex flex-col gap-8 px-5 pt-6 pb-8">
+        <CondensedRulesCard :game="game" />
+        <ExpansionList :game="game" />
+      </div>
     </template>
     <GameHeaderSkeleton v-else-if="mayStillLoad" />
     <GameLoadError
