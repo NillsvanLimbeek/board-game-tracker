@@ -97,13 +97,11 @@ async function onSubmit(event: FormSubmitEvent<v.InferOutput<typeof GameFormSche
     @submit="onSubmit"
   >
     <div class="flex-1 px-5 pt-6 pb-8">
-      <UButton
+      <BaseIconButton
         aria-label="Close"
         :disabled="loading"
         icon="i-lucide-x"
-        color="neutral"
-        variant="soft"
-        class="mb-6 size-12 justify-center rounded-2xl bg-raised text-text hover:bg-card"
+        class="mb-6 bg-raised hover:bg-card"
         @click="emit('close')"
       />
 

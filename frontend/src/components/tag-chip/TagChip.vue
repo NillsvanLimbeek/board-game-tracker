@@ -13,10 +13,8 @@ const emit = defineEmits<{
 </script>
 
 <template>
-  <UButton
+  <BaseChip
     :aria-pressed="active"
-    color="neutral"
-    class="shrink-0 gap-2 rounded-2xl px-4 py-3 text-base font-semibold whitespace-nowrap"
     :class="{
       'bg-text text-bg hover:bg-text': active,
       'bg-card text-text hover:bg-raised': !active,
@@ -32,5 +30,5 @@ const emit = defineEmits<{
         'text-muted': !active,
       }"
     >{{ gameCount }}</span>
-  </UButton>
+  </BaseChip>
 </template>

@@ -14,10 +14,10 @@ const emit = defineEmits<{
 </script>
 
 <template>
-  <div
+  <BaseChipRow
     role="group"
     aria-label="Filter by Tag"
-    class="scrollbar-none -mx-5 mb-3 flex scroll-px-5 gap-2 overflow-x-auto px-5 py-1"
+    class="-mx-5 mb-3"
   >
     <TagChip
       label="All"
@@ -32,5 +32,5 @@ const emit = defineEmits<{
       :active="tag.id === activeTagId"
       @select="emit('select', tag.id)"
     />
-  </div>
+  </BaseChipRow>
 </template>

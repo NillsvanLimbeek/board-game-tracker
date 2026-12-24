@@ -19,7 +19,7 @@ defineSlots<{
 
 <template>
   <div
-    class="relative isolate overflow-hidden bg-[color-mix(in_srgb,var(--color-game)_12%,var(--color-bg))]"
+    class="relative isolate overflow-hidden bg-game-tint"
     :style="gameAccentStyle(game.id)"
   >
     <GameCoin
