@@ -10,6 +10,7 @@ describe('game row', () => {
       difficulty: null,
       tags: [],
       expansions: [],
+      sections: [],
     }
     const wrapper = mount(GameRow, {
       props: { game },
@@ -26,6 +27,7 @@ describe('game row', () => {
       difficulty: null,
       tags: [],
       expansions: [],
+      sections: [],
     }
     const wrapper = mount(GameRow, {
       props: { game },

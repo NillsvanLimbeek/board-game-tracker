@@ -8,6 +8,7 @@ export function gameWith(details: Partial<Game> = {}): Game {
     difficulty: null,
     tags: [],
     expansions: [],
+    sections: [],
     ...details,
   }
 }

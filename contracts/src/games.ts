@@ -1,4 +1,5 @@
 import * as v from 'valibot'
+import { SectionSchema } from './condensed-rules'
 import { ExpansionSchema } from './expansions'
 import { DIFFICULTY_RANGE_MESSAGE } from './lib/constants/games'
 import { TagNameSchema, TagSchema } from './tags'
@@ -10,6 +11,8 @@ export const GameSchema = v.object({
   tags: v.array(TagSchema),
   /** In the order they were added. */
   expansions: v.array(ExpansionSchema),
+  /** The Condensed rules, in order; empty while the Game has none. */
+  sections: v.array(SectionSchema),
 })
 
 export type Game = v.InferOutput<typeof GameSchema>

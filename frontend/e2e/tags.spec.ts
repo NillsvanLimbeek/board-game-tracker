@@ -29,6 +29,7 @@ test.describe('Tags in the games API', () => {
         },
       ],
       expansions: [],
+      sections: [],
     })
     expect(await (await request.get('/api/games')).json()).toEqual([created])
   })
