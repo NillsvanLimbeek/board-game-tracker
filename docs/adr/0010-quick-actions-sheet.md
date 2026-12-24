@@ -1,6 +1,6 @@
 # The quick actions sheet bends UDrawer around the highlighted item
 
-A Game's quick actions open in a `UDrawer`, with a copy of the Game's row floating above the sheet and moving along with it. The sheet asks for confirmation in place, keeping its height, rather than opening a second dialog. `UDrawer` supports neither directly, so `BaseActionsSheet` and `BaseDeleteConfirmation` adjust it.
+A Game's quick actions open in a `UDrawer`, with a copy of the Game's row floating above the sheet and moving along with it. The sheet asks for confirmation in place, keeping its height, rather than opening a second dialog. `UDrawer` supports neither directly, so `BaseActionsSheet` and `BaseDeleteConfirmation` adjust it. An Expansion's quick actions on the Game page use the same sheet.
 
 ## Consequences
 

@@ -2,4 +2,7 @@ export interface ApiDeleteRoutes {
   [route: `/api/games/${number}`]: {
     response: undefined
   }
+  [route: `/api/games/${number}/expansions/${number}`]: {
+    response: undefined
+  }
 }
