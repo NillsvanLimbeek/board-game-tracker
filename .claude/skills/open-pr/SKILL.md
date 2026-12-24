@@ -48,7 +48,7 @@ If the branch already has an open PR, update its body to cover the new commits. 
 - **Reviewing by commit:** a numbered list of the commits and what to look at in each. Only with two or more commits.
 - **Choices to check:** decisions the issue didn't settle, with the reason.
 - **Known limits**
-- **Testing:** what you ran and its result, including failures and what you didn't run.
+- **Testing:** what you ran and its result, including failures and what you didn't run. For e2e, give only the specs you ran locally and their results; the full Playwright suite is left to CI.
 
 ## 6. Report
 

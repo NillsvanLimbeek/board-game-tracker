@@ -18,4 +18,6 @@ Before writing or reviewing code, read `CODING_STANDARDS.md`.
 
 ## Finishing work
 
+Locally, run only the e2e specs your change touches, in one or two browser projects: `pnpm test:e2e search.spec.ts --project=phone-chromium`. CI runs the full suite in all four.
+
 Leave finished work staged for the user's review, also when a skill says to commit. The user ships it with `/open-pr`.
