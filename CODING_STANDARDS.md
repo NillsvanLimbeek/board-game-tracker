@@ -32,6 +32,7 @@ Valibot schemas used by more than one file go in `src/lib/schemas/`, laid out th
 These stay where they are:
 
 - A component's props and emits types, inside the component.
+- Drizzle column selections (`TAG_COLUMNS`), beside the queries that use them.
 - API contracts, in `contracts/` (ADR 0008), each inferred type beside its schema.
 - The API client's route maps, beside the client in `frontend/src/api/client/` (see _API calls_).
 - Test-only values, in `src/lib/test-utils/` (see _Spec files hold only tests_). Standalone scripts (`backend/scripts/`) keep theirs at the top of the script.
