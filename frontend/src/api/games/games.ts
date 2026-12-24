@@ -1,8 +1,12 @@
-import type { UndefinedInitialQueryOptionsWithDataTag, UseMutationReturnType, UseQueryReturnType } from '@tanstack/vue-query'
+import type { UndefinedInitialQueryOptionsWithDataTag, UseQueryReturnType } from '@tanstack/vue-query'
 import type { CreateGameRequest, CreateGameResponse, ListGamesResponse, UpdateGameRequest, UpdateGameResponse } from 'contracts'
-import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
-import { ApiError, del, get, post, put } from '@/api/client'
+import type { LibraryMutation } from '@/lib/types/library-mutation'
+import { queryOptions, useQuery } from '@tanstack/vue-query'
+import { del, get, post, put } from '@/api/client'
+import { useLibraryMutation } from '@/api/use-library-mutation'
 import { GAMES_QUERY_KEY } from '@/lib/constants/query'
+import { changeGame } from '@/lib/utils/games'
+import { ignoreNotFound } from '@/lib/utils/ignore-not-found'
 
 export function gamesQuery(): UndefinedInitialQueryOptionsWithDataTag<ListGamesResponse, Error, ListGamesResponse, typeof GAMES_QUERY_KEY> {
   return queryOptions({
@@ -20,59 +24,28 @@ export function useGamesQuery(): UseQueryReturnType<ListGamesResponse, Error> {
 }
 
 /** Adds a Game with `POST /api/games`. */
-export function useCreateGameMutation(): UseMutationReturnType<CreateGameResponse, Error, CreateGameRequest, unknown> {
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: (body: CreateGameRequest) => post('/api/games', body),
-    // Refetch whether it worked or not: a 409 means the Library changed elsewhere.
-    // Returning the promise makes the mutation settle only once the list is fresh.
-    onSettled: () => queryClient.invalidateQueries({ queryKey: GAMES_QUERY_KEY }),
+export function useCreateGameMutation(): LibraryMutation<CreateGameResponse, CreateGameRequest> {
+  return useLibraryMutation({
+    mutationFn: body => post('/api/games', body),
+    updateGames: (games, created) => [
+      ...games.filter(({ id }) => id !== created.id),
+      created,
+    ],
   })
 }
 
 /** Replaces the fields of the Game with this id with `PUT /api/games/:id`. */
-export function useUpdateGameMutation(): UseMutationReturnType<UpdateGameResponse, Error, { id: number, fields: UpdateGameRequest }, unknown> {
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: ({ id, fields }: { id: number, fields: UpdateGameRequest }) =>
-      put(`/api/games/${id}`, fields),
-    // Fail without a connection, instead of waiting for one and saving later.
-    networkMode: 'always',
-    // Show the change right away, so a failing refetch can't hide it.
-    onSuccess: (updated) => {
-      queryClient.setQueryData(gamesQuery().queryKey, games => games?.map(game => game.id === updated.id
-        ? updated
-        : game))
-    },
-    // Refetch whether it worked or not: a 404 or 409 means the Library changed elsewhere.
-    onSettled: () => {
-      void queryClient.invalidateQueries({ queryKey: GAMES_QUERY_KEY })
-    },
+export function useUpdateGameMutation(): LibraryMutation<UpdateGameResponse, { id: number, fields: UpdateGameRequest }> {
+  return useLibraryMutation({
+    mutationFn: ({ id, fields }) => put(`/api/games/${id}`, fields),
+    updateGames: (games, updated) => changeGame(games, updated.id, () => updated),
   })
 }
 
-/**
- * Deletes a Game by id with `DELETE /api/games/:id`. A 404 means it was already deleted
- * elsewhere, which counts as success.
- */
-export function useDeleteGameMutation(): UseMutationReturnType<void, Error, number, unknown> {
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: async (id: number) => {
-      try {
-        await del(`/api/games/${id}`)
-      }
-      catch (error) {
-        if (!(error instanceof ApiError && error.status === 404))
-          throw error
-      }
-    },
-    // Fail without a connection, instead of waiting for one and deleting later.
-    networkMode: 'always',
-    // Take the Game off the list right away, so a failing refetch can't leave it there.
-    onSuccess: (_data, id) => {
-      queryClient.setQueryData(gamesQuery().queryKey, games => games?.filter(game => game.id !== id))
-      void queryClient.invalidateQueries({ queryKey: GAMES_QUERY_KEY })
-    },
+/** Deletes a Game by id with `DELETE /api/games/:id`. */
+export function useDeleteGameMutation(): LibraryMutation<void, number> {
+  return useLibraryMutation({
+    mutationFn: id => ignoreNotFound(del(`/api/games/${id}`)),
+    updateGames: (games, _data, id) => games.filter(game => game.id !== id),
   })
 }
