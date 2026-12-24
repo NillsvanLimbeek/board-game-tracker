@@ -17,6 +17,7 @@
     "test:unit": "pnpm --filter frontend test:unit",
     "test:e2e": "pnpm --filter frontend test:e2e",
     "lint": "eslint . --fix --cache",
+    "lint:check": "eslint .",
     "cf-typegen": "pnpm --filter backend cf-typegen",
     "db:generate": "pnpm --filter backend db:generate",
     "db:migrate:local": "pnpm --filter backend db:migrate:local",

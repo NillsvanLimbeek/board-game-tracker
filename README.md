@@ -69,7 +69,10 @@ pnpm test:e2e --debug
 ### Lint with [ESLint](https://eslint.org/)
 
 ```sh
+# Fixes what it can
 pnpm lint
+# Only reports, as in CI
+pnpm lint:check
 ```
 
 ## Project layout
