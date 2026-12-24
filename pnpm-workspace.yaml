@@ -26,3 +26,8 @@ overrides:
   '@vue/server-renderer': rc
   '@vue/shared': rc
   vue: rc
+
+allowBuilds:
+  esbuild: false
+  vue-demi: false
+  workerd: false
