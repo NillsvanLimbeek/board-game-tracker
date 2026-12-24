@@ -16,6 +16,10 @@ export function createQueryClient(): QueryClient {
         retry: shouldRetry,
         staleTime: QUERY_STALE_TIME_MS,
       },
+      mutations: {
+        // Fail without a connection, instead of waiting for one and saving later (ADR 0005).
+        networkMode: 'always',
+      },
     },
   })
 }
