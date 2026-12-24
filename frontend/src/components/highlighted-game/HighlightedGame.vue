@@ -10,12 +10,11 @@ defineProps<Props>()
 </script>
 
 <template>
-  <div
+  <BaseHighlight
     data-testid="highlighted-game"
-    class="flex items-center gap-4 rounded-2xl border-2 bg-card p-3 shadow-[0_0_40px_-4px]"
     :class="tileHighlightClass(game.id)"
   >
     <GameTile :game="game" />
     <span class="min-w-0 truncate text-lg font-semibold">{{ game.name }}</span>
-  </div>
+  </BaseHighlight>
 </template>

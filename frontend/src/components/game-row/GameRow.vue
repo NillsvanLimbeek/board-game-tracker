@@ -27,14 +27,8 @@ const emit = defineEmits<{
         class="min-w-0 flex-1 truncate text-lg font-semibold"
       ><slot>{{ game.name }}</slot></span>
     </RouterLink>
-    <UButton
-      :aria-label="`Quick actions for ${game.name}`"
-      aria-haspopup="dialog"
-      icon="i-lucide-ellipsis"
-      color="neutral"
-      variant="ghost"
-      class="size-11 shrink-0 justify-center rounded-xl text-muted hover:bg-raised"
-      :ui="{ leadingIcon: 'size-6' }"
+    <BaseQuickActionsButton
+      :name="game.name"
       @click="emit('quickActions')"
     />
   </li>
