@@ -53,6 +53,18 @@ test.describe('without the Iconify API', () => {
     expect(requested).toEqual([])
   })
 
+  test('shows the icons of the Condensed rules, from the Game page\'s card to starting them', async ({ page }) => {
+    const requested = await blockIconifyApi(page)
+    await page.goto('/games/1')
+
+    const card = page.getByRole('link', { name: 'No condensed rules yet' })
+    await expect(iconIn(card)).toBeVisible()
+    await card.click()
+    await expect(iconIn(page.getByRole('button', { name: 'Start with sections' }))).toHaveCount(2)
+    await expect(iconIn(page.locator('main'))).toHaveCount(4)
+    expect(requested).toEqual([])
+  })
+
   test('shows the icons of the quick actions, up to deleting the Game', async ({ page }) => {
     const requested = await blockIconifyApi(page)
     const neverAnswer = (): void => {}
