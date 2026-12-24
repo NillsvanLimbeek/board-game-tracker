@@ -1,7 +1,6 @@
-import type { Page } from '@playwright/test'
 import { columnBox, pageScrollTop } from './utils/column'
 import { holdRequests } from './utils/hold-requests'
-import { askToDelete, confirmDelete, holdSheetAtEndOfSlide, openQuickActions, quickActionsSheet, sheetLayout, swipeSheetDown, swipeSheetDownByButton, tapOutsideSheet, waitOutSheetSlide } from './utils/quick-actions'
+import { askToDelete, confirmDelete, holdSheetAtEndOfSlide, openQuickActions, quickActionsSheet, sheetLayout, swipeSheetDown, swipeSheetDownByButton, tapOutsideSheet, waitOutSheetSlide, WAYS_TO_CLOSE_SHEET } from './utils/quick-actions'
 import { expect, test } from './utils/test'
 
 test.describe('DELETE /api/games/:id', () => {
@@ -70,19 +69,7 @@ test.describe('quick actions sheet', () => {
     await expect(page.getByRole('heading', { name: 'Your library is empty' })).toBeVisible()
   })
 
-  const waysToClose: [string, (page: Page) => Promise<unknown>][] = [
-    [
-      'going back',
-      page => page.goBack(),
-    ],
-    ['swiping down', swipeSheetDown],
-    ['tapping the dimmed area', tapOutsideSheet],
-    [
-      'Escape',
-      page => page.keyboard.press('Escape'),
-    ],
-  ]
-  for (const [description, close] of waysToClose) {
+  for (const [description, close] of WAYS_TO_CLOSE_SHEET) {
     test(`closes with ${description}, staying on the dashboard`, async ({ page }) => {
       const pageBeforeDashboard = '/games/new'
       await page.goto(pageBeforeDashboard)
