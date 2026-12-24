@@ -1,4 +1,5 @@
 import * as v from 'valibot'
+import { ExpansionSchema } from './expansions'
 import { DIFFICULTY_RANGE_MESSAGE } from './lib/constants/games'
 import { TagNameSchema, TagSchema } from './tags'
 
@@ -7,6 +8,8 @@ export const GameSchema = v.object({
   name: v.string(),
   difficulty: v.nullable(v.number()),
   tags: v.array(TagSchema),
+  /** In the order they were added. */
+  expansions: v.array(ExpansionSchema),
 })
 
 export type Game = v.InferOutput<typeof GameSchema>

@@ -31,6 +31,7 @@ describe('api client', () => {
       name: 'Harmonies',
       difficulty: null,
       tags: [],
+      expansions: [],
     }
     const fields = { name: 'Harmonies', difficulty: null, tags: [] }
     fetchMock.mockResolvedValueOnce(jsonResponse(game))

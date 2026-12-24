@@ -1,11 +1,14 @@
 import type { ApiErrorResponse } from 'contracts'
 import { HTTPException } from 'hono/http-exception'
 import { createApp } from './app'
+import { expansionsRoute } from './routes/expansions'
 import { gamesRoute } from './routes/games'
 
 const app = createApp().basePath('/api')
 
 app.route('/games', gamesRoute)
+
+app.route('/games', expansionsRoute)
 
 app.notFound(c => c.json<ApiErrorResponse>({ error: 'Not found' }, 404))
 
