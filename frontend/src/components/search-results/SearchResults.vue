@@ -23,7 +23,7 @@ const emit = defineEmits<{
     </h2>
     <ul class="flex flex-col gap-3">
       <GameRow
-        v-for="{ game, nameMatches } in results"
+        v-for="{ game, nameMatches, viaExpansion } in results"
         :key="game.id"
         :game="game"
         @quick-actions="emit('quickActions', game)"
@@ -32,6 +32,12 @@ const emit = defineEmits<{
           :text="game.name"
           :matches="nameMatches"
         />
+        <template
+          v-if="viaExpansion"
+          #subtitle
+        >
+          via {{ viaExpansion }}
+        </template>
       </GameRow>
     </ul>
   </section>

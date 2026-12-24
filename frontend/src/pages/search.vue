@@ -16,7 +16,11 @@ const backToLibrary = useBackToLibrary()
 const hasText = computed(() => text.value.trim() !== '')
 const hasSearchInUrl = computed(() => hasText.value || tagId.value !== undefined)
 const isSearching = computed(() => hasText.value || activeTagId.value !== undefined)
-const results = computed(() => searchGames(filteredGames.value ?? [], text.value))
+const expansionNames = computed(() => new Map(games.value?.map(({ id, expansions }) => [
+  id,
+  expansions.map(({ name }) => name),
+])))
+const results = computed(() => searchGames(filteredGames.value ?? [], text.value, expansionNames.value))
 
 const field = useTemplateRef('field')
 
