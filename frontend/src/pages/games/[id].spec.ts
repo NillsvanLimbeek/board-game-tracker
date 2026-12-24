@@ -41,6 +41,36 @@ describe('game page', () => {
     expect(wrapper.find('nav').exists()).toBe(false)
   })
 
+  it('links to the Condensed rules with their number of Sections', async () => {
+    stubGamesApi(fetchMock, [
+      {
+        name: 'Wingspan',
+        sections: [
+          { heading: 'Setup', text: 'Deal 5 bird cards.' },
+          { heading: 'End', text: '' },
+        ],
+      },
+    ])
+    const wrapper = await mountPages('/games/1')
+    await waitForTitle(wrapper, 'Wingspan')
+
+    const card = wrapper.get('a[href="/games/1/condensed-rules"]')
+    expect(card.text()).toContain('Condensed rules')
+    expect(card.text()).toMatch(/2 sections$/)
+    expect(card.classes()).toContain('bg-game')
+  })
+
+  it('invites to start the Condensed rules of a Game without any', async () => {
+    stubGamesApi(fetchMock, ['Wingspan'])
+    const wrapper = await mountPages('/games/1')
+    await waitForTitle(wrapper, 'Wingspan')
+
+    const card = wrapper.get('a[href="/games/1/condensed-rules"]')
+    expect(card.text()).toContain('No condensed rules yet')
+    expect(card.classes()).toContain('border-game')
+    expect(card.classes()).not.toContain('bg-game')
+  })
+
   it('goes back to the Library when the page was opened directly', async () => {
     stubGamesApi(fetchMock, ['Brass'])
     const wrapper = await mountPages('/games/1')
