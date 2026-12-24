@@ -110,6 +110,15 @@ export interface ApiPutRoutes {
 
 A resource's queries and mutations share one file (`api/games/games.ts`) and call the client directly. Move the calls to a `games.api.ts` beside it once they convert data or are used outside a query or mutation.
 
+Write a mutation that changes something in the Library with `useLibraryMutation`, which updates the cached Games and refetches them. It takes the call and `updateGames`, the change to make to the cached list. Wrap a delete in `ignoreNotFound`.
+
+```ts
+return useLibraryMutation({
+  mutationFn: id => ignoreNotFound(del(`/api/games/${id}`)),
+  updateGames: (games, _data, id) => games.filter(game => game.id !== id),
+})
+```
+
 ## Backend routes
 
 Register each route as its own statement on a named app, with a blank line between routes, so each one reads on its own. Mounting sub-apps in `src/index.ts` works the same way (`app.route('/games', gamesRoute)`).
