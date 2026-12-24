@@ -39,15 +39,15 @@ An official rules PDF, belonging to a **Game** or to one of its **Expansions**. 
 _Avoid_: Rule document, manual, official rules
 
 **Condensed rules**:
-The single hand-written summary of a **Game**'s rules, made up of **Sections**.
+The single hand-written summary of a **Game**'s rules, made up of **Sections** in an order chosen by hand. A **Section** never contains other **Sections**.
 _Avoid_: Rule document, cheat sheet, summary, quick rules
 
 **Section**:
-A heading with its text inside the **Condensed rules**, optionally tagged with an **Expansion** so it is hidden when that **Expansion** is not among the **Active expansions**.
+A heading with its text inside the **Condensed rules**, optionally tagged with one **Expansion** so it is hidden when that **Expansion** is not among the **Active expansions**. A tagged **Section** adds to the others and never replaces one.
 _Avoid_: Rule section, chapter, paragraph
 
 **House rule**:
-A table-specific change to a **Game**'s rules, switched on or off, optionally anchored to a **Section** and optionally tagged with an **Expansion**. Always shown visually distinct from the **Condensed rules** and **Rulebooks**.
+A table-specific change to a **Game**'s rules, switched on or off, optionally anchored to a **Section** and optionally tagged with one **Expansion**. It only applies while it is switched on, its **Expansion** is active and its **Section** isn't hidden. Always shown visually distinct from the **Condensed rules** and **Rulebooks**.
 _Avoid_: Variant, custom rule, override
 
 ## Plugins
