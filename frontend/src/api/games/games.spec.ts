@@ -27,6 +27,7 @@ describe('games query', () => {
           { id: 1, name: 'Co-op' },
         ],
         expansions: [],
+        sections: [],
       },
       {
         id: 2,
@@ -34,6 +35,7 @@ describe('games query', () => {
         difficulty: null,
         tags: [],
         expansions: [],
+        sections: [],
       },
     ]
     fetchMock.mockResolvedValueOnce(jsonResponse(games))

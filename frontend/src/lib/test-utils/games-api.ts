@@ -1,16 +1,21 @@
-import type { CreateGameRequest, Game, Tag, UpdateGameRequest } from 'contracts'
+import type { CreateGameRequest, Game, Section, Tag, UpdateGameRequest } from 'contracts'
 import type { Mock } from 'vitest'
 import { jsonResponse } from './fetch'
+
+interface LibraryGame extends CreateGameRequest {
+  sections?: Pick<Section, 'heading' | 'text'>[]
+}
 
 function isTaken(games: Game[], name: string): boolean {
   return games.some(game => game.name.toLowerCase() === name.toLowerCase())
 }
 
 /**
- * Answers `fetch` like the games API, starting with `library`: a Game per name or request body.
+ * Answers `fetch` like the games API, starting with `library`: a Game per name or request body,
+ * which can also have Sections.
  * Validation is left to the real API; this trusts the body.
  */
-export function stubGamesApi(fetchMock: Mock<typeof fetch>, library: (string | CreateGameRequest)[] = []): {
+export function stubGamesApi(fetchMock: Mock<typeof fetch>, library: (string | LibraryGame)[] = []): {
   /** The bodies of every `POST /api/games`, in order. */
   created: CreateGameRequest[]
   /** The bodies of every `PUT /api/games/:id`, in order. */
@@ -31,6 +36,7 @@ export function stubGamesApi(fetchMock: Mock<typeof fetch>, library: (string | C
   let games: Game[] = []
   let lastId = 0
   let lastTagId = 0
+  let lastSectionId = 0
   let updateFails = false
   let updatesHeld: Promise<void> | undefined
   let deleteFails = false
@@ -44,13 +50,14 @@ export function stubGamesApi(fetchMock: Mock<typeof fetch>, library: (string | C
       ?? { id: ++lastTagId, name }
   }
 
-  function add({ name, difficulty = null, tags = [] }: CreateGameRequest): Game {
+  function add({ name, difficulty = null, tags = [], sections = [] }: LibraryGame): Game {
     const game = {
       id: ++lastId,
       name,
       difficulty,
       tags: tags.map(tagNamed),
       expansions: [],
+      sections: sections.map(section => ({ id: ++lastSectionId, ...section })),
     }
     games.push(game)
     return game

@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm'
-import { int, primaryKey, real, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core'
+import { index, int, primaryKey, real, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core'
 
 export const games = sqliteTable('games', {
   id: int().primaryKey({ autoIncrement: true }),
@@ -36,4 +36,14 @@ export const expansions = sqliteTable('expansions', {
 }, table => [
   // Unique within the Game ignoring case, like Game names.
   uniqueIndex('expansions_game_id_name_lower_unique').on(table.gameId, sql`lower(${table.name})`),
+])
+
+/** The Sections of each Game's Condensed rules. */
+export const sections = sqliteTable('sections', {
+  id: int().primaryKey({ autoIncrement: true }),
+  gameId: int('game_id').notNull().references(() => games.id, { onDelete: 'cascade' }),
+  heading: text().notNull(),
+  text: text().notNull().default(''),
+}, table => [
+  index('sections_game_id').on(table.gameId),
 ])

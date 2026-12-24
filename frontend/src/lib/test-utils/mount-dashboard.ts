@@ -18,6 +18,7 @@ export function gamesNamed(...names: string[]): ListGamesResponse {
     difficulty: null,
     tags: [],
     expansions: [],
+    sections: [],
   }))
 }
 

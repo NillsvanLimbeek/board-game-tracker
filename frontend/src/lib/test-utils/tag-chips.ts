@@ -13,6 +13,7 @@ export function gamesTagged(tagNamesByGame: Record<string, string[]>): ListGames
     difficulty: null,
     tags: tags.map(tag => ({ id: tagNames.indexOf(tag) + 1, name: tag })),
     expansions: [],
+    sections: [],
   }))
 }
 

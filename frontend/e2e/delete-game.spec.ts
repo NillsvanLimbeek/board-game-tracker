@@ -19,6 +19,7 @@ test.describe('DELETE /api/games/:id', () => {
         difficulty: null,
         tags: [],
         expansions: [],
+        sections: [],
       },
     ])
   })

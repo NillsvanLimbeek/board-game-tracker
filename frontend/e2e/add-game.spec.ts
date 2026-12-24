@@ -97,6 +97,7 @@ test.describe('POST /api/games', () => {
       difficulty: 2.45,
       tags: [],
       expansions: [],
+      sections: [],
     })
   })
 

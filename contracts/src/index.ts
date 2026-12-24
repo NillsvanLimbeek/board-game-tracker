@@ -1,3 +1,4 @@
+export * from './condensed-rules'
 export * from './error'
 export * from './expansions'
 export * from './games'

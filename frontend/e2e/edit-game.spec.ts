@@ -34,6 +34,7 @@ test.describe('PUT /api/games/:id', () => {
         },
       ],
       expansions: [],
+      sections: [],
     })
     expect(await (await request.get('/api/games')).json()).toEqual([
       {
@@ -42,6 +43,7 @@ test.describe('PUT /api/games/:id', () => {
         difficulty: null,
         tags: [],
         expansions: [],
+        sections: [],
       },
       updated,
     ])
@@ -68,6 +70,7 @@ test.describe('PUT /api/games/:id', () => {
       difficulty: null,
       tags: [],
       expansions: [],
+      sections: [],
     })
   })
 
