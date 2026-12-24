@@ -7,6 +7,13 @@
       "source": "mattpocock/skills",
       "sourceType": "github"
     },
+    "create-verification-skill": {
+      "commit": "3f7f415a493a0d5d42c8a178469f0146e8e7f6a1",
+      "computedHash": "31c6b5b22baa59f8963c21acef73ff225d557dc76b01465ea41abc870607c9de",
+      "skillPath": "harness/pstack/claude-code/skills/create-verification-skill/SKILL.md",
+      "source": "cursor/plugins",
+      "sourceType": "github"
+    },
     "domain-modeling": {
       "commit": "665a2d04a818b88e57e5f535f958794134857c25",
       "computedHash": "0309daaa3e5520b6a1d9c8496bb20284c478748148910730294311ee5690e364",
@@ -47,6 +54,13 @@
       "computedHash": "e7c9931a6b11f437d035be6138870be99e924ff717b5c568e80b4252cf316a2e",
       "skillPath": "skills/engineering/implement-spec/SKILL.md",
       "source": "mattpocock/skills",
+      "sourceType": "github"
+    },
+    "maintain-verification-skill": {
+      "commit": "3f7f415a493a0d5d42c8a178469f0146e8e7f6a1",
+      "computedHash": "faab042b93816a301022006190fea0bc74f3f0d531c679fcce51c34329f00ce3",
+      "skillPath": "harness/pstack/claude-code/skills/maintain-verification-skill/SKILL.md",
+      "source": "cursor/plugins",
       "sourceType": "github"
     },
     "prototype": {
