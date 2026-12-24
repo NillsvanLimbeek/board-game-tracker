@@ -96,6 +96,7 @@ test.describe('POST /api/games', () => {
       name: 'Wingspan',
       difficulty: 2.45,
       tags: [],
+      expansions: [],
     })
   })
 

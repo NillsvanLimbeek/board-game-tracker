@@ -4,8 +4,9 @@ import { CreateGameRequestSchema, UpdateGameRequestSchema } from 'contracts'
 import { eq } from 'drizzle-orm'
 import { createApp } from '../app'
 import { createDb } from '../db'
+import { EXPANSION_COLUMNS, expansionsOfGame } from '../db/expansions'
 import { isGameNameTaken, lower } from '../db/names'
-import { games, gameTags, tags } from '../db/schema'
+import { expansions, games, gameTags, tags } from '../db/schema'
 import { attachTags, deleteUnusedTags, TAG_COLUMNS, tagsOfGame } from '../db/tags'
 
 // `satisfies` on the literal also rejects columns the contract doesn't have.
@@ -13,23 +14,28 @@ const GAME_COLUMNS = {
   id: games.id,
   name: games.name,
   difficulty: games.difficulty,
-} satisfies Record<keyof Omit<Game, 'tags'>, unknown>
+} satisfies Record<keyof Omit<Game, 'tags' | 'expansions'>, unknown>
 
 export const gamesRoute = createApp()
 
 gamesRoute.get('/', async (c) => {
   const db = createDb(c.env.DB)
-  const [gameRows, carriedTags] = await db.batch([
+  const [gameRows, carriedTags, ownedExpansions] = await db.batch([
     db.select(GAME_COLUMNS).from(games),
     db.select({ gameId: gameTags.gameId, tag: TAG_COLUMNS })
       .from(gameTags)
       .innerJoin(tags, eq(tags.id, gameTags.tagId))
       .orderBy(lower(tags.name)),
+    db.select({ gameId: expansions.gameId, expansion: EXPANSION_COLUMNS })
+      .from(expansions)
+      .orderBy(expansions.id),
   ])
   const tagsByGame = Map.groupBy(carriedTags, ({ gameId }) => gameId)
+  const expansionsByGame = Map.groupBy(ownedExpansions, ({ gameId }) => gameId)
   const body: ListGamesResponse = gameRows.map(game => ({
     ...game,
     tags: tagsByGame.get(game.id)?.map(({ tag }) => tag) ?? [],
+    expansions: expansionsByGame.get(game.id)?.map(({ expansion }) => expansion) ?? [],
   }))
   return c.json(body)
 })
@@ -57,6 +63,7 @@ gamesRoute.post(
       const body: CreateGameResponse = {
         ...created!,
         tags: await tagsOfGame(db, created!.id),
+        expansions: [],
       }
       return c.json(body, 201)
     }
@@ -96,6 +103,7 @@ gamesRoute.put(
       const body: UpdateGameResponse = {
         ...updated,
         tags: await tagsOfGame(db, id),
+        expansions: await expansionsOfGame(db, id),
       }
       return c.json(body)
     }
@@ -109,7 +117,7 @@ gamesRoute.put(
 
 gamesRoute.delete('/:id{[0-9]+}', async (c) => {
   const db = createDb(c.env.DB)
-  // Deleting the Game takes its `game_tags` rows along, which may leave Tags nobody carries.
+  // Deleting the Game takes its Expansions and `game_tags` rows along, which may leave Tags nobody carries.
   const [[deleted]] = await db.batch([
     db.delete(games)
       .where(eq(games.id, Number(c.req.param('id'))))

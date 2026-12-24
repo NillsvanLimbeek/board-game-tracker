@@ -50,6 +50,7 @@ export function stubGamesApi(fetchMock: Mock<typeof fetch>, library: (string | C
       name,
       difficulty,
       tags: tags.map(tagNamed),
+      expansions: [],
     }
     games.push(game)
     return game
@@ -67,9 +68,11 @@ export function stubGamesApi(fetchMock: Mock<typeof fetch>, library: (string | C
     }
     if (isTaken(games.filter(game => game.id !== id), body.name))
       return jsonResponse({ error: `${body.name} is already in your library` }, 409)
-    if (!games.some(game => game.id === id))
+    const existingGame = games.find(game => game.id === id)
+    if (!existingGame)
       return jsonResponse({ error: 'This Game does not exist' }, 404)
     const game = {
+      ...existingGame,
       ...body,
       id,
       tags: body.tags.map(tagNamed),

@@ -27,3 +27,13 @@ export const gameTags = sqliteTable('game_tags', {
     columns: [table.gameId, table.tagId],
   }),
 ])
+
+export const expansions = sqliteTable('expansions', {
+  id: int().primaryKey({ autoIncrement: true }),
+  gameId: int('game_id').notNull().references(() => games.id, { onDelete: 'cascade' }),
+  name: text().notNull(),
+  active: int({ mode: 'boolean' }).notNull().default(true),
+}, table => [
+  // Unique within the Game ignoring case, like Game names.
+  uniqueIndex('expansions_game_id_name_lower_unique').on(table.gameId, sql`lower(${table.name})`),
+])
