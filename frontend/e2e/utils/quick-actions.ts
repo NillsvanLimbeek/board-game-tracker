@@ -77,3 +77,16 @@ export async function tapOutsideSheet(page: Page): Promise<void> {
 export async function waitOutSheetSlide(page: Page): Promise<void> {
   await page.waitForTimeout(700)
 }
+
+export const WAYS_TO_CLOSE_SHEET: [string, (page: Page) => Promise<unknown>][] = [
+  [
+    'going back',
+    page => page.goBack(),
+  ],
+  ['swiping down', swipeSheetDown],
+  ['tapping the dimmed area', tapOutsideSheet],
+  [
+    'Escape',
+    page => page.keyboard.press('Escape'),
+  ],
+]
