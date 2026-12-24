@@ -52,6 +52,7 @@ export default defineConfig({
   /*
    * The app is designed for a phone, with a centred phone-width column on wider
    * screens. Test both. Tag a test @phone or @desktop to run it on only one.
+   * CI runs each project as its own job: list new ones in .github/workflows/ci.yml too.
    */
   projects: [
     {
