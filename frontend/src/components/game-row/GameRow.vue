@@ -10,6 +10,11 @@ defineProps<Props>()
 const emit = defineEmits<{
   quickActions: []
 }>()
+
+defineSlots<{
+  default?: () => unknown
+  subtitle?: () => unknown
+}>()
 </script>
 
 <template>
@@ -22,10 +27,16 @@ const emit = defineEmits<{
       class="flex min-w-0 flex-1 items-center gap-4 rounded-2xl p-3 pr-4"
     >
       <GameTile :game="game" />
-      <span
-        data-testid="game-name"
-        class="min-w-0 flex-1 truncate text-lg font-semibold"
-      ><slot>{{ game.name }}</slot></span>
+      <span class="min-w-0 flex-1">
+        <span
+          data-testid="game-name"
+          class="block truncate text-lg font-semibold"
+        ><slot>{{ game.name }}</slot></span>
+        <span
+          v-if="$slots.subtitle"
+          class="block truncate text-sm text-muted"
+        ><slot name="subtitle" /></span>
+      </span>
     </RouterLink>
     <BaseQuickActionsButton
       :name="game.name"
