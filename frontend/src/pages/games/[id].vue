@@ -17,11 +17,16 @@ watch(() => game.value?.id, (id) => {
 
 <template>
   <main>
-    <GameHeader
-      v-if="game"
-      :game="game"
-      @back="backToLibrary"
-    />
+    <template v-if="game">
+      <GameHeader
+        :game="game"
+        @back="backToLibrary"
+      />
+      <ExpansionList
+        :game="game"
+        class="px-5 pt-6 pb-8"
+      />
+    </template>
     <GameHeaderSkeleton v-else-if="mayStillLoad" />
     <GameLoadError
       v-else-if="loadFailed"

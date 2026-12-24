@@ -1,6 +1,7 @@
 import type { ApiErrorResponse } from 'contracts'
 import type { ApiDeleteRoutes } from './routes-delete'
 import type { ApiGetRoutes } from './routes-get'
+import type { ApiPatchRoutes } from './routes-patch'
 import type { ApiPostRoutes } from './routes-post'
 import type { ApiPutRoutes } from './routes-put'
 import { ofetch } from 'ofetch'
@@ -32,6 +33,10 @@ export async function post<T extends keyof ApiPostRoutes>(route: T, body: ApiPos
 
 export async function put<T extends keyof ApiPutRoutes>(route: T, body: ApiPutRoutes[T]['body']): Promise<ApiPutRoutes[T]['response']> {
   return await baseApi<ApiPutRoutes[T]['response']>(route, { method: 'PUT', body })
+}
+
+export async function patch<T extends keyof ApiPatchRoutes>(route: T, body: ApiPatchRoutes[T]['body']): Promise<ApiPatchRoutes[T]['response']> {
+  return await baseApi<ApiPatchRoutes[T]['response']>(route, { method: 'PATCH', body })
 }
 
 export async function del<T extends keyof ApiDeleteRoutes>(route: T): Promise<ApiDeleteRoutes[T]['response']> {

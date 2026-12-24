@@ -12,12 +12,14 @@ export {}
 declare module 'vue' {
   export interface GlobalComponents {
     ActionFooter: typeof import('./src/components/action-footer/ActionFooter.vue')['default']
+    AddExpansion: typeof import('./src/components/add-expansion/AddExpansion.vue')['default']
     AddGameForm: typeof import('./src/components/add-game-form/AddGameForm.vue')['default']
     BannerPill: typeof import('./src/components/banner-pill/BannerPill.vue')['default']
     BaseActionButton: typeof import('./src/components/base-action-button/BaseActionButton.vue')['default']
     BaseActionsSheet: typeof import('./src/components/base-actions-sheet/BaseActionsSheet.vue')['default']
     BaseBanner: typeof import('./src/components/base-banner/BaseBanner.vue')['default']
     BaseDeleteConfirmation: typeof import('./src/components/base-delete-confirmation/BaseDeleteConfirmation.vue')['default']
+    BaseExpansionRow: typeof import('./src/components/base-expansion-row/BaseExpansionRow.vue')['default']
     BaseGameForm: typeof import('./src/components/base-game-form/BaseGameForm.vue')['default']
     BaseGameMessage: typeof import('./src/components/base-game-message/BaseGameMessage.vue')['default']
     BaseHighlight: typeof import('./src/components/base-highlight/BaseHighlight.vue')['default']
@@ -26,6 +28,10 @@ declare module 'vue' {
     BaseQuickActionsButton: typeof import('./src/components/base-quick-actions-button/BaseQuickActionsButton.vue')['default']
     BottomBar: typeof import('./src/components/bottom-bar/BottomBar.vue')['default']
     EditGameForm: typeof import('./src/components/edit-game-form/EditGameForm.vue')['default']
+    ExpansionActionsSheet: typeof import('./src/components/expansion-actions-sheet/ExpansionActionsSheet.vue')['default']
+    ExpansionList: typeof import('./src/components/expansion-list/ExpansionList.vue')['default']
+    ExpansionNameForm: typeof import('./src/components/expansion-name-form/ExpansionNameForm.vue')['default']
+    ExpansionRow: typeof import('./src/components/expansion-row/ExpansionRow.vue')['default']
     GameAdded: typeof import('./src/components/game-added/GameAdded.vue')['default']
     GameCoin: typeof import('./src/components/game-coin/GameCoin.vue')['default']
     GameFormSkeleton: typeof import('./src/components/game-form-skeleton/GameFormSkeleton.vue')['default']
@@ -39,6 +45,7 @@ declare module 'vue' {
     GameTile: typeof import('./src/components/game-tile/GameTile.vue')['default']
     HeroCard: typeof import('./src/components/hero-card/HeroCard.vue')['default']
     HeroCardSkeleton: typeof import('./src/components/hero-card-skeleton/HeroCardSkeleton.vue')['default']
+    HighlightedExpansion: typeof import('./src/components/highlighted-expansion/HighlightedExpansion.vue')['default']
     HighlightedGame: typeof import('./src/components/highlighted-game/HighlightedGame.vue')['default']
     LibraryEmpty: typeof import('./src/components/library-empty/LibraryEmpty.vue')['default']
     LibraryHeader: typeof import('./src/components/library-header/LibraryHeader.vue')['default']
@@ -46,6 +53,7 @@ declare module 'vue' {
     LibraryText: typeof import('./src/components/library-text/LibraryText.vue')['default']
     MatchedText: typeof import('./src/components/matched-text/MatchedText.vue')['default']
     QuickActionsSheet: typeof import('./src/components/quick-actions-sheet/QuickActionsSheet.vue')['default']
+    RenameExpansion: typeof import('./src/components/rename-expansion/RenameExpansion.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']
     SearchButton: typeof import('./src/components/search-button/SearchButton.vue')['default']
@@ -64,5 +72,6 @@ declare module 'vue' {
     UIcon: typeof import('./../node_modules/.pnpm/@nuxt+ui@4.13.2_b77aec88bcbd29ada69cec30b86866fb/node_modules/@nuxt/ui/dist/runtime/vue/components/Icon.vue')['default']
     UInput: typeof import('./../node_modules/.pnpm/@nuxt+ui@4.13.2_b77aec88bcbd29ada69cec30b86866fb/node_modules/@nuxt/ui/dist/runtime/components/Input.vue')['default']
     UInputMenu: typeof import('./../node_modules/.pnpm/@nuxt+ui@4.13.2_b77aec88bcbd29ada69cec30b86866fb/node_modules/@nuxt/ui/dist/runtime/components/InputMenu.vue')['default']
+    USwitch: typeof import('./../node_modules/.pnpm/@nuxt+ui@4.13.2_b77aec88bcbd29ada69cec30b86866fb/node_modules/@nuxt/ui/dist/runtime/components/Switch.vue')['default']
   }
 }

@@ -1,4 +1,4 @@
-/** Whether two names are the same: Game and Tag names are unique ignoring case. */
+/** Whether two names are the same: Game, Tag and Expansion names are unique ignoring case. */
 export function isSameName(a: string, b: string): boolean {
   return a.trim().toLowerCase() === b.trim().toLowerCase()
 }

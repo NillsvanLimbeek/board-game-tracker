@@ -97,7 +97,7 @@ Write the name out in full in a `.vue` file. The build bundles the icons it find
 
 ## API calls
 
-The frontend calls the API with `get`, `post`, `put` and `del` from `@/api/client`. Each accepts only the routes in its own map (`routes-get.ts`, …), so a new endpoint starts there, with its types from `contracts/`. Write routes out in full, and type an id as `${number}`: `${string}` would match the routes nested below it too.
+The frontend calls the API with `get`, `post`, `put`, `patch` and `del` from `@/api/client`. Each accepts only the routes in its own map (`routes-get.ts`, …), so a new endpoint starts there, with its types from `contracts/`. Write routes out in full, and type an id as `${number}`: `${string}` would match the routes nested below it too.
 
 ```ts
 export interface ApiPutRoutes {

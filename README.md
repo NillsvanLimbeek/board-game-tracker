@@ -2,7 +2,7 @@
 
 A personal app for looking up board game rules at the table: official Rulebooks, hand-written Condensed rules and House rules side by side.
 
-So far it covers the Library: adding, editing and deleting Games, giving them a Difficulty and Tags, and searching and filtering them. Rulebooks, Condensed rules, House rules, Expansions and Game plugins are still to come.
+So far it covers the Library: adding, editing and deleting Games, giving them a Difficulty, Tags and Expansions, and searching and filtering them. Rulebooks, Condensed rules, House rules and Game plugins are still to come.
 
 [`GLOSSARY.md`](GLOSSARY.md) defines these terms, [`docs/adr/`](docs/adr/) records the design decisions, and [`CODING_STANDARDS.md`](CODING_STANDARDS.md) describes how the code is written.
 
