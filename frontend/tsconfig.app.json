@@ -13,6 +13,14 @@
     // Extra safety for array and object lookups, but may have false positives.
     "noUncheckedIndexedAccess": true
   },
+  // Reports unknown props, events and components in templates.
+  "vueCompilerOptions": {
+    "strictTemplates": true,
+    // Lets wrappers such as BasePrimaryButton take what they pass through to their root.
+    "fallthroughAttributes": true,
+    "dataAttributes": ["data-*"],
+    "htmlAttributes": ["aria-*", "inputmode"]
+  },
   "include": ["env.d.ts", "typed-router.d.ts", "auto-imports.d.ts", "components.d.ts", "src/**/*", "src/**/*.vue"],
   "exclude": ["src/**/*.spec.ts", "src/lib/test-utils/**"]
 }
