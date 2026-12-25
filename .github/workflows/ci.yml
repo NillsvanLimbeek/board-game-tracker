@@ -1,9 +1,12 @@
 name: CI
 
+# Skipped when a change only touches docs. Lint has its own workflow, which always runs.
 on:
   pull_request:
+    paths-ignore: ['docs/**', '**/*.md']
   push:
     branches: [main]
+    paths-ignore: ['docs/**', '**/*.md']
 
 permissions:
   contents: read
@@ -14,15 +17,6 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  lint:
-    name: Lint
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v7
-      - uses: ./.github/actions/setup
-      - run: pnpm lint:check
-
   type-check:
     name: Type-check
     runs-on: ubuntu-latest
