@@ -6,10 +6,11 @@ The Library lists every Game alphabetically. A user narrows it down by Tag, sear
 
 - `find-list` lists and counts the Games.
 - `find-tag` filters by one Tag, in the Library and in search.
-- `find-search` matches names as the user types, and Games by the name of an Expansion.
+- `find-search` matches names as the user types, and Games by the name of an Expansion, and highlights the matched letters.
 - `find-none` offers to clear a search without matches.
 - `find-return` restores the search after opening a result and going back.
 - `find-last-opened` shows the last opened Game on top of the Library.
+- `find-failed` offers to try again when the Library doesn't load.
 
 ## How to get to it (user POV)
 
@@ -19,7 +20,7 @@ The Library lists every Game alphabetically. A user narrows it down by Tag, sear
 
 ## Driving it with verify
 
-Preconditions: the baseline, plus two Games to filter and match on. This only sets the scene, so it goes through the API:
+Preconditions: the baseline, plus a Game with a Tag and an Expansion to filter and match on. This only sets the scene, so it goes through the API. **The highlights** are read with `verify pw --raw eval "() => [...document.querySelectorAll('[data-testid=game-row] mark')].map(e => e.textContent)"`.
 
 ```sh
 verify pw eval "async () => {
@@ -31,15 +32,17 @@ verify pw reload
 ```
 
 - **List.** The listed Games start with `7 Wonders Duel`, and `verify pw --raw find "17 games"` finds the count.
-- **Filter by Tag.** `verify pw click "getByRole('group', { name: 'Filter by Tag' }).getByRole('button', { name: 'Birds' })"`. The listed Games are only `Wingspan`, and the count reads `1 game`.
+- **Filter by Tag.** `verify pw click "getByRole('group', { name: 'Filter by Tag' }).getByRole('button', { name: 'Birds' })"`. The listed Games are only `Wingspan`, and the count reads `1 game`. Click `All` in the same group, and it reads `17 games` again.
 - **Open search.** `verify pw click "getByRole('link', { name: 'Search' })"`. The path is `/search`, the field has the focus, and no Games are listed yet.
-- **Match a name.** `verify pw type "sky"`. The listed Games are `Sky team`, under `Games · 1`, and the path is `/search?q=sky`.
+- **Match a name.** `verify pw type "sky"`. The listed Games are `Sky team`, under `Games · 1`, the path is `/search?q=sky`, and the highlights are `Sky`.
 - **Open a result and return.** `verify pw click "getByRole('link', { name: 'Sky team' })"` leads to `/games/11`. `verify pw click "getByRole('button', { name: 'Back' })"` returns to `/search?q=sky` with the same result.
-- **Match an Expansion.** `verify pw fill "getByRole('textbox', { name: 'Search games' })" "oceania"`. The listed Games are `Wingspan`, with `via Oceania` below the name.
+- **Match an Expansion.** `verify pw fill "getByRole('textbox', { name: 'Search games' })" "oceania"`. The listed Games are `Wingspan`, with `via Oceania` below the name, and the highlights are `Oceania`, without `via`.
 - **No match.** `verify proof find-search`, then fill the field with `zzzz`. `No games match` shows. `verify pw click "getByRole('button', { name: 'Clear search' })"` empties the field, and the path is `/search`.
 - **Filter in search.** Click the `Birds` chip as above. The listed Games are `Wingspan`, and the path is `/search?tag=<id>`.
 - **Cancel.** `verify pw click "getByRole('button', { name: 'Cancel' })"`. The path is `/`.
 - **Last opened.** `verify pw --raw find "Last opened"` shows the card with `Sky team`, the Game opened above. `verify pw click "getByRole('link', { name: 'Open game' })"` leads to `/games/11`.
+- **Open by address.** `verify pw goto "/search?q=sky"`. The listed Games are `Sky team`. `Cancel` leads to `/`.
+- **Failing to load.** `verify pw route "**/api/games" --status=500`, `verify pw reload`, `verify pw run-code "async page => { await page.getByText('load your library').waitFor() }"`, since it retries for a few seconds first. `verify proof find-failed`, `verify pw unroute`, then `verify pw click "getByRole('button', { name: 'Try again' })"`. The count reads `17 games`.
 - **Proof.** The `find-search` files show the query and its result. Add `verify proof find-last-opened` on the Library.
 
 ## Gotchas
