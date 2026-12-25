@@ -34,6 +34,7 @@ defineSlots<{
         ><slot>{{ game.name }}</slot></span>
         <span
           v-if="$slots.subtitle"
+          data-testid="game-subtitle"
           class="block truncate text-sm text-muted"
         ><slot name="subtitle" /></span>
       </span>

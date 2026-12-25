@@ -10,7 +10,7 @@ import { listedNames, tapRow } from '@/lib/test-utils/mount-dashboard'
 import { mountPages } from '@/lib/test-utils/mount-pages'
 import { openQuickActions, openSheet, pressEscape, quickActionsSheet } from '@/lib/test-utils/quick-actions'
 import { currentUrl, goBack } from '@/lib/test-utils/router'
-import { highlights, openSearch, resultsHeading, saysNoMatch, searchButton, searchField, searchFieldHasFocus, typeSearch } from '@/lib/test-utils/search-page'
+import { highlights, openSearch, resultsHeading, saysNoMatch, searchButton, searchField, searchFieldHasFocus, typeSearch, viaHighlights, viaLines } from '@/lib/test-utils/search-page'
 import { activeChips, chipLabels, hasChipPlaceholders, tapChip } from '@/lib/test-utils/tag-chips'
 import { unmountPagesAfterEach } from '@/lib/test-utils/unmount-pages'
 
@@ -94,6 +94,26 @@ describe('search results', () => {
     expect(resultsHeading(wrapper)).toBe('Games · 1')
     expect(listedNames(wrapper)).toEqual(['Spirit Island'])
     expect(highlights(wrapper)).toEqual(['Spirit'])
+  })
+
+  it('highlights the matched letters of the Expansion a Game was found through', async () => {
+    const wrapper = await openSearch(fetchMock)
+
+    await typeSearch(wrapper, 'jagged')
+
+    expect(listedNames(wrapper)).toEqual(['Spirit Island'])
+    expect(highlights(wrapper)).toEqual([])
+    expect(viaLines(wrapper)).toEqual(['via Jagged Earth'])
+    expect(viaHighlights(wrapper)).toEqual(['Jagged'])
+  })
+
+  it('highlights only the name when a Game\'s own name matches along with an Expansion', async () => {
+    const wrapper = await openSearch(fetchMock)
+
+    await typeSearch(wrapper, 'spirit jagged')
+
+    expect(highlights(wrapper)).toEqual(['Spirit'])
+    expect(viaLines(wrapper)).toEqual([])
   })
 
   it('narrows the results to the picked Tag, keeping the chips and their full counts', async () => {

@@ -2,7 +2,8 @@ import type { CreateGameRequest, Game, Section, Tag, UpdateGameRequest } from 'c
 import type { Mock } from 'vitest'
 import { jsonResponse } from './fetch'
 
-interface LibraryGame extends CreateGameRequest {
+export interface LibraryGame extends CreateGameRequest {
+  expansions?: string[]
   sections?: Pick<Section, 'heading' | 'text'>[]
 }
 
@@ -12,7 +13,7 @@ function isTaken(games: Game[], name: string): boolean {
 
 /**
  * Answers `fetch` like the games API, starting with `library`: a Game per name or request body,
- * which can also have Sections.
+ * which can also have Expansions, by name, and Sections.
  * Validation is left to the real API; this trusts the body.
  */
 export function stubGamesApi(fetchMock: Mock<typeof fetch>, library: (string | LibraryGame)[] = []): {
@@ -36,6 +37,7 @@ export function stubGamesApi(fetchMock: Mock<typeof fetch>, library: (string | L
   let games: Game[] = []
   let lastId = 0
   let lastTagId = 0
+  let lastExpansionId = 0
   let lastSectionId = 0
   let updateFails = false
   let updatesHeld: Promise<void> | undefined
@@ -50,13 +52,13 @@ export function stubGamesApi(fetchMock: Mock<typeof fetch>, library: (string | L
       ?? { id: ++lastTagId, name }
   }
 
-  function add({ name, difficulty = null, tags = [], sections = [] }: LibraryGame): Game {
+  function add({ name, difficulty = null, tags = [], expansions = [], sections = [] }: LibraryGame): Game {
     const game = {
       id: ++lastId,
       name,
       difficulty,
       tags: tags.map(tagNamed),
-      expansions: [],
+      expansions: expansions.map(name => ({ id: ++lastExpansionId, name, active: true })),
       sections: sections.map(section => ({ id: ++lastSectionId, ...section })),
     }
     games.push(game)

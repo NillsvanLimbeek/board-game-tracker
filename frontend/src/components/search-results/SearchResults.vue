@@ -36,7 +36,11 @@ const emit = defineEmits<{
           v-if="viaExpansion"
           #subtitle
         >
-          via {{ viaExpansion }}
+          via
+          <MatchedText
+            :text="viaExpansion.name"
+            :matches="viaExpansion.matches"
+          />
         </template>
       </GameRow>
     </ul>
