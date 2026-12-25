@@ -1,0 +1,28 @@
+#!/bin/sh
+# Runs lint, the type check and the unit tests side by side, and blocks the push if one fails.
+# The end-to-end tests are left to CI.
+
+logs=$(mktemp -d)
+trap 'rm -rf "$logs"' EXIT
+
+pnpm lint:check >"$logs/lint" 2>&1 </dev/null & lint=$!
+pnpm type-check >"$logs/types" 2>&1 </dev/null & types=$!
+pnpm test:unit --run >"$logs/unit" 2>&1 </dev/null & unit=$!
+
+failed=0
+report() {
+  if wait "$2"; then
+    echo "✓ $1"
+  else
+    failed=1
+    echo "✗ $1"
+    cat "$3"
+  fi
+}
+
+report 'Lint' "$lint" "$logs/lint"
+report 'Type-check' "$types" "$logs/types"
+report 'Unit tests' "$unit" "$logs/unit"
+
+[ "$failed" -eq 0 ] || echo 'Push blocked: fix the failures above.'
+exit "$failed"
