@@ -5,6 +5,7 @@ Each Game has a page for its Condensed rules. A user starts them with four empty
 ## Sub-features
 
 - `rules-start` adds the Sections Setup, A turn, Scoring and End.
+- `rules-failed` shows an error when starting fails.
 - `rules-count` shows the number of Sections on the Game page.
 - `rules-jump` scrolls to a Section from its chip, and marks the chip of the Section in view.
 
@@ -18,10 +19,12 @@ Each Game has a page for its Condensed rules. A user starts them with four empty
 Preconditions: the baseline.
 
 - **Open from the card.** `verify pw click "getByRole('link', { name: 'Cascadia' })"`, then `verify pw click "getByRole('link', { name: 'No condensed rules yet' })"`. The path is `/games/2/condensed-rules`, and the page says `Nothing written yet`.
+- **Failing to start.** `verify pw route "**/api/games/*/condensed-rules" --status=500`, then `verify pw click "getByRole('button', { name: 'Start with sections' })"`. `Couldn't add the Sections. Try again.` shows. `verify pw unroute`.
 - **Start.** `verify proof rules-before`, then `verify pw click "getByRole('button', { name: 'Start with sections' })"`. `verify pw --raw find "still empty"` shows `4 sections · 4 still empty`, and the navigation `Sections` has the chips Setup, A turn, Scoring and End.
 - **Jump.** `verify pw click "getByRole('navigation', { name: 'Sections' }).getByRole('button', { name: 'Scoring' })"`. `verify pw --raw eval "() => document.querySelector('nav[aria-label=Sections] [aria-current=true]')?.textContent"` prints `"Scoring"`.
 - **Count on the Game page.** `verify proof rules-jump`, then `verify pw click "getByRole('button', { name: 'Back' })"`. The path is `/games/2`, and the card's name is `Condensed rules 4 sections`.
 - **Proof.** `verify db "SELECT s.heading, s.text FROM sections s JOIN games g ON g.id = s.game_id WHERE g.name = 'Cascadia' ORDER BY s.id"` returns the four headings in order, each with an empty text.
+- **Open by address.** `verify pw goto /games/3/condensed-rules`. The page says `Nothing written yet`.
 
 ## Gotchas
 

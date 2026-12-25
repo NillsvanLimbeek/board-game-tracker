@@ -9,6 +9,7 @@ A user changes a Game's name, Difficulty and Tags on the edit page, or deletes t
 - `manage-edit-close` leaves the edit page without saving.
 - `manage-delete` deletes the Game after a second tap.
 - `manage-delete-cancel` returns from the question to the actions.
+- `manage-not-found` says so when the address of a Game doesn't exist.
 
 ## How to get to it (user POV)
 
@@ -23,12 +24,16 @@ Preconditions: the baseline.
 - **Open the sheet.** `verify pw click "getByRole('button', { name: 'Quick actions for Cascadia' })"`. A dialog `Quick actions for Cascadia` appears, and the path is `/?actions=2`.
 - **Dismiss it.** `verify pw press Escape`. The dialog is gone, and the path is `/`.
 - **Edit from the sheet.** Open it again and `verify pw click "getByRole('button', { name: 'Edit game' })"`. The path is `/games/2/edit`, with the Game's values filled in.
+- **Taken name.** `verify pw fill "getByLabel('Name')" "hanabi"`. `This Game is already in your library` shows.
 - **Save.** `verify pw fill "getByLabel('Name')" "Azul"`, then `verify pw click "getByRole('button', { name: 'Save' })"`. The path is `/`, and the listed Games hold `Azul` in alphabetical order and no `Cascadia`.
 - **Edit from the Game page.** `verify pw click "getByRole('link', { name: 'Azul' })"`, then `verify pw click "getByRole('link', { name: 'Edit game' })"`. Fill the name with `Nope` and `verify pw click "getByRole('button', { name: 'Close' })"`. The path is `/games/2`, and the heading still reads `Azul`.
 - **Ask to delete.** `verify pw click "getByRole('button', { name: 'Back' })"`, `verify pw click "getByRole('button', { name: 'Quick actions for Azul' })"`, `verify pw click "getByRole('button', { name: 'Delete game' })"`. The dialog is now called `Delete Azul?`, and `verify db "SELECT name FROM games WHERE id = 2"` still returns the Game.
 - **Cancel.** `verify pw click "getByRole('button', { name: 'Cancel' })"`. `Edit game` is back in the dialog.
 - **Delete.** Click `Delete game`, `verify proof manage-delete-ask`, and click `Delete game` again. The dialog closes, and the listed Games no longer hold `Azul`.
 - **Proof.** `verify proof manage-delete`, and `verify db "SELECT count(*) AS games FROM games"` returns 15.
+- **Edit from search.** `verify pw goto "/search?q=hanabi"`, `verify pw click "getByRole('button', { name: 'Quick actions for Hanabi' })"`, then click `Edit game`. The path is `/games/14/edit`, and `Close` returns to `/search?q=hanabi`.
+- **Edit by address.** `verify pw goto /games/3/edit`, then click `Close`. The path is `/`.
+- **Not found.** `verify pw goto /games/99/edit`. The heading reads `Game not found`. `/games/99` shows the same.
 
 ## Gotchas
 
