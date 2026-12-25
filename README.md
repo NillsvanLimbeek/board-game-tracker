@@ -62,7 +62,7 @@ pnpm test:e2e --debug
 ```sh
 # Fixes what it can
 pnpm lint
-# Only reports, as in CI
+# Only reports, as in CI. Warnings fail too
 pnpm lint:check
 ```
 
