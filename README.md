@@ -66,6 +66,15 @@ pnpm lint
 pnpm lint:check
 ```
 
+### Git hooks
+
+`pnpm install` turns on the hooks in `.githooks/`:
+
+- **Before a commit:** lints the staged files.
+- **Before a push:** runs lint, the type check and the unit tests.
+
+An error or a warning from lint blocks both. To skip the hooks once, add `--no-verify`.
+
 ## Project layout
 
 A pnpm workspace with three packages. Run the scripts below from the repo root; they forward to the right package.
