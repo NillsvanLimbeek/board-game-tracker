@@ -68,13 +68,23 @@ describe('searching Expansions', () => {
       {
         game: expect.objectContaining({ name: 'Spirit Island' }),
         nameMatches: [],
-        viaExpansion: 'Jagged Earth',
+        viaExpansion: {
+          name: 'Jagged Earth',
+          matches: [
+            [0, 5],
+          ],
+        },
       },
     ])
   })
 
-  it('names the first matching Expansion alphabetically', () => {
-    expect(searchGames(GAMES_WITH_EXPANSIONS, 'pearlbrook', EXPANSION_NAMES)[0]?.viaExpansion).toBe('pearlbrook')
+  it('names the first matching Expansion alphabetically, with the parts of that one that match', () => {
+    expect(searchGames(GAMES_WITH_EXPANSIONS, 'deluxe pearlbrook', EXPANSION_NAMES)[0]?.viaExpansion).toEqual({
+      name: 'pearlbrook',
+      matches: [
+        [0, 9],
+      ],
+    })
   })
 
   it('does not name an Expansion when the Game\'s own name matches', () => {

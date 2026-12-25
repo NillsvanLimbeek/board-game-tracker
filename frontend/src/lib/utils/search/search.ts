@@ -2,7 +2,7 @@ import type { Game } from 'contracts'
 import type { GameSearchResult, TextPart, TextRange } from '@/lib/types/search'
 import Fuse from 'fuse.js'
 import { GAME_SEARCH_OPTIONS, PLAIN_LETTERS } from '@/lib/constants/search'
-import { compareByName, compareNames } from '@/lib/utils/names'
+import { compareByName } from '@/lib/utils/names'
 
 /** `text` without accents and in lowercase, so names compare as they do in Fuse, which doesn't export its own. */
 function fold(text: string): string {
@@ -42,7 +42,9 @@ export function searchGames(
     if (nameMatch)
       return { game, nameMatches: nameMatch.indices }
 
-    const [viaExpansion] = matches.map(({ value = '' }) => value).sort(compareNames)
+    const [viaExpansion] = matches
+      .map(({ value = '', indices }) => ({ name: value, matches: indices }))
+      .sort(compareByName)
     return { game, nameMatches: [], viaExpansion }
   })
 

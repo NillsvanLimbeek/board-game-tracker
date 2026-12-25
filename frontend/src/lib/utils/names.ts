@@ -3,14 +3,9 @@ export function isSameName(a: string, b: string): boolean {
   return a.trim().toLowerCase() === b.trim().toLowerCase()
 }
 
-/** Sorts names alphabetically, ignoring case. */
-export function compareNames(a: string, b: string): number {
-  return a.localeCompare(b, undefined, { sensitivity: 'base' })
-}
-
-/** Sorts Games or Tags alphabetically by name, ignoring case. */
+/** Sorts Games, Tags or Expansions alphabetically by name, ignoring case. */
 export function compareByName(a: { name: string }, b: { name: string }): number {
-  return compareNames(a.name, b.name)
+  return a.name.localeCompare(b.name, undefined, { sensitivity: 'base' })
 }
 
 /** The capital letter that stands for a Game, on its tile and coin. */

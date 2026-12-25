@@ -1,16 +1,17 @@
 import type { DOMWrapper, VueWrapper } from '@vue/test-utils'
-import type { CreateGameRequest } from 'contracts'
 import type { Mock } from 'vitest'
+import type { LibraryGame } from './games-api'
 import { flushPromises } from '@vue/test-utils'
 import { stubGamesApi } from './games-api'
 import { mountPages } from './mount-pages'
 
-/** A Library with names that share words, and Tags on some of them. */
-const SEARCHABLE_LIBRARY: CreateGameRequest[] = [
+/** A Library with names that share words, and Tags and Expansions on some of them. */
+const SEARCHABLE_LIBRARY: LibraryGame[] = [
   { name: 'Wingspan' },
   {
     name: 'Spirit Island',
     tags: ['Co-op', 'Solo'],
+    expansions: ['Jagged Earth'],
   },
   {
     name: 'Forbidden Island',
@@ -63,9 +64,19 @@ export function resultsHeading(wrapper: VueWrapper): string | undefined {
     : undefined
 }
 
-/** The highlighted parts of the names in the results, in order. */
+/** The highlighted parts of the Games' names in the results, in order. */
 export function highlights(wrapper: VueWrapper): string[] {
   return wrapper.findAll('[data-testid="game-name"] mark').map(mark => mark.text())
+}
+
+/** The lines naming the Expansion a Game was found through, in order. */
+export function viaLines(wrapper: VueWrapper): string[] {
+  return wrapper.findAll('[data-testid="game-subtitle"]').map(line => line.text())
+}
+
+/** The highlighted parts of {@link viaLines}, in order. */
+export function viaHighlights(wrapper: VueWrapper): string[] {
+  return wrapper.findAll('[data-testid="game-subtitle"] mark').map(mark => mark.text())
 }
 
 /** Whether the page says that nothing matches. */
