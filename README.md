@@ -69,9 +69,9 @@ pnpm lint:check
 ### Components
 
 ```sh
-# Lists every component and where it's used
+# Writes every component and where it's used to COMPONENTS.md (not committed)
 pnpm components
-# Only the ones added since main
+# Prints only the ones added since main
 pnpm components --new
 ```
 
