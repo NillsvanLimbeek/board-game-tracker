@@ -55,6 +55,10 @@ export default defineConfig({
       persistState: { path: `../backend/${e2eStateDir ?? '.wrangler/state'}` },
     }),
   ],
+  optimizeDeps: {
+    // Nuxt UI leaves its own Tiptap out of pre-bundling. Ours has to match, or the editor gets two copies of it.
+    exclude: ['@tiptap/extension-bold', '@tiptap/extension-italic', '@tiptap/extension-list'],
+  },
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
