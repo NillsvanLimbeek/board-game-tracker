@@ -66,6 +66,15 @@ pnpm lint
 pnpm lint:check
 ```
 
+### Components
+
+```sh
+# Lists every component and where it's used
+pnpm components
+# Only the ones added since main
+pnpm components --new
+```
+
 ### Git hooks
 
 `pnpm install` turns on the hooks in `.githooks/`:
