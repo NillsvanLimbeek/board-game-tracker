@@ -95,85 +95,59 @@ function ignoreClickAfterSwipe(event: MouseEvent): void {
   if (swiped || !props.item)
     event.stopPropagation()
 }
-
-/**
- * Moves the focus into the sheet, which UDrawer leaves on the button behind it. The sheet is
- * still below the screen at that point, so scrolling to it would shift the whole app column.
- */
-function focusSheet(event: Event): void {
-  (event.target as HTMLElement).focus({ preventScroll: true })
-}
 </script>
 
 <template>
-  <UDrawer
+  <BaseSheet
     :open="item !== undefined || deleting"
     :dismissible="!deleting"
     :title="title"
     :description="confirmingDelete && !deleteFailed ? 'This can\'t be undone.' : undefined"
-    :content="{
-      onOpenAutoFocus: focusSheet,
-      onCloseAutoFocus: (event: Event) => emit('closeAutoFocus', event),
-    }"
-    :ui="{
-      overlay: 'bg-bg/80',
-      content: 'rounded-t-3xl bg-sheet ring-0 [--initial-transform:calc(100%+10rem)]',
-      handle: ['!bg-text/25', deleting && 'pointer-events-none'],
-      container: 'overflow-visible px-5 pt-5 pb-[max(1.5rem,env(safe-area-inset-bottom))]',
-      header: 'sr-only',
-    }"
-    @update:open="(open: boolean) => !open && emit('close')"
+    @close="emit('close')"
+    @close-auto-focus="emit('closeAutoFocus', $event)"
   >
-    <template
+    <div
       v-if="shownItem"
-      #body
+      @pointerdown.capture="onPress"
+      @click.capture="ignoreClickAfterSwipe"
     >
+      <div class="absolute inset-x-3 bottom-full mb-5">
+        <slot
+          name="highlighted"
+          :item="shownItem"
+        />
+      </div>
       <div
-        @pointerdown.capture="onPress"
-        @click.capture="ignoreClickAfterSwipe"
+        ref="views"
+        class="grid grid-cols-1 items-start *:[grid-area:1/1]"
       >
-        <div class="absolute inset-x-3 bottom-full mb-5">
+        <div
+          class="flex flex-col gap-3"
+          :class="{ invisible: confirmingDelete }"
+        >
           <slot
-            name="highlighted"
+            name="actions"
             :item="shownItem"
           />
-        </div>
-        <div
-          ref="views"
-          class="grid grid-cols-1 items-start *:[grid-area:1/1]"
-        >
-          <div
-            class="flex flex-col gap-3"
-            :class="{ invisible: confirmingDelete }"
+          <BaseDangerButton
+            icon="i-lucide-trash-2"
+            class="justify-start"
+            @click="confirmingDelete = true"
           >
-            <slot
-              name="actions"
-              :item="shownItem"
-            />
-            <UButton
-              block
-              icon="i-lucide-trash-2"
-              size="xl"
-              color="neutral"
-              variant="outline"
-              class="justify-start gap-4 rounded-2xl bg-transparent px-5 py-4 text-lg font-semibold text-stamp ring-2 ring-stamp/30 hover:bg-stamp/10"
-              @click="confirmingDelete = true"
-            >
-              {{ deleteLabel }}
-            </UButton>
-          </div>
-          <BaseDeleteConfirmation
-            :name="shownItem.name"
-            :confirm-label="deleteLabel"
-            :failed-message="deleteFailedMessage"
-            :deleting="deleting"
-            :failed="deleteFailed"
-            :class="{ invisible: !confirmingDelete }"
-            @confirm="confirmDelete(shownItem)"
-            @cancel="showActions"
-          />
+            {{ deleteLabel }}
+          </BaseDangerButton>
         </div>
+        <BaseDeleteConfirmation
+          :name="shownItem.name"
+          :confirm-label="deleteLabel"
+          :failed-message="deleteFailedMessage"
+          :deleting="deleting"
+          :failed="deleteFailed"
+          :class="{ invisible: !confirmingDelete }"
+          @confirm="confirmDelete(shownItem)"
+          @cancel="showActions"
+        />
       </div>
-    </template>
-  </UDrawer>
+    </div>
+  </BaseSheet>
 </template>
