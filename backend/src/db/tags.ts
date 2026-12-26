@@ -11,7 +11,6 @@ export const TAG_COLUMNS = {
   name: tags.name,
 } satisfies Record<keyof Tag, unknown>
 
-/** The Tags the Game with this id carries, alphabetically. */
 export async function tagsOfGame(db: DrizzleD1Database, gameId: number): Promise<Tag[]> {
   return db.select(TAG_COLUMNS)
     .from(tags)
@@ -20,7 +19,6 @@ export async function tagsOfGame(db: DrizzleD1Database, gameId: number): Promise
     .orderBy(lower(tags.name))
 }
 
-/** The statements that attach the Tags called `tagNames` to the Game that `isGame` selects, creating those that are new. */
 export function attachTags(db: DrizzleD1Database, isGame: SQL, tagNames: string[]): BatchItem<'sqlite'>[] {
   if (tagNames.length === 0)
     return []
@@ -36,7 +34,6 @@ export function attachTags(db: DrizzleD1Database, isGame: SQL, tagNames: string[
   ]
 }
 
-/** The statement that deletes the Tags no Game carries. */
 export function deleteUnusedTags(db: DrizzleD1Database): BatchItem<'sqlite'> {
   return db.delete(tags)
     .where(notInArray(tags.id, db.select({ id: gameTags.tagId }).from(gameTags)))

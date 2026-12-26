@@ -23,7 +23,6 @@ export function useGamesQuery(): UseQueryReturnType<ListGamesResponse, Error> {
   return useQuery(gamesQuery())
 }
 
-/** Adds a Game with `POST /api/games`. */
 export function useCreateGameMutation(): LibraryMutation<CreateGameResponse, CreateGameRequest> {
   return useLibraryMutation({
     mutationFn: body => post('/api/games', body),
@@ -34,7 +33,6 @@ export function useCreateGameMutation(): LibraryMutation<CreateGameResponse, Cre
   })
 }
 
-/** Replaces the fields of the Game with this id with `PUT /api/games/:id`. */
 export function useUpdateGameMutation(): LibraryMutation<UpdateGameResponse, { id: number, fields: UpdateGameRequest }> {
   return useLibraryMutation({
     mutationFn: ({ id, fields }) => put(`/api/games/${id}`, fields),
@@ -42,7 +40,6 @@ export function useUpdateGameMutation(): LibraryMutation<UpdateGameResponse, { i
   })
 }
 
-/** Deletes a Game by id with `DELETE /api/games/:id`. */
 export function useDeleteGameMutation(): LibraryMutation<void, number> {
   return useLibraryMutation({
     mutationFn: id => ignoreNotFound(del(`/api/games/${id}`)),

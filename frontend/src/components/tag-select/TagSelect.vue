@@ -12,7 +12,6 @@ const picked = defineModel<string[]>({ required: true })
 
 const searchTerm = ref('')
 const typedName = computed(() => searchTerm.value.trim())
-/** The Tag that the typed name already stands for, if any. */
 const pickedMatch = computed(() => picked.value.find(name => isSameName(name, typedName.value)))
 const existingMatch = computed(() => props.existingTags.find(name => isSameName(name, typedName.value)))
 
@@ -34,7 +33,6 @@ watch(typedName, (name) => {
     open.value = false
 })
 
-/** Picks the Tag with the typed name, if there is one; the form calls this when saving. */
 function pickTypedName(): void {
   if (typedName.value !== '' && !pickedMatch.value)
     picked.value = [...picked.value, existingMatch.value ?? typedName.value]
@@ -42,8 +40,8 @@ function pickTypedName(): void {
 }
 
 /**
- * While the list is closed, enter only picks a name left in the field. By itself it would pick
- * the highlighted row while the list fades out, and submit the form once it's gone.
+ * By itself, enter would pick the highlighted row while the list fades out, and submit the form
+ * once it's gone.
  */
 function onEnter(event: KeyboardEvent): void {
   if (!open.value && event.target instanceof HTMLInputElement) {

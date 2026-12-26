@@ -12,7 +12,6 @@ function changeExpansions(games: Game[], gameId: number, change: (expansions: Ex
   }))
 }
 
-/** Adds an Expansion to a Game with `POST /api/games/:id/expansions`. */
 export function useCreateExpansionMutation(): LibraryMutation<CreateExpansionResponse, { gameId: number, name: string }> {
   return useLibraryMutation({
     mutationFn: ({ gameId, name }) => post(`/api/games/${gameId}/expansions`, { name }),
@@ -23,7 +22,6 @@ export function useCreateExpansionMutation(): LibraryMutation<CreateExpansionRes
   })
 }
 
-/** Changes the given fields of an Expansion with `PATCH /api/games/:gameId/expansions/:id`. */
 export function useUpdateExpansionMutation(): LibraryMutation<UpdateExpansionResponse, { gameId: number, id: number, changes: UpdateExpansionRequest }> {
   return useLibraryMutation({
     mutationFn: ({ gameId, id, changes }) => patch(`/api/games/${gameId}/expansions/${id}`, changes),
@@ -38,7 +36,6 @@ export function useUpdateExpansionMutation(): LibraryMutation<UpdateExpansionRes
   })
 }
 
-/** Deletes an Expansion with `DELETE /api/games/:gameId/expansions/:id`. */
 export function useDeleteExpansionMutation(): LibraryMutation<void, { gameId: number, id: number }> {
   return useLibraryMutation({
     mutationFn: ({ gameId, id }) => ignoreNotFound(del(`/api/games/${gameId}/expansions/${id}`)),

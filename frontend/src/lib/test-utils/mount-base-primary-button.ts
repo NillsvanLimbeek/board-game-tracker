@@ -5,7 +5,6 @@ import { createMemoryHistory, createRouter } from 'vue-router'
 import BasePrimaryButton from '@/components/base-primary-button/BasePrimaryButton.vue'
 import StubPage from './fixtures/StubPage.vue'
 
-/** Mounts the yellow button with `options`, such as `attrs` and `slots`. */
 export function mountBasePrimaryButton(options: Pick<ComponentMountingOptions<typeof BasePrimaryButton>, 'attrs' | 'slots'>): VueWrapper {
   return mount(BasePrimaryButton, {
     ...options,

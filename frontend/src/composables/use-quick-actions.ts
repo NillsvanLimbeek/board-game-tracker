@@ -4,11 +4,10 @@ import { useRoute, useRouter } from 'vue-router'
 import { QUICK_ACTIONS_QUERY_PARAM } from '@/lib/constants/quick-actions'
 
 /**
- * Which item's quick actions are open (a Game's or an Expansion's), kept in the URL (`?actions=<id>`) so the back button closes them.
- * A reload doesn't bring them back: UDrawer reports itself closed when it mounts, clearing the parameter.
+ * Kept in the URL so the back button closes them. A reload doesn't bring them back: UDrawer
+ * reports itself closed when it mounts, clearing the parameter.
  */
 export function useQuickActions<T extends { id: number }>(items: Readonly<Ref<T[] | undefined>>): {
-  /** The item whose quick actions are open; undefined while closed or when it isn't among `items`. */
   item: ComputedRef<T | undefined>
   open: (item: T) => void
   close: () => void

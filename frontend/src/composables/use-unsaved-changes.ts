@@ -2,15 +2,12 @@ import type { Ref } from 'vue'
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { onBeforeRouteLeave } from 'vue-router'
 
-/** Holds back leaving the page while it has unsaved changes, and asks first. */
 export function useUnsavedChanges({ hasChanges, isSaving }: {
   hasChanges: () => boolean
   isSaving: () => boolean
 }): {
-  /** Whether to ask if the changes can be discarded. */
   asking: Ref<boolean>
   stay: () => void
-  /** Lets the next navigation through, after saving or discarding the changes. */
   allowLeaving: () => void
 } {
   const asking = ref(false)

@@ -1,6 +1,6 @@
 import { ApiError } from '@/api/client'
 
-/** For deletes: a 404 means it was already deleted elsewhere, which counts as success. */
+/** For deletes: a 404 means it was already deleted elsewhere. */
 export async function ignoreNotFound(request: Promise<unknown>): Promise<void> {
   try {
     await request

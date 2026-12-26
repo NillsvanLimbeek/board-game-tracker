@@ -7,7 +7,6 @@ export const TagSchema = v.object({
 
 export type Tag = v.InferOutput<typeof TagSchema>
 
-/** A Tag as sent to the API: by name, whether it exists already or not. */
 export const TagNameSchema = v.pipe(
   v.string(),
   v.trim(),

@@ -11,27 +11,15 @@ function isTaken(games: Game[], name: string): boolean {
   return games.some(game => game.name.toLowerCase() === name.toLowerCase())
 }
 
-/**
- * Answers `fetch` like the games API, starting with `library`: a Game per name or request body,
- * which can also have Expansions, by name, and Sections.
- * Validation is left to the real API; this trusts the body.
- */
+/** Validation is left to the real API; this trusts the body. */
 export function stubGamesApi(fetchMock: Mock<typeof fetch>, library: (string | LibraryGame)[] = []): {
-  /** The bodies of every `POST /api/games`, in order. */
   created: CreateGameRequest[]
-  /** The bodies of every `PUT /api/games/:id`, in order. */
   updated: UpdateGameRequest[]
-  /** Adds a Game on the server only, as if from another device, so the app's cached list misses it. */
   addElsewhere: (name: string) => Game
-  /** Deletes a Game on the server only, as if from another device, so the app still lists it. */
   deleteElsewhere: (name: string) => void
-  /** Makes the next `PUT` fail with a 500, leaving the Game as it was. */
   failNextUpdate: () => void
-  /** Keeps every `PUT` from being answered until the returned function is called. */
   holdUpdates: () => () => void
-  /** Makes the next `DELETE` fail with a 500, leaving the Game in place. */
   failNextDelete: () => void
-  /** Keeps every `DELETE` from being answered until the returned function is called. */
   holdDeletes: () => () => void
 } {
   let games: Game[] = []
@@ -46,7 +34,6 @@ export function stubGamesApi(fetchMock: Mock<typeof fetch>, library: (string | L
   const created: CreateGameRequest[] = []
   const updated: UpdateGameRequest[] = []
 
-  /** The Tag called `name`, as long as a Game still carries it, or else a new one. */
   function tagNamed(name: string): Tag {
     return games.flatMap(game => game.tags).find(tag => tag.name.toLowerCase() === name.toLowerCase())
       ?? { id: ++lastTagId, name }

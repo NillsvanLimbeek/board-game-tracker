@@ -16,7 +16,7 @@ const emit = defineEmits<{
 const { mutateAsync: deleteGame } = useDeleteGameMutation()
 const router = useRouter()
 
-/** Takes the open sheet's place in the history, so going back from the edit page finds it closed. */
+/** Replaces the open sheet's history entry, so going back from the edit page finds it closed. */
 function editGame(id: number): void {
   router.replace(`/games/${id}/edit`)
 }

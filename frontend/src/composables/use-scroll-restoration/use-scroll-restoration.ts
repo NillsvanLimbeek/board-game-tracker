@@ -2,15 +2,7 @@ import type { Ref } from 'vue'
 import { nextTick, onScopeDispose } from 'vue'
 import { useRouter } from 'vue-router'
 
-/**
- * Scroll handling for a scroll container that stays mounted across routes.
- * The router's own scrollBehavior only moves the window, which never scrolls
- * in this app (ADR 0009).
- *
- * - Push and replace navigations start the new page at the top.
- * - Back and forward navigations restore where you were on that history entry.
- * - Navigations that stay on the same path (only the query changes) don't scroll.
- */
+/** The router's own scrollBehavior only moves the window, which never scrolls in this app (ADR 0009). */
 export function useScrollRestoration(scroller: Readonly<Ref<HTMLElement | null>>): void {
   const router = useRouter()
   const history = router.options.history

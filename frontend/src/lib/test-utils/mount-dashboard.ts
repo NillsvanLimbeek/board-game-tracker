@@ -10,7 +10,6 @@ import { libraryCount } from './mount-library-header'
 import { pageMountOptions } from './page-mount-options'
 import { routerOn } from './router'
 
-/** Games in the shape `GET /api/games` returns, one per name. */
 export function gamesNamed(...names: string[]): ListGamesResponse {
   return names.map((name, index) => ({
     id: index + 1,
@@ -22,7 +21,6 @@ export function gamesNamed(...names: string[]): ListGamesResponse {
   }))
 }
 
-/** Mounts the dashboard on `/`, without waiting for the Games to load. */
 async function mountIndexPage(): Promise<VueWrapper> {
   const router = await routerOn('/', [
     { path: '/', component: IndexPage },
@@ -33,7 +31,6 @@ async function mountIndexPage(): Promise<VueWrapper> {
   return mount(IndexPage, pageMountOptions(router))
 }
 
-/** Resolves once the Games have been fetched and rendered. */
 async function waitForLibrary(wrapper: VueWrapper): Promise<void> {
   await vi.waitFor(() => {
     if (libraryCount(wrapper) === undefined)
@@ -42,23 +39,18 @@ async function waitForLibrary(wrapper: VueWrapper): Promise<void> {
   await flushPromises()
 }
 
-/**
- * Mounts the dashboard on `/`, with the API answering `GET /api/games` with `games`.
- * Resolves once the Games have been fetched and rendered.
- */
 export async function mountDashboard(fetchMock: Mock<typeof fetch>, games: ListGamesResponse): Promise<VueWrapper> {
   fetchMock.mockResolvedValue(jsonResponse(games))
   return mountLoadedDashboard()
 }
 
-/** Mounts the dashboard on `/` and resolves once the Games are rendered. Stub the API first. */
+/** Stub the API first. */
 export async function mountLoadedDashboard(): Promise<VueWrapper> {
   const wrapper = await mountIndexPage()
   await waitForLibrary(wrapper)
   return wrapper
 }
 
-/** Mounts the dashboard on `/` with `GET /api/games` never answering, so the Library stays loading. */
 export async function mountLoadingDashboard(fetchMock: Mock<typeof fetch>): Promise<VueWrapper> {
   fetchMock.mockReturnValue(new Promise(() => {}))
 
@@ -67,7 +59,6 @@ export async function mountLoadingDashboard(fetchMock: Mock<typeof fetch>): Prom
   return wrapper
 }
 
-/** Mounts the dashboard on `/` with `GET /api/games` unanswered until `answer` is called, which resolves once the Games are rendered. */
 export async function mountWaitingDashboard(fetchMock: Mock<typeof fetch>): Promise<{
   wrapper: VueWrapper
   answer: (games: ListGamesResponse) => Promise<void>
@@ -86,7 +77,7 @@ export async function mountWaitingDashboard(fetchMock: Mock<typeof fetch>): Prom
   }
 }
 
-/** Mounts the dashboard on `/` with `GET /api/games` failing with a client error, which is not retried. */
+/** A client error isn't retried. */
 export async function mountFailedDashboard(fetchMock: Mock<typeof fetch>): Promise<VueWrapper> {
   fetchMock.mockResolvedValue(jsonResponse({ error: 'Not found' }, 404))
 
@@ -99,22 +90,18 @@ export async function mountFailedDashboard(fetchMock: Mock<typeof fetch>): Promi
   return wrapper
 }
 
-/** The empty Library's icon, copy and button; it doesn't exist unless the Library is empty. */
 export function emptyLibrary(wrapper: VueWrapper): DOMWrapper<Element> {
   return wrapper.find('[data-testid="library-empty"]')
 }
 
-/** The empty Library's button for adding a first Game. */
 export function addFirstGameButton(wrapper: VueWrapper): DOMWrapper<Element> {
   return wrapper.find('[data-testid="library-empty"] a[href="/games/new"]')
 }
 
-/** The Game names in the order the dashboard lists them. */
 export function listedNames(wrapper: VueWrapper): string[] {
   return wrapper.findAll('[data-testid="game-name"]').map(name => name.text())
 }
 
-/** The row of the Game called `name`. */
 function gameRow(wrapper: VueWrapper, name: string): DOMWrapper<Element> {
   const row = wrapper.findAll('[data-testid="game-row"]')
     .find(row => row.find('[data-testid="game-name"]').text() === name)
@@ -123,23 +110,19 @@ function gameRow(wrapper: VueWrapper, name: string): DOMWrapper<Element> {
   return row
 }
 
-/** Taps the row of the Game called `name`, on its name. */
 export async function tapRow(wrapper: VueWrapper, name: string): Promise<void> {
   await gameRow(wrapper, name).get('[data-testid="game-name"]').trigger('click')
   await flushPromises()
 }
 
-/** The theme colour class (`bg-tile-*`) on the letter tile of the Game called `name`. */
 export function tileColor(wrapper: VueWrapper, name: string): string | undefined {
   return tileColorIn(gameRow(wrapper, name))
 }
 
-/** The theme colour class (`bg-tile-*`) on the one letter tile inside `container`. */
 export function tileColorIn(container: Pick<DOMWrapper<Element>, 'get'>): string | undefined {
   return container.get('[data-testid="game-tile"]').classes().find(cls => cls.startsWith('bg-tile-'))
 }
 
-/** The Game on the hero card; undefined while there's no card. */
 export function heroGame(wrapper: VueWrapper): string | undefined {
   const card = wrapper.find('[data-testid="hero-card"]')
   if (card.exists())
@@ -148,7 +131,6 @@ export function heroGame(wrapper: VueWrapper): string | undefined {
   return undefined
 }
 
-/** Whether a placeholder stands in for the hero card. */
 export function hasHeroPlaceholder(wrapper: VueWrapper): boolean {
   return wrapper.find('[data-testid="hero-card-skeleton"]').exists()
 }

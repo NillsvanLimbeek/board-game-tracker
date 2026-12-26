@@ -64,7 +64,7 @@ function ps(pid: number, field: string): string {
   ], { encoding: 'utf8' }).stdout.trim()
 }
 
-/** Whether the process is still the one `launch` started, and not a later one with the same pid. */
+/** A later process can have the same pid. */
 function isOurs(run: Run): boolean {
   return run.startedAt !== '' && ps(run.pid, 'lstart') === run.startedAt
 }
@@ -143,7 +143,6 @@ function query(sql: string): unknown[] {
   }
 }
 
-/** Replaces the Library with the Games named, with nothing (`--empty`), or else with the sample Games. */
 function seed(names: string[]): void {
   const empty = names.length === 1 && names[0] === '--empty'
   // Not `pnpm db:seed:local`: that also migrates the database of `pnpm dev`.
@@ -161,7 +160,6 @@ function log(run: Run, text: string): void {
   appendFileSync(join(run.evidenceDir, 'commands.log'), `${text}\n`)
 }
 
-/** Runs a Playwright CLI command in this run's own browser session, and keeps it in commands.log. */
 function pw(run: Run, given: string[]): number {
   // Lets `goto /search` do without the port, which differs between runs.
   const args = given.map((arg, index) => {
@@ -318,7 +316,6 @@ async function doctor(): Promise<void> {
     process.exit(1)
 }
 
-/** Saves what the user sees and what is stored, under one name. */
 async function proof(name: string | undefined): Promise<void> {
   if (!name || !/^[\w-]+$/.test(name))
     fail('usage: proof <name>, with letters, digits and dashes')

@@ -19,7 +19,7 @@ function chooseToRename(expansion: Expansion): void {
   closeQuickActions()
 }
 
-/** Shows the rename form only once the sheet has closed: until then, the sheet keeps the focus to itself. */
+/** Until the sheet has closed, it keeps the focus to itself. */
 function startRenaming(event: Event): void {
   if (!chosenToRename.value)
     return

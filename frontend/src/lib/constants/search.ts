@@ -1,10 +1,8 @@
-/** The search screen's query parameter holding the typed text. */
 export const SEARCH_TEXT_QUERY_PARAM = 'q'
 
-/** The search screen's query parameter holding the id of the active Tag. */
 export const SEARCH_TAG_QUERY_PARAM = 'tag'
 
-/** How loosely Fuse.js matches Games: its own defaults find Cascadia for "mars". */
+/** Fuse.js's own defaults find Cascadia for "mars". */
 export const GAME_SEARCH_OPTIONS = {
   threshold: 0.3,
   ignoreLocation: true,
@@ -15,7 +13,7 @@ export const GAME_SEARCH_OPTIONS = {
   tokenMatch: 'all',
 } as const
 
-/** The letters that keep their stroke or shape when accents are stripped, and how they're typed without. */
+/** Stripping accents leaves these as they are. */
 export const PLAIN_LETTERS: Record<string, string> = {
   ł: 'l',
   đ: 'd',

@@ -18,7 +18,7 @@ const Host = defineComponent({
   render: () => h(RouterView),
 })
 
-/** Mounts the app's pages with `path` opened directly, so navigating between them works. Stub the API first. */
+/** Stub the API first. */
 export async function mountPages(path: string): Promise<VueWrapper> {
   const router = await routerOn(path, [
     { path: '/', component: IndexPage },
@@ -42,13 +42,11 @@ export async function mountPages(path: string): Promise<VueWrapper> {
   return wrapper
 }
 
-/** Navigates the mounted app to `path`. */
 export async function goTo(wrapper: VueWrapper, path: string): Promise<void> {
   await wrapper.vm.$router.push(path)
   await flushPromises()
 }
 
-/** Opens the page of the only Game in a Library, then closes the app, so this device has a last-opened Game: id 1. */
 export async function openGameEarlier(fetchMock: Mock<typeof fetch>): Promise<void> {
   stubGamesApi(fetchMock, ['Brass'])
   const wrapper = await mountPages('/games/1')

@@ -1,7 +1,6 @@
 import type { Ref } from 'vue'
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 
-/** How much of the bottom of the page the on-screen keyboard covers, in px. */
 export function useKeyboardHeight(): Readonly<Ref<number>> {
   const height = ref(0)
   const viewport = window.visualViewport

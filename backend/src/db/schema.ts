@@ -18,7 +18,6 @@ export const tags = sqliteTable('tags', {
   uniqueIndex('tags_name_lower_unique').on(sql`lower(${table.name})`),
 ])
 
-/** Which Games carry which Tags. */
 export const gameTags = sqliteTable('game_tags', {
   gameId: int('game_id').notNull().references(() => games.id, { onDelete: 'cascade' }),
   tagId: int('tag_id').notNull().references(() => tags.id, { onDelete: 'cascade' }),
@@ -38,7 +37,6 @@ export const expansions = sqliteTable('expansions', {
   uniqueIndex('expansions_game_id_name_lower_unique').on(table.gameId, sql`lower(${table.name})`),
 ])
 
-/** The Sections of each Game's Condensed rules. */
 export const sections = sqliteTable('sections', {
   id: int().primaryKey({ autoIncrement: true }),
   gameId: int('game_id').notNull().references(() => games.id, { onDelete: 'cascade' }),

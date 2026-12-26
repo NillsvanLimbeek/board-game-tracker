@@ -29,7 +29,6 @@ function sqlString(value: string): string {
   return `'${value.replaceAll('\'', '\'\'')}'`
 }
 
-/** Empties every table in local D1, then adds `games` with ids from 1. */
 export function resetLocalDb(games: SeedGame[]): string[] {
   const tables = Object.values(schema)
     .filter(value => is(value, SQLiteTable))
