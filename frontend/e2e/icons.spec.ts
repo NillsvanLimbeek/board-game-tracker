@@ -1,3 +1,4 @@
+import { startCondensedRules } from './utils/condensed-rules'
 import { blockIconifyApi, iconIn } from './utils/icons'
 import { confirmDelete, openQuickActions } from './utils/quick-actions'
 import { enterTag } from './utils/tags'
@@ -61,7 +62,19 @@ test.describe('without the Iconify API', () => {
     await expect(iconIn(card)).toBeVisible()
     await card.click()
     await expect(iconIn(page.getByRole('button', { name: 'Start with sections' }))).toHaveCount(2)
-    await expect(iconIn(page.locator('main'))).toHaveCount(4)
+    await expect(iconIn(page.locator('main'))).toHaveCount(6)
+    expect(requested).toEqual([])
+  })
+
+  test('shows the icons for writing Sections', async ({ page, request }) => {
+    const requested = await blockIconifyApi(page)
+    await startCondensedRules(request, 1, ['Setup'])
+    await page.goto('/games/1/condensed-rules')
+    await expect(iconIn(page.getByRole('link', { name: 'Add section' }))).toBeVisible()
+    await expect(iconIn(page.getByRole('link', { name: 'Edit Setup' }))).toBeVisible()
+    await page.getByRole('link', { name: 'Add text to Setup' }).click()
+
+    await expect(iconIn(page.getByRole('toolbar', { name: 'Formatting' }))).toHaveCount(4)
     expect(requested).toEqual([])
   })
 
