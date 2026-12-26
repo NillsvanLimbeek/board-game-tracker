@@ -10,7 +10,6 @@ export const EXPANSION_COLUMNS = {
   active: expansions.active,
 } satisfies Record<keyof Expansion, unknown>
 
-/** The Expansions of the Game with this id, in the order they were added. */
 export async function expansionsOfGame(db: DrizzleD1Database, gameId: number): Promise<Expansion[]> {
   return db.select(EXPANSION_COLUMNS)
     .from(expansions)
@@ -18,7 +17,6 @@ export async function expansionsOfGame(db: DrizzleD1Database, gameId: number): P
     .orderBy(expansions.id)
 }
 
-/** Selects the Expansion with this id, unless it belongs to another Game. */
 export function isExpansionOfGame(gameId: number, id: number): SQL | undefined {
   return and(eq(expansions.id, id), eq(expansions.gameId, gameId))
 }

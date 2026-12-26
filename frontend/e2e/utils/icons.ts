@@ -1,9 +1,8 @@
 import type { Locator, Page } from '@playwright/test'
 
-/** Where UIcon fetches icons from when they aren't bundled: Iconify's API and its backup, api2. */
+/** UIcon fetches icons that aren't bundled from here; api2 is its backup. */
 const ICONIFY_API = /^https:\/\/api2?\.iconify\.design\//
 
-/** Cuts off the Iconify API. Returns the URLs requested from it, which grows as the page asks for icons. */
 export async function blockIconifyApi(page: Page): Promise<string[]> {
   const requested: string[] = []
   await page.route(ICONIFY_API, async (route) => {
@@ -13,7 +12,7 @@ export async function blockIconifyApi(page: Page): Promise<string[]> {
   return requested
 }
 
-/** The icon drawn inside an element. While its data is missing, it's an `<svg>` without shapes, which doesn't count. */
+/** While an icon's data is missing, it's an `<svg>` without shapes. */
 export function iconIn(element: Locator): Locator {
   return element.locator('svg[aria-hidden="true"]:has(*)')
 }

@@ -14,8 +14,8 @@ const emit = defineEmits<{
 }>()
 
 /**
- * Moves the focus into the sheet, which UDrawer leaves on the button behind it. The sheet is
- * still below the screen at that point, so scrolling to it would shift the whole app column.
+ * UDrawer leaves the focus on the button behind the sheet. The sheet is still below the screen
+ * at this point, so scrolling to it would shift the whole app column.
  */
 function focusSheet(event: Event): void {
   (event.target as HTMLElement).focus({ preventScroll: true })

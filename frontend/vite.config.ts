@@ -10,7 +10,6 @@ import VueRouter from 'vue-router/vite'
 // Set by the e2e tests, whose server has its own database and can run beside `pnpm dev`.
 const e2eStateDir = process.env.LOCAL_STATE_DIR
 
-// https://vite.dev/config/
 export default defineConfig({
   // Two servers sharing a cache could rebuild dependencies under each other.
   cacheDir: e2eStateDir

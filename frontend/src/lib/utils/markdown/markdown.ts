@@ -11,12 +11,12 @@ const markdown = new MarkdownIt('zero').enable([
   'newline',
 ])
 
-/** The HTML for a Section's text, safe to insert: bold, italic and lists. Other Markdown and HTML show as plain text. */
+/** Safe to insert: HTML in `text` is escaped. */
 export function renderMarkdown(text: string): string {
   return markdown.render(text)
 }
 
-/** The Markdown for the text editor's HTML, which `renderMarkdown` turns back into the same text (ADR 0013). */
+/** `renderMarkdown` turns the result back into the same text (ADR 0013). */
 export function toMarkdown(html: string): string {
   return blocksToMarkdown(new DOMParser().parseFromString(html, 'text/html').body)
 }
@@ -93,13 +93,12 @@ function paragraphToMarkdown(paragraph: Element): string {
   return markdown.split('\n').map(line => escapeLineStart(line.trim())).join('\\\n')
 }
 
-/** Closes `marks` between the characters `inside` and `outside` them, where `outside` is undefined before another mark. */
+/** `outside` is undefined before another mark. */
 function closingDelimiter(marks: Mark[], inside: string, outside?: string): string {
   const [inner, outer] = separatorsFor(inside, outside)
   return `${inner}${marks.map(mark => MARK_DELIMITERS[mark]).join('')}${outer}`
 }
 
-/** Opens `marks`, the mirror image of `closingDelimiter`. */
 function openingDelimiter(marks: Mark[], inside: string, outside?: string): string {
   const [inner, outer] = separatorsFor(inside, outside)
   return `${outer}${marks.map(mark => MARK_DELIMITERS[mark]).join('')}${inner}`
@@ -118,7 +117,6 @@ function separatorsFor(inside: string, outside?: string): [inner: string, outer:
   ]
 }
 
-/** The texts inside `node` with the marks around them, and each line break as "\n". */
 function markedTexts(node: Node, marks: Mark[] = []): MarkedText[] {
   return Array.from(node.childNodes).flatMap((child) => {
     if (child.nodeName === 'BR')
@@ -136,7 +134,7 @@ function markedTexts(node: Node, marks: Mark[] = []): MarkedText[] {
   })
 }
 
-/** Takes the marks off whitespace where they start or end, as Markdown doesn't allow them there, and trims both ends. */
+/** Markdown doesn't allow marks to start or end on whitespace. */
 function withoutMarkedEdges(texts: MarkedText[]): MarkedText[] {
   const pieces = texts.flatMap(({ text, marks }) =>
     text.split(/^(\s+)|(\s+)$/).filter(Boolean).map(piece => ({ text: piece, marks })))
@@ -157,7 +155,6 @@ function withoutMarkedEdges(texts: MarkedText[]): MarkedText[] {
   })
 }
 
-/** How many texts in a row have the mark, from `index` on. */
 function markedLength(texts: MarkedText[], index: number, mark: Mark): number {
   const end = texts.findIndex(({ marks }, i) => i >= index && !marks.includes(mark))
   return (end === -1
@@ -177,7 +174,6 @@ function escapeText(text: string): string {
   return text.replace(/[\\*_&]/g, '\\$&')
 }
 
-/** Keeps a line that starts like a list item from becoming one. */
 function escapeLineStart(line: string): string {
   return line.replace(/^(\d*)([-+.)])(?=\s|$)/, '$1\\$2')
 }

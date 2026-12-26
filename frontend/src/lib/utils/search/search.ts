@@ -4,7 +4,7 @@ import Fuse from 'fuse.js'
 import { GAME_SEARCH_OPTIONS, PLAIN_LETTERS } from '@/lib/constants/search'
 import { compareByName } from '@/lib/utils/names'
 
-/** `text` without accents and in lowercase, so names compare as they do in Fuse, which doesn't export its own. */
+/** Compares names as Fuse does, which doesn't export its own. */
 function fold(text: string): string {
   return text
     .toLowerCase()
@@ -13,10 +13,6 @@ function fold(text: string): string {
     .replace(/[łđøħŧıß]/g, letter => PLAIN_LETTERS[letter] ?? letter)
 }
 
-/**
- * The Games matching `text`, best match first, or all of them alphabetically without a text.
- * Also searches the names of each Game's Expansions, given by Game id.
- */
 export function searchGames(
   games: Game[],
   text: string,
@@ -56,7 +52,6 @@ export function searchGames(
   ]
 }
 
-/** Cuts `text` into the parts inside `ranges`, which are in order, and those around them. */
 export function splitByRanges(text: string, ranges: readonly TextRange[]): TextPart[] {
   const parts: TextPart[] = []
   let position = 0

@@ -10,7 +10,6 @@ export const SECTION_COLUMNS = {
   text: sections.text,
 } satisfies Record<keyof Section, unknown>
 
-/** The Sections of the Game with this id, in order. */
 export async function sectionsOfGame(db: DrizzleD1Database, gameId: number): Promise<Section[]> {
   return db.select(SECTION_COLUMNS)
     .from(sections)
@@ -18,7 +17,6 @@ export async function sectionsOfGame(db: DrizzleD1Database, gameId: number): Pro
     .orderBy(sections.id)
 }
 
-/** Selects the Section with this id, unless it belongs to another Game. */
 export function isSectionOfGame(gameId: number, id: number): SQL | undefined {
   return and(eq(sections.id, id), eq(sections.gameId, gameId))
 }

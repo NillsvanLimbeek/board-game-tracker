@@ -5,7 +5,6 @@ import { createMemoryHistory, createRouter } from 'vue-router'
 import App from '@/App.vue'
 import OverlayPage from './fixtures/OverlayPage.vue'
 
-/** Mounts the app shell on `/`, rendering a page that opens a modal. */
 export async function mountApp(): Promise<VueWrapper> {
   const router = createRouter({
     history: createMemoryHistory(),

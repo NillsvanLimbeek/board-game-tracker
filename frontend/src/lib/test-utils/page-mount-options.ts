@@ -12,7 +12,6 @@ type PageMountOptions = {
   }
 }
 
-/** What a page needs to be mounted as in the app: Nuxt UI, `router` and an empty query cache. */
 export function pageMountOptions(router: Router): PageMountOptions {
   return {
     attachTo: document.body,

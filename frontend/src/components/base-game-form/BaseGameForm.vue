@@ -28,10 +28,6 @@ defineSlots<{
   submitLabel: () => unknown
 }>()
 
-/**
- * The form's fields as typed, checked with the API's rules: the Difficulty text is read
- * as a number first. Outputs a valid request body.
- */
 const GameFormSchema = v.object({
   name: GameNameSchema,
   difficulty: v.pipe(v.string(), v.transform(parseDifficulty), DifficultySchema),

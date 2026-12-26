@@ -4,15 +4,13 @@ import { useRoute, useRouter } from 'vue-router'
 import { SEARCH_TAG_QUERY_PARAM, SEARCH_TEXT_QUERY_PARAM } from '@/lib/constants/search'
 
 /**
- * What is searched for, kept in the URL (`/search?q=spirit&tag=3`) so going back and reloading
- * restore it. Changes replace the history entry, so going back doesn't step through letters.
+ * Kept in the URL so going back and reloading restore it. Changes replace the history entry,
+ * so going back doesn't step through letters.
  */
 export function useSearch(): {
-  /** The text as typed; empty without one. */
   text: WritableComputedRef<string>
-  /** The id of the picked Tag, which may not exist; undefined for every Game. */
+  /** May not exist, as it comes from the URL. */
   tagId: WritableComputedRef<number | undefined>
-  /** Empties the text and unpicks the Tag. */
   clear: () => void
 } {
   const route = useRoute()

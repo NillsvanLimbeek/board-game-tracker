@@ -3,7 +3,6 @@ import type { LibraryMutation, LibraryMutationOptions } from '@/lib/types/librar
 import { useMutation, useQueryClient } from '@tanstack/vue-query'
 import { GAMES_QUERY_KEY } from '@/lib/constants/query'
 
-/** A mutation that changes something in the Library; `updateGames` applies it to the cached Games. */
 export function useLibraryMutation<Data, Variables>({ updateGames, ...options }: LibraryMutationOptions<Data, Variables>): LibraryMutation<Data, Variables> {
   const queryClient = useQueryClient()
   return useMutation<Data, Error, Variables>({
