@@ -73,7 +73,7 @@ These stay where they are:
 
 Pages compose; components hold the markup and logic. Keep the set of components small: **reuse before you create**.
 
-Before creating a component, read through `src/components/` and Nuxt UI's components for one that already does the job, judging by what it renders rather than by its name. When one almost fits, extend it with a small prop or slot if it stays simple; otherwise raise the choice with the user. When you finish, list each component you added, with the closest existing one and why it didn't fit.
+Before creating a component, read through `src/components/` and Nuxt UI's components for one that already does the job, judging by what it renders rather than by its name. When one almost fits, extend it with a small prop or slot if it stays simple; otherwise raise the choice with the user.
 
 A piece of template earns its own component under `src/components/` (laid out as in _Specs sit beside their unit_) when at least one of these holds:
 
@@ -83,6 +83,12 @@ A piece of template earns its own component under `src/components/` (laid out as
 - It's a substantial part of a page, such as a header, a card or an empty state, and the parent reads better without it.
 
 Everything else stays inline, including a single use of another component with fixed props or text (`<BaseGameMessage title="Section not found" />`). Skeletons take the same test.
+
+When you hand over finished work, run `pnpm components --new`, which lists the components added since `main`. Give the user an entry for each under _New components_, so they can judge it without reading the code:
+
+> **`BaseSolidDangerButton`** (`frontend/src/components/base-solid-danger-button/BaseSolidDangerButton.vue`): filled red button for confirming something destructive.
+> **Used in:** `SaveFailedBanner`, `BaseDeleteConfirmation`
+> **Closest:** `BaseDangerButton` (`frontend/src/components/base-danger-button/BaseDangerButton.vue`), an outlined red button. Not extended because every colour class differs.
 
 Buttons show the aim: a small set of base buttons, one per look, each taking its label and icon from the call site.
 

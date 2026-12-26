@@ -14,6 +14,7 @@
     "build": "pnpm --filter frontend build",
     "preview": "pnpm --filter frontend preview",
     "deploy": "pnpm --filter frontend deploy",
+    "components": "pnpm --filter frontend components",
     "type-check": "pnpm -r type-check",
     "test:unit": "pnpm --filter frontend test:unit",
     "test:e2e": "pnpm --filter frontend test:e2e",

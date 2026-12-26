@@ -46,6 +46,7 @@ If the branch already has an open PR, update its body to cover the new commits. 
 
 - **Opening**, without a heading: what changes for the user or developer, in a few sentences, then `Closes #n`.
 - **Reviewing by commit:** a numbered list of the commits and what to look at in each. Only with two or more commits.
+- **New components:** the entries described in _Components_ in `CODING_STANDARDS.md`, for each component `pnpm components --new` lists.
 - **Choices to check:** decisions the issue didn't settle, with the reason.
 - **Known limits**
 - **Testing:** what you ran and its result, including failures and what you didn't run. For e2e, give only the specs you ran locally and their results; the full Playwright suite is left to CI.
