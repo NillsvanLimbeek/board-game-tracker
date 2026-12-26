@@ -59,9 +59,10 @@ export async function typeSearch(wrapper: VueWrapper, text: string): Promise<voi
 /** The heading above the results, or undefined while there are none. */
 export function resultsHeading(wrapper: VueWrapper): string | undefined {
   const heading = wrapper.find('h2[data-testid="results-heading"]')
-  return heading.exists()
-    ? heading.text()
-    : undefined
+  if (heading.exists())
+    return heading.text()
+
+  return undefined
 }
 
 /** The highlighted parts of the Games' names in the results, in order. */

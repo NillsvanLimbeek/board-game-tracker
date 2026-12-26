@@ -64,9 +64,12 @@ export function stubGamesApi(fetchMock: Mock<typeof fetch>, library: (string | L
     games.push(game)
     return game
   }
-  library.forEach(game => add(typeof game === 'string'
-    ? { name: game }
-    : game))
+  library.forEach((game) => {
+    if (typeof game === 'string')
+      add({ name: game })
+    else
+      add(game)
+  })
 
   async function answerUpdate(id: number, body: UpdateGameRequest): Promise<Response> {
     updated.push(body)
@@ -86,9 +89,12 @@ export function stubGamesApi(fetchMock: Mock<typeof fetch>, library: (string | L
       id,
       tags: body.tags.map(tagNamed),
     }
-    games = games.map(existing => existing.id === id
-      ? game
-      : existing)
+    games = games.map((existing) => {
+      if (existing.id === id)
+        return game
+
+      return existing
+    })
     return jsonResponse(game)
   }
 

@@ -19,9 +19,12 @@ const emit = defineEmits<{
 const { mutate: updateExpansion, variables, isPending, isError } = useUpdateExpansionMutation()
 
 // Shows the tapped state while it's being saved, and falls back to the saved one if that fails.
-const active = computed(() => isPending.value
-  ? variables.value?.changes.active
-  : props.expansion.active)
+const active = computed(() => {
+  if (isPending.value)
+    return variables.value?.changes.active
+
+  return props.expansion.active
+})
 
 function switchTo(active: boolean): void {
   updateExpansion({

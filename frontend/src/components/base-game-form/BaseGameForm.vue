@@ -59,11 +59,13 @@ function isTaken(name: string): boolean {
 }
 
 function validate(state: Partial<GameFormState>): FormError[] {
-  return isTaken(state.name ?? '')
-    ? [
-        { name: 'name', message: DUPLICATE_GAME_MESSAGE },
-      ]
-    : []
+  if (isTaken(state.name ?? '')) {
+    return [
+      { name: 'name', message: DUPLICATE_GAME_MESSAGE },
+    ]
+  }
+
+  return []
 }
 
 async function onSubmit(event: FormSubmitEvent<v.InferOutput<typeof GameFormSchema>>): Promise<void> {

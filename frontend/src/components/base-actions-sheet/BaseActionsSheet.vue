@@ -42,9 +42,10 @@ watch(() => props.item?.id, (id) => {
 
 const title = computed(() => {
   const name = shownItem.value?.name
-  return confirmingDelete.value
-    ? `Delete ${name}?`
-    : `Quick actions for ${name}`
+  if (confirmingDelete.value)
+    return `Delete ${name}?`
+
+  return `Quick actions for ${name}`
 })
 
 // Back would close the sheet, which has to wait until the item is deleted.

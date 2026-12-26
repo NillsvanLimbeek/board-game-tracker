@@ -11,7 +11,8 @@ export function jsonResponse(body: unknown, status = 200): Response {
 /** The URL passed to the stubbed `fetch` on its `call`-th call. */
 export function requestedUrl(fetchMock: Mock<typeof fetch>, call = 0): string {
   const input = fetchMock.mock.calls[call]?.[0]
-  return input instanceof Request
-    ? input.url
-    : String(input)
+  if (input instanceof Request)
+    return input.url
+
+  return String(input)
 }

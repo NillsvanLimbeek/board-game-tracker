@@ -5,9 +5,10 @@ import { button } from './form'
 /** The open quick actions sheet, or undefined while it's closed. It's teleported out of the page. */
 export function quickActionsSheet(): DOMWrapper<Element> | undefined {
   const sheet = document.querySelector('[role="dialog"][data-state="open"]')
-  return sheet
-    ? new DOMWrapper(sheet)
-    : undefined
+  if (sheet)
+    return new DOMWrapper(sheet)
+
+  return undefined
 }
 
 /** The open quick actions sheet; throws while it's closed. */

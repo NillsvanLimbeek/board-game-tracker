@@ -30,9 +30,10 @@ export function useSearch(): {
   const text = computed({
     get: () => {
       const value = route.query[SEARCH_TEXT_QUERY_PARAM]
-      return typeof value === 'string'
-        ? value
-        : ''
+      if (typeof value === 'string')
+        return value
+
+      return ''
     },
     set: value => replaceQuery({ [SEARCH_TEXT_QUERY_PARAM]: value || undefined }),
   })
@@ -40,9 +41,10 @@ export function useSearch(): {
   const tagId = computed({
     get: () => {
       const value = route.query[SEARCH_TAG_QUERY_PARAM]
-      return typeof value === 'string'
-        ? Number(value)
-        : undefined
+      if (typeof value === 'string')
+        return Number(value)
+
+      return undefined
     },
     set: value => replaceQuery({ [SEARCH_TAG_QUERY_PARAM]: value }),
   })

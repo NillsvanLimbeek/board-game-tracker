@@ -12,9 +12,12 @@ const emit = defineEmits<{
   retry: []
 }>()
 
-const failure = computed(() => props.error instanceof ApiError
-  ? `GET /api/games · ${props.error.status}`
-  : props.error.name)
+const failure = computed(() => {
+  if (props.error instanceof ApiError)
+    return `GET /api/games · ${props.error.status}`
+
+  return props.error.name
+})
 </script>
 
 <template>
