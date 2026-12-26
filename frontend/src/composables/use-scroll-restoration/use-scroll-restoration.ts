@@ -46,12 +46,10 @@ export function useScrollRestoration(scroller: Readonly<Ref<HTMLElement | null>>
     if (!scroller.value)
       return
 
-    const saved = currentPosition === undefined
-      ? undefined
-      : savedScrollTops.get(currentPosition)
-    scroller.value.scrollTop = restore
-      ? (saved ?? 0)
-      : 0
+    let scrollTop = 0
+    if (restore && currentPosition !== undefined)
+      scrollTop = savedScrollTops.get(currentPosition) ?? 0
+    scroller.value.scrollTop = scrollTop
   })
 
   onScopeDispose(() => {
