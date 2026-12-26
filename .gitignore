@@ -49,3 +49,6 @@ playwright-report/
 
 # Generated from backend/drizzle by `pnpm db:flatten`
 backend/migrations/
+
+# Generated from frontend/src by `pnpm components`
+/COMPONENTS.md
