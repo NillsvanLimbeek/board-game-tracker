@@ -17,9 +17,28 @@
 
 ## Comments
 
-Templates, interfaces and tests are self-explanatory: names, types and `it` descriptions carry the meaning, with no comments. When one of them needs explaining, rename or extract until it reads on its own.
+Code is uncommented by default. A function's name, signature and body are its documentation, as are a type's fields, a template's markup and a test's `it` description. When one is unclear, rename or extract until it reads on its own.
 
-Utils and other functions, composables included, get a comment only for what the code can't show, such as the reason behind a choice or a gotcha. Keep it to a line or two.
+A comment earns its place by stating a fact the reader can't get from the code it sits on: the reason behind a choice, a gotcha, or a value that has to match one elsewhere. Test each one by deleting it: if reading the name, signature and body gives the same information back, it stays deleted. This goes for every function, exported helpers and test utils included.
+
+Delete this one, since the name and the `post` call already say it:
+
+```ts
+/** Adds a Section to the Game with this id through the API. */
+export async function createSection(request: APIRequestContext, gameId: number, section: SectionRequest): Promise<Section> {
+  const response = await request.post(`/api/games/${gameId}/sections`, { data: section })
+  return response.json()
+}
+```
+
+Keep this one, since nothing in the loop says why it runs twice:
+
+```ts
+// The chips move along until they stick, so the first scroll can fall short.
+for (let scrolls = 0; scrolls < 2; scrolls++) { /* … */ }
+```
+
+Write only that fact, in a line or two, beside the line it's about; leave out any summary of what the code does. When you edit a function, delete the comments on it that fail the test.
 
 When the explanation outgrows that, move it to an ADR in `docs/adr/` (format in the `domain-modeling` skill) and leave only the citation in the code: `// ADR 0008`. Code that is hard to explain earns an ADR on that ground alone, even if it misses the skill's bar for one.
 
