@@ -45,9 +45,10 @@ function fail(message: string): never {
 }
 
 function readRun(): Run | undefined {
-  return existsSync(RUN_FILE)
-    ? JSON.parse(readFileSync(RUN_FILE, 'utf8'))
-    : undefined
+  if (existsSync(RUN_FILE))
+    return JSON.parse(readFileSync(RUN_FILE, 'utf8'))
+
+  return undefined
 }
 
 function requireRun(): Run {
@@ -102,12 +103,14 @@ async function fetchGames(run: Run): Promise<unknown[] | undefined> {
     const response = await fetch(`${run.url}/api/games`, {
       signal: AbortSignal.timeout(5000),
     })
-    const body: unknown = response.ok
-      ? await response.json()
-      : undefined
-    return Array.isArray(body)
-      ? body
-      : undefined
+    if (!response.ok)
+      return undefined
+
+    const body: unknown = await response.json()
+    if (Array.isArray(body))
+      return body
+
+    return undefined
   }
   catch {
     return undefined
@@ -144,14 +147,13 @@ function query(sql: string): unknown[] {
 function seed(names: string[]): void {
   const empty = names.length === 1 && names[0] === '--empty'
   // Not `pnpm db:seed:local`: that also migrates the database of `pnpm dev`.
-  const script = names.length > 0
-    ? [
-        'scripts/reset-local-db.ts',
-        ...(empty
-          ? []
-          : names),
-      ]
-    : ['scripts/seed-local-db.ts']
+  let script: string[]
+  if (empty)
+    script = ['scripts/reset-local-db.ts']
+  else if (names.length > 0)
+    script = ['scripts/reset-local-db.ts', ...names]
+  else
+    script = ['scripts/seed-local-db.ts']
   execFileSync('node', script, { cwd: BACKEND_DIR, env, stdio: 'inherit' })
 }
 
@@ -162,9 +164,12 @@ function log(run: Run, text: string): void {
 /** Runs a Playwright CLI command in this run's own browser session, and keeps it in commands.log. */
 function pw(run: Run, given: string[]): number {
   // Lets `goto /search` do without the port, which differs between runs.
-  const args = given.map((arg, index) => given[index - 1] === 'goto' && arg.startsWith('/')
-    ? `${run.url}${arg}`
-    : arg)
+  const args = given.map((arg, index) => {
+    if (given[index - 1] === 'goto' && arg.startsWith('/'))
+      return `${run.url}${arg}`
+
+    return arg
+  })
   const result = spawnSync('node', [
     PLAYWRIGHT_CLI,
     'cli',
@@ -201,9 +206,10 @@ async function cleanup(): Promise<void> {
       fail(`port ${run.port} is still held by pid ${left.join(', ')}; state kept in ${STATE_PATH}`)
   }
   rmSync(STATE_PATH, { recursive: true, force: true })
-  console.log(run
-    ? `Cleaned up. Evidence kept in ${relative(ROOT, run.evidenceDir)}/: ${readdirSync(run.evidenceDir).join(', ')}`
-    : 'Nothing was running')
+  if (run)
+    console.log(`Cleaned up. Evidence kept in ${relative(ROOT, run.evidenceDir)}/: ${readdirSync(run.evidenceDir).join(', ')}`)
+  else
+    console.log('Nothing was running')
 }
 
 async function launch(names: string[]): Promise<void> {
@@ -299,8 +305,12 @@ async function doctor(): Promise<void> {
       sessions.includes(run.session),
     ],
   ]
-  for (const [description, ok] of checks)
-    console.log(`${ok ? 'ok  ' : 'FAIL'} ${description}`)
+  for (const [description, ok] of checks) {
+    if (ok)
+      console.log(`ok   ${description}`)
+    else
+      console.log(`FAIL ${description}`)
+  }
   const head = execFileSync('git', ['log', '-1', '--format=%h %s'], { cwd: ROOT, encoding: 'utf8' }).trim()
   const changed = execFileSync('git', ['status', '--short'], { cwd: ROOT, encoding: 'utf8' }).split('\n').filter(Boolean).length
   console.log(`info serves the working tree of ${ROOT}: ${head}, ${changed} uncommitted path(s)`)
