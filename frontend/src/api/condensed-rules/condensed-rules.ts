@@ -32,9 +32,12 @@ export function useUpdateSectionMutation(): LibraryMutation<UpdateSectionRespons
     mutationFn: ({ gameId, id, fields }) => put(`/api/games/${gameId}/sections/${id}`, fields),
     updateGames: (games, updated, { gameId }) => changeGame(games, gameId, game => ({
       ...game,
-      sections: game.sections.map(section => section.id === updated.id
-        ? updated
-        : section),
+      sections: game.sections.map((section) => {
+        if (section.id === updated.id)
+          return updated
+
+        return section
+      }),
     })),
   })
 }

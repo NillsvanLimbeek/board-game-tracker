@@ -24,9 +24,12 @@ export function useQuickActions<T extends { id: number }>(items: Readonly<Ref<T[
     isClosing.value = false
   }, { flush: 'sync' })
 
-  const item = computed(() => isClosing.value
-    ? undefined
-    : items.value?.find(({ id }) => String(id) === openId.value))
+  const item = computed(() => {
+    if (isClosing.value)
+      return undefined
+
+    return items.value?.find(({ id }) => String(id) === openId.value)
+  })
 
   function open({ id }: T): void {
     router.push({

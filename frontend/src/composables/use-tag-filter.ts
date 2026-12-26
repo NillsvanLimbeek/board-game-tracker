@@ -26,9 +26,12 @@ export function useTagFilter(
   // The chosen Tag is gone once no Game carries it any more.
   const activeTagId = computed(() => tags.value.find(({ id }) => id === chosenTagId.value)?.id)
 
-  const filteredGames = computed(() => activeTagId.value === undefined
-    ? games.value
-    : games.value?.filter(game => game.tags.some(({ id }) => id === activeTagId.value)))
+  const filteredGames = computed(() => {
+    if (activeTagId.value === undefined)
+      return games.value
+
+    return games.value?.filter(game => game.tags.some(({ id }) => id === activeTagId.value))
+  })
 
   function filterBy(tagId: number | undefined): void {
     chosenTagId.value = tagId

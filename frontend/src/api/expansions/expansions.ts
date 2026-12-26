@@ -29,9 +29,12 @@ export function useUpdateExpansionMutation(): LibraryMutation<UpdateExpansionRes
     mutationFn: ({ gameId, id, changes }) => patch(`/api/games/${gameId}/expansions/${id}`, changes),
     // One at a time, so quick taps on a switch reach the server in the order they were made.
     scope: { id: 'update-expansion' },
-    updateGames: (games, updated, { gameId }) => changeExpansions(games, gameId, expansions => expansions.map(expansion => expansion.id === updated.id
-      ? updated
-      : expansion)),
+    updateGames: (games, updated, { gameId }) => changeExpansions(games, gameId, expansions => expansions.map((expansion) => {
+      if (expansion.id === updated.id)
+        return updated
+
+      return expansion
+    })),
   })
 }
 

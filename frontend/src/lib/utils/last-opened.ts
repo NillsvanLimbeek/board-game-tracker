@@ -6,9 +6,10 @@ import { LAST_OPENED_GAME_STORAGE_KEY } from '@/lib/constants/last-opened'
  */
 export function lastOpenedGameId(): number | undefined {
   const id = localStorage.getItem(LAST_OPENED_GAME_STORAGE_KEY)
-  return id === null
-    ? undefined
-    : Number(id)
+  if (id === null)
+    return undefined
+
+  return Number(id)
 }
 
 /** Remembers the Game with this id as the one last opened on this device. */

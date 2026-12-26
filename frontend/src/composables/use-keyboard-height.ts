@@ -7,12 +7,14 @@ export function useKeyboardHeight(): Readonly<Ref<number>> {
   const viewport = window.visualViewport
 
   function update(): void {
+    if (!viewport)
+      return
+
     // Zooming in makes the visual viewport smaller too.
-    if (viewport) {
-      height.value = viewport.scale === 1
-        ? Math.max(0, Math.round(window.innerHeight - viewport.height - viewport.offsetTop))
-        : 0
-    }
+    if (viewport.scale === 1)
+      height.value = Math.max(0, Math.round(window.innerHeight - viewport.height - viewport.offsetTop))
+    else
+      height.value = 0
   }
 
   onMounted(() => {

@@ -142,9 +142,10 @@ export function tileColorIn(container: Pick<DOMWrapper<Element>, 'get'>): string
 /** The Game on the hero card; undefined while there's no card. */
 export function heroGame(wrapper: VueWrapper): string | undefined {
   const card = wrapper.find('[data-testid="hero-card"]')
-  return card.exists()
-    ? card.get('h2').text()
-    : undefined
+  if (card.exists())
+    return card.get('h2').text()
+
+  return undefined
 }
 
 /** Whether a placeholder stands in for the hero card. */

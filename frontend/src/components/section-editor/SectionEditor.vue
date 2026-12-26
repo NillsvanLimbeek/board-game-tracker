@@ -72,9 +72,10 @@ async function onSubmit({ data }: FormSubmitEvent<SectionRequest>): Promise<void
   saveFailed.value = false
   saving.value = true
   try {
-    await (props.section
-      ? updateSection({ gameId: props.game.id, id: props.section.id, fields: data })
-      : createSection({ gameId: props.game.id, fields: data }))
+    if (props.section)
+      await updateSection({ gameId: props.game.id, id: props.section.id, fields: data })
+    else
+      await createSection({ gameId: props.game.id, fields: data })
   }
   catch {
     saveFailed.value = true

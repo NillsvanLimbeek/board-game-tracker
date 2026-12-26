@@ -6,7 +6,8 @@ export function hasText(section: Section): boolean {
 
 /** How many Sections there are, as in "4 sections". */
 export function sectionCount(sections: Section[]): string {
-  return `${sections.length} ${sections.length === 1
-    ? 'section'
-    : 'sections'}`
+  if (sections.length === 1)
+    return '1 section'
+
+  return `${sections.length} sections`
 }

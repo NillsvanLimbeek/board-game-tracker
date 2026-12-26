@@ -33,11 +33,13 @@ onMounted(() => input.value?.inputRef?.focus())
 function validate({ name = '' }: Partial<CreateExpansionRequest>): FormError[] {
   const isTaken = props.expansions.some(expansion =>
     expansion.id !== props.renamedExpansion?.id && isSameName(expansion.name, name))
-  return isTaken
-    ? [
-        { name: 'name', message: DUPLICATE_EXPANSION_MESSAGE },
-      ]
-    : []
+  if (isTaken) {
+    return [
+      { name: 'name', message: DUPLICATE_EXPANSION_MESSAGE },
+    ]
+  }
+
+  return []
 }
 
 async function onSubmit({ data }: FormSubmitEvent<CreateExpansionRequest>): Promise<void> {

@@ -9,9 +9,10 @@ import { ApiError } from './api-error'
 
 function errorMessage(body: unknown, status: number): string {
   const error = (body as Partial<ApiErrorResponse> | undefined)?.error
-  return typeof error === 'string'
-    ? error
-    : `Request failed with status ${status}`
+  if (typeof error === 'string')
+    return error
+
+  return `Request failed with status ${status}`
 }
 
 // Not exported: calls go through the functions below, which know each route's types (ADR 0008).

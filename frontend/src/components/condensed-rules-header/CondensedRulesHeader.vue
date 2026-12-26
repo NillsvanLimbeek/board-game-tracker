@@ -28,9 +28,10 @@ const subtitle = computed(() => {
   if (sections.length === 0)
     return 'Nothing written yet'
   const emptyCount = sections.filter(section => !hasText(section)).length
-  return emptyCount > 0
-    ? `${sectionCount(sections)} · ${emptyCount} still empty`
-    : sectionCount(sections)
+  if (emptyCount > 0)
+    return `${sectionCount(sections)} · ${emptyCount} still empty`
+
+  return sectionCount(sections)
 })
 </script>
 
