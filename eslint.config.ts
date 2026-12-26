@@ -28,6 +28,11 @@ export default antfu(
     rules: { 'standards/no-interface-comments': 'error' },
   },
   {
+    files: ['**/*.{ts,vue}'],
+    ignores: ['**/*.config.ts'],
+    rules: { 'no-ternary': 'error' },
+  },
+  {
     files: ['frontend/{src,e2e}/**/*.spec.ts'],
     rules: { 'standards/spec-only-tests': 'error' },
   },
