@@ -1,5 +1,5 @@
 import type { APIRequestContext, Locator, Page } from '@playwright/test'
-import type { ListGamesResponse, Section } from 'contracts'
+import type { ListGamesResponse, Section, SectionRequest } from 'contracts'
 import { expect } from '@playwright/test'
 
 /** Gives the Game with this id Condensed rules through the API: a Section without text per heading. */
@@ -7,6 +7,20 @@ export async function startCondensedRules(request: APIRequestContext, gameId: nu
   const response = await request.post(`/api/games/${gameId}/condensed-rules`, {
     data: { headings },
   })
+  expect(response.status()).toBe(201)
+  return response.json()
+}
+
+/** Request bodies the API refuses for a Section. */
+export const INVALID_SECTIONS = [
+  { text: 'Deal 5 cards.' },
+  { heading: '  ', text: 'Deal 5 cards.' },
+  { heading: 'Setup' },
+]
+
+/** Adds a Section to the Game with this id through the API. */
+export async function createSection(request: APIRequestContext, gameId: number, section: SectionRequest): Promise<Section> {
+  const response = await request.post(`/api/games/${gameId}/sections`, { data: section })
   expect(response.status()).toBe(201)
   return response.json()
 }
