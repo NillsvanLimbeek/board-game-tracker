@@ -39,9 +39,26 @@ These stay where they are:
 
 ## Components
 
-Pages compose; components hold the markup. Extract every piece of template that names a thing in the UI (a row, a tile, a card, an empty state) into its own component under `src/components/` (laid out as in _Specs sit beside their unit_), named for that thing, even when only one page uses it. A lone element with a few classes stays inline.
+Pages compose; components hold the markup and logic. Keep the set of components small: **reuse before you create**.
 
-A `v-for` body is the clearest case: the parent keeps the loop, and the item becomes a component that takes the item as a prop.
+Before creating a component, read through `src/components/` and Nuxt UI's components for one that already does the job, judging by what it renders rather than by its name. When one almost fits, extend it with a small prop or slot if it stays simple; otherwise raise the choice with the user. When you finish, list each component you added, with the closest existing one and why it didn't fit.
+
+A piece of template earns its own component under `src/components/` (laid out as in _Specs sit beside their unit_) when at least one of these holds:
+
+- It has logic of its own: state, computed values, a query, event handling.
+- It's used in a second place.
+- It's a `v-for` item of more than one element.
+- It's a substantial part of a page, such as a header, a card or an empty state, and the parent reads better without it.
+
+Everything else stays inline, including a single use of another component with fixed props or text (`<BaseGameMessage title="Section not found" />`). Skeletons take the same test.
+
+Buttons show the aim: a small set of base buttons, one per look, each taking its label and icon from the call site.
+
+```vue
+<BasePrimaryButton label="Add a game" icon="i-lucide-plus" to="/games/new" />
+```
+
+For a `v-for`, the parent keeps the loop, and the item becomes a component that takes the item as a prop.
 
 ```vue
 <GameRow v-for="game in sortedGames" :key="game.id" :game="game" />
