@@ -1,0 +1,303 @@
+import { createSection, scrollToSection, sectionChips, sectionsOf, startCondensedRules } from './utils/condensed-rules'
+import { holdRequests } from './utils/hold-requests'
+import { caretAboveToolbar, failSaving, formattingButton, headingField, leaveQuestion, openKeyboard, saveButton, shownText, textField } from './utils/section-editor'
+import { expect, test } from './utils/test'
+
+test.use({
+  library: ['Wingspan'],
+})
+
+test.describe('adding a Section', () => {
+  test('starts empty by writing the first Section, adding nothing until it\'s saved', async ({ page, request }) => {
+    await page.goto('/games/1/condensed-rules')
+    await page.getByRole('link', { name: 'Start empty' }).click()
+    await expect(page.getByRole('heading', { name: 'New section' })).toBeVisible()
+    await expect(headingField(page)).toBeFocused()
+    expect(await sectionsOf(request, 1)).toEqual([])
+
+    await headingField(page).fill('Setup')
+    await textField(page).click()
+    await page.keyboard.type('Deal 5 bird cards.')
+    await saveButton(page).click()
+
+    await expect(page).toHaveURL('/games/1/condensed-rules')
+    await expect(sectionChips(page)).toHaveText(['Setup'])
+    await expect(page.getByTestId('section-text')).toHaveText('Deal 5 bird cards.')
+    await page.reload()
+    await expect(page.getByTestId('section-text')).toHaveText('Deal 5 bird cards.')
+  })
+
+  test('adds a Section at the end from the header', async ({ page, request }) => {
+    await startCondensedRules(request, 1, ['Setup', 'End'])
+    await page.goto('/games/1/condensed-rules')
+
+    await page.getByRole('link', { name: 'Add section' }).click()
+    await headingField(page).fill('Birds')
+    await saveButton(page).click()
+
+    await expect(sectionChips(page)).toHaveText(['Setup', 'End', 'Birds'])
+  })
+
+  test('keeps the button in view as "Add" after scrolling', async ({ page, request }) => {
+    await startCondensedRules(request, 1, [
+      'Setup',
+      'A turn',
+      'Birds',
+      'Food',
+      'Eggs',
+      'Habitats',
+      'Scoring',
+      'End',
+    ])
+    await page.goto('/games/1/condensed-rules')
+    const addButton = page.getByRole('link', { name: 'Add section' })
+    await expect(addButton).toHaveText('Add section')
+
+    await scrollToSection(page, 'Eggs')
+
+    await expect(addButton).toHaveText('Add')
+    await expect(addButton).toBeInViewport({ ratio: 0.99 })
+    await addButton.click()
+    await expect(page).toHaveURL('/games/1/condensed-rules/new')
+  })
+
+  test('needs a heading', async ({ page, request }) => {
+    await page.goto('/games/1/condensed-rules/new')
+    await textField(page).click()
+    await page.keyboard.type('Deal 5 bird cards.')
+    await expect(page.getByText('Add a heading.')).toBeHidden()
+
+    await saveButton(page).click()
+
+    await expect(page.getByText('Add a heading. It becomes this section\'s chip.')).toBeVisible()
+    await expect(headingField(page)).toBeFocused()
+    expect(await sectionsOf(request, 1)).toEqual([])
+
+    await page.keyboard.type('Setup')
+    await expect(page.getByText('Add a heading.')).toBeHidden()
+    await saveButton(page).click()
+    await expect(sectionChips(page)).toHaveText(['Setup'])
+  })
+})
+
+test.describe('editing a Section', () => {
+  test('changes its heading and text', async ({ page, request }) => {
+    await createSection(request, 1, { heading: 'Setup', text: 'Deal **5** cards.' })
+    await page.goto('/games/1/condensed-rules')
+    await page.getByRole('link', { name: 'Edit Setup' }).click()
+    await expect(page.getByRole('heading', { name: 'Setup' })).toBeVisible()
+    await expect(headingField(page)).toHaveValue('Setup')
+    await expect(textField(page)).toHaveText('Deal 5 cards.')
+
+    await headingField(page).fill('Getting ready')
+    await textField(page).click()
+    await page.keyboard.press('ControlOrMeta+a')
+    await page.keyboard.type('Shuffle.')
+    await saveButton(page).click()
+
+    await expect(page).toHaveURL('/games/1/condensed-rules')
+    await expect(sectionChips(page)).toHaveText(['Getting ready'])
+    await expect(page.getByTestId('section-text')).toHaveText('Shuffle.')
+  })
+
+  test('opens from "Add text" on a Section without text', async ({ page, request }) => {
+    await startCondensedRules(request, 1, ['Setup', 'End'])
+    await page.goto('/games/1/condensed-rules')
+
+    await page.getByRole('link', { name: 'Add text to End' }).click()
+    await expect(headingField(page)).toHaveValue('End')
+    await textField(page).click()
+    await page.keyboard.type('Count points.')
+    await saveButton(page).click()
+
+    await expect(page.getByTestId('section-text')).toHaveText('Count points.')
+    await expect(page.getByRole('link', { name: 'Add text to End' })).toBeHidden()
+    await expect(page.getByRole('link', { name: 'Add text to Setup' })).toBeVisible()
+  })
+
+  test('keeps bold, italic and lists the same after saving and reloading', async ({ page, request }) => {
+    await startCondensedRules(request, 1, ['Setup'])
+    await page.goto('/games/1/condensed-rules/1')
+    await textField(page).click()
+    await page.keyboard.type('# 5 * 2_a ')
+    await formattingButton(page, 'Bold').click()
+    await expect(formattingButton(page, 'Bold')).toHaveAttribute('aria-pressed', 'true')
+    await page.keyboard.type('cards ')
+    await formattingButton(page, 'Italic').click()
+    await page.keyboard.type('each')
+    await formattingButton(page, 'Bold').click()
+    await formattingButton(page, 'Italic').click()
+    await page.keyboard.press('Enter')
+    await formattingButton(page, 'Bulleted list').click()
+    await page.keyboard.type('Birds')
+    await page.keyboard.press('Enter')
+    await page.keyboard.type('Food')
+    await page.keyboard.press('Enter')
+    await page.keyboard.press('Enter')
+    await formattingButton(page, 'Numbered list').click()
+    await page.keyboard.type('Pick')
+    await page.keyboard.press('Enter')
+    await page.keyboard.type('Pay')
+
+    const written = '<p># 5 * 2_a <strong>cards <em>each</em></strong></p><ul><li>Birds</li><li>Food</li></ul><ol><li>Pick</li><li>Pay</li></ol>'
+    expect(await shownText(textField(page))).toBe(written)
+    await saveButton(page).click()
+    await expect(page.getByTestId('section-text')).toBeVisible()
+    expect(await shownText(page.getByTestId('section-text'))).toBe(written)
+
+    await page.reload()
+    await expect(page.getByTestId('section-text')).toBeVisible()
+    expect(await shownText(page.getByTestId('section-text'))).toBe(written)
+    await page.getByRole('link', { name: 'Edit Setup' }).click()
+    await expect(textField(page)).toBeVisible()
+    expect(await shownText(textField(page))).toBe(written)
+  })
+
+  test('says so when the Section doesn\'t exist', async ({ page }) => {
+    await page.goto('/games/1/condensed-rules/99')
+
+    await expect(page.getByRole('heading', { name: 'Section not found' })).toBeVisible()
+  })
+})
+
+test.describe('when saving fails', () => {
+  test('keeps the text with a generic error, until trying again works', async ({ page }) => {
+    await page.goto('/games/1/condensed-rules/new')
+    await headingField(page).fill('Setup')
+    await textField(page).click()
+    await page.keyboard.type('Deal 5 bird cards.')
+    await failSaving(page)
+
+    await saveButton(page).click()
+
+    await expect(page.getByRole('alert')).toContainText('Couldn\'t save. Your text is still here.')
+    await expect(headingField(page)).toHaveValue('Setup')
+    await expect(textField(page)).toHaveText('Deal 5 bird cards.')
+
+    await page.unrouteAll()
+    await page.getByRole('button', { name: 'Try again' }).click()
+    await expect(page.getByTestId('section-text')).toHaveText('Deal 5 bird cards.')
+  })
+
+  test('keeps the text when the Game was deleted elsewhere', async ({ page, request }) => {
+    await startCondensedRules(request, 1, ['Setup'])
+    await page.goto('/games/1/condensed-rules/1')
+    await textField(page).click()
+    await page.keyboard.type('Deal 5 bird cards.')
+    await request.delete('/api/games/1')
+    const refetched = page.waitForResponse('/api/games')
+
+    await saveButton(page).click()
+
+    await expect(page.getByRole('alert')).toContainText('Couldn\'t save.')
+    await refetched
+    await expect(textField(page)).toHaveText('Deal 5 bird cards.')
+  })
+})
+
+test.describe('leaving', () => {
+  test.beforeEach(async ({ page, request }) => {
+    await createSection(request, 1, { heading: 'Setup', text: 'Deal 5 cards.' })
+    await page.goto('/games/1/condensed-rules')
+    await page.getByRole('link', { name: 'Edit Setup' }).click()
+    await expect(textField(page)).toBeVisible()
+  })
+
+  test('goes back right away without changes', async ({ page }) => {
+    await page.getByRole('button', { name: 'Cancel' }).click()
+
+    await expect(page).toHaveURL('/games/1/condensed-rules')
+  })
+
+  test('asks first with unsaved changes, and can keep editing or discard them', async ({ page, request }) => {
+    await textField(page).click()
+    await page.keyboard.press('ControlOrMeta+a')
+    await page.keyboard.type('Shuffle.')
+
+    await page.getByRole('button', { name: 'Cancel' }).click()
+    await expect(leaveQuestion(page)).toContainText('Your changes to Setup will be lost.')
+    await page.getByRole('button', { name: 'Keep editing' }).click()
+    await expect(leaveQuestion(page)).toBeHidden()
+    await expect(textField(page)).toHaveText('Shuffle.')
+
+    await page.getByRole('button', { name: 'Cancel' }).click()
+    await page.getByRole('button', { name: 'Discard changes' }).click()
+    await expect(page).toHaveURL('/games/1/condensed-rules')
+    await expect(page.getByTestId('section-text')).toHaveText('Deal 5 cards.')
+    expect(await sectionsOf(request, 1)).toMatchObject([
+      { text: 'Deal 5 cards.' },
+    ])
+  })
+
+  test('asks too when going back in the browser, where going back again closes the question', async ({ page }) => {
+    await headingField(page).fill('Getting ready')
+
+    await page.evaluate(() => history.back())
+    await expect(leaveQuestion(page)).toBeVisible()
+    await expect(page).toHaveURL(/\/condensed-rules\/\d+$/)
+
+    await page.evaluate(() => history.back())
+    await expect(leaveQuestion(page)).toBeHidden()
+    await expect(headingField(page)).toHaveValue('Getting ready')
+
+    await page.evaluate(() => history.back())
+    await page.getByRole('button', { name: 'Discard changes' }).click()
+    await expect(page).toHaveURL('/games/1/condensed-rules')
+  })
+
+  test('stays until the Section is saved', async ({ page }) => {
+    const answer = await holdRequests(page, '/api/games/*/sections/*')
+    await headingField(page).fill('Getting ready')
+    await saveButton(page).click()
+    await expect(saveButton(page)).toBeDisabled()
+
+    await page.evaluate(() => history.back())
+    await expect(page).toHaveURL(/\/condensed-rules\/\d+$/)
+    await expect(leaveQuestion(page)).toBeHidden()
+
+    answer()
+    await expect(sectionChips(page)).toHaveText(['Getting ready'])
+  })
+})
+
+test('keeps the toolbar right above the keyboard, with less room for the heading', async ({ page, request }) => {
+  await createSection(request, 1, { heading: 'Setup', text: 'Deal 5 cards.' })
+  await page.goto('/games/1/condensed-rules/1')
+  await textField(page).click()
+  await expect(headingField(page)).toBeVisible()
+
+  await openKeyboard(page, 300)
+
+  await expect(headingField(page)).toBeHidden()
+  const toolbar = (await page.getByRole('toolbar', { name: 'Formatting' }).boundingBox())!
+  const keyboardTop = page.viewportSize()!.height - 300
+  expect(toolbar.y + toolbar.height).toBeLessThanOrEqual(keyboardTop)
+  expect(toolbar.y + toolbar.height).toBeGreaterThan(keyboardTop - 50)
+
+  await formattingButton(page, 'Bold').click()
+  await expect(textField(page)).toBeFocused()
+  await page.getByRole('button', { name: 'Hide keyboard' }).click()
+  await expect(textField(page)).not.toBeFocused()
+  await expect(headingField(page)).toBeVisible()
+})
+
+test('keeps the line you write in view above the toolbar and the keyboard', async ({ page, request }) => {
+  await createSection(request, 1, {
+    heading: 'Setup',
+    text: Array.from({ length: 30 }, (_, line) => `Line ${line}`).join('\n\n'),
+  })
+  await page.goto('/games/1/condensed-rules/1')
+  await textField(page).click()
+  await page.keyboard.press('ControlOrMeta+a')
+  await page.keyboard.press('ArrowRight')
+  await page.keyboard.press('Enter')
+  await page.keyboard.type('The end')
+  expect(await caretAboveToolbar(page)).toBeGreaterThanOrEqual(0)
+
+  await openKeyboard(page, 300)
+  await expect.poll(() => caretAboveToolbar(page)).toBeGreaterThanOrEqual(0)
+
+  await page.keyboard.press('Enter')
+  await page.keyboard.type('The very end')
+  expect(await caretAboveToolbar(page)).toBeGreaterThanOrEqual(0)
+})
