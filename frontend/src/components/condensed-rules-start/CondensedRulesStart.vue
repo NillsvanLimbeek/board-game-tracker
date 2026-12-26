@@ -47,5 +47,9 @@ function startWithSections(): void {
     >
       Couldn't add the Sections. Try again.
     </p>
+    <StartEmpty
+      :to="`/games/${game.id}/condensed-rules/new`"
+      class="mt-3"
+    />
   </div>
 </template>

@@ -1,0 +1,162 @@
+<script setup lang="ts">
+import type { FormSubmitEvent } from '@nuxt/ui'
+import type { Game, Section, SectionRequest } from 'contracts'
+import type { CoveredEdges } from '@/lib/types/scroll'
+import { SectionRequestSchema } from 'contracts'
+import { computed, reactive, ref, useTemplateRef, watch } from 'vue'
+import { useCreateSectionMutation, useUpdateSectionMutation } from '@/api/condensed-rules'
+import { useKeyboardHeight } from '@/composables/use-keyboard-height'
+import { useUnsavedChanges } from '@/composables/use-unsaved-changes'
+
+interface Props {
+  game: Game
+  section?: Section
+}
+
+const props = defineProps<Props>()
+
+const emit = defineEmits<{
+  close: []
+}>()
+
+const { mutateAsync: createSection } = useCreateSectionMutation()
+const { mutateAsync: updateSection } = useUpdateSectionMutation()
+
+const saved: SectionRequest = {
+  heading: props.section?.heading ?? '',
+  text: props.section?.text ?? '',
+}
+const state = reactive<SectionRequest>({ ...saved })
+const saving = ref(false)
+const saveFailed = ref(false)
+
+const { asking, stay, allowLeaving } = useUnsavedChanges({
+  hasChanges: () => state.heading !== saved.heading || state.text !== saved.text,
+  isSaving: () => saving.value,
+})
+
+const headingField = useTemplateRef('headingField')
+const textField = useTemplateRef('textField')
+
+const keyboardHeight = useKeyboardHeight()
+const isWriting = ref(false)
+// The keyboard leaves little room, so the heading takes less while you write below it.
+const headingIsCompact = computed(() => isWriting.value && keyboardHeight.value > 0 && state.heading.trim() !== '')
+
+const header = useTemplateRef('header')
+const footer = useTemplateRef('footer')
+
+// Read each time the editor scrolls to the caret, as the banner and the keyboard come and go.
+const coveredEdges: CoveredEdges = {
+  get top() {
+    return header.value?.offsetHeight ?? 0
+  },
+  get bottom() {
+    return (footer.value?.offsetHeight ?? 0) + keyboardHeight.value
+  },
+  left: 0,
+  right: 0,
+}
+
+watch(keyboardHeight, () => {
+  if (isWriting.value)
+    textField.value?.scrollToCaret()
+}, { flush: 'post' })
+
+function leave(): void {
+  allowLeaving()
+  emit('close')
+}
+
+async function onSubmit({ data }: FormSubmitEvent<SectionRequest>): Promise<void> {
+  saveFailed.value = false
+  saving.value = true
+  try {
+    await (props.section
+      ? updateSection({ gameId: props.game.id, id: props.section.id, fields: data })
+      : createSection({ gameId: props.game.id, fields: data }))
+  }
+  catch {
+    saveFailed.value = true
+    return
+  }
+  finally {
+    saving.value = false
+  }
+  leave()
+}
+</script>
+
+<template>
+  <UForm
+    :schema="SectionRequestSchema"
+    :state="state"
+    :validate-on="['input']"
+    :loading-auto="false"
+    class="isolate flex min-h-full flex-col"
+    :style="{ paddingBottom: `${keyboardHeight}px` }"
+    @submit="onSubmit"
+    @error="headingField?.focus()"
+  >
+    <div
+      ref="header"
+      class="sticky top-0 z-10 bg-bg"
+    >
+      <SectionEditorHeader
+        :game-name="game.name"
+        :title="section?.heading ?? 'New section'"
+        :saving="saving"
+        @cancel="emit('close')"
+      />
+      <SaveFailedBanner
+        v-if="saveFailed"
+        class="mx-4 mt-4"
+      />
+    </div>
+
+    <div
+      class="flex flex-1 flex-col gap-5 px-5 pt-5 pb-6"
+      :inert="saving"
+    >
+      <p
+        v-if="headingIsCompact"
+        class="section wrap-break-word"
+      >
+        {{ state.heading }}
+      </p>
+      <SectionHeadingField
+        v-show="!headingIsCompact"
+        ref="headingField"
+        v-model="state.heading"
+        :autofocus="!section"
+      />
+
+      <SectionTextField
+        ref="textField"
+        v-model="state.text"
+        :covered-edges="coveredEdges"
+        @focusin="isWriting = true"
+        @focusout="isWriting = false"
+      />
+    </div>
+
+    <div
+      ref="footer"
+      class="sticky px-4 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))]"
+      :style="{ bottom: `${keyboardHeight}px` }"
+    >
+      <SectionToolbar
+        v-if="textField?.editor"
+        :editor="textField.editor"
+        :keyboard-open="keyboardHeight > 0"
+      />
+    </div>
+  </UForm>
+
+  <LeaveConfirmation
+    :open="asking"
+    :heading="state.heading.trim() || saved.heading"
+    @stay="stay"
+    @discard="leave"
+  />
+</template>

@@ -82,6 +82,25 @@ describe('condensed rules page', () => {
     expect(chips.map(chip => chip.classes().includes('ring-2'))).toEqual([false, true, false])
   })
 
+  it('offers to add text to a Section without any, on its edit screen', async () => {
+    const wrapper = await openCondensedRules(fetchMock, { Setup: 'Deal 5 bird cards.', Birds: ' ' })
+
+    expect(button(wrapper, 'Add text to Birds').attributes('href')).toBe('/games/1/condensed-rules/2')
+    expect(wrapper.find('[aria-label="Add text to Setup"]').exists()).toBe(false)
+    expect(button(wrapper, 'Edit Setup').attributes('href')).toBe('/games/1/condensed-rules/1')
+    expect(button(wrapper, 'Edit Birds').attributes('href')).toBe('/games/1/condensed-rules/2')
+  })
+
+  it('offers to add a Section in the header once the Game has any', async () => {
+    const started = await openCondensedRules(fetchMock, { Setup: '' })
+    expect(button(started, 'Add section').attributes('href')).toBe('/games/1/condensed-rules/new')
+    started.unmount()
+
+    const empty = await openCondensedRules(fetchMock, {})
+    expect(empty.find('[aria-label="Add section"]').exists()).toBe(false)
+    expect(empty.get('a[href="/games/1/condensed-rules/new"]').text()).toContain('Start empty')
+  })
+
   it('goes back to the Game page when the page was opened directly', async () => {
     const wrapper = await openCondensedRules(fetchMock, { Setup: '' })
 

@@ -48,11 +48,16 @@ const subtitle = computed(() => {
     <p
       data-testid="compact-title"
       aria-hidden="true"
-      class="min-w-0 truncate font-display text-xl/12 transition-opacity"
+      class="min-w-0 flex-1 truncate font-display text-xl/12 transition-opacity"
       :class="{ 'invisible opacity-0': !titleIsHidden }"
     >
       {{ game.name }}
     </p>
+    <AddSectionButton
+      v-if="game.sections.length > 0"
+      :to="`/games/${game.id}/condensed-rules/new`"
+      :short="titleIsHidden"
+    />
   </div>
   <header class="px-5 pt-1 pb-4">
     <p class="label text-muted">
