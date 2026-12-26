@@ -23,6 +23,19 @@ Utils and other functions, composables included, get a comment only for what the
 
 When the explanation outgrows that, move it to an ADR in `docs/adr/` (format in the `domain-modeling` skill) and leave only the citation in the code: `// ADR 0008`. Code that is hard to explain earns an ADR on that ground alone, even if it misses the skill's bar for one.
 
+## Conditionals
+
+Choose between values with `if`/`else`, returning early from a function or `computed` where there is one. A ternary is only for spots that take nothing but an expression, such as a template interpolation or a config literal.
+
+```ts
+const title = computed(() => {
+  if (confirmingDelete.value)
+    return `Delete ${props.name}?`
+
+  return props.name
+})
+```
+
 ## Constants, types, schemas and utils
 
 Each package keeps its constants in `src/lib/constants/`, its interfaces and type aliases in `src/lib/types/`, and its utils (plain functions, free of Vue state) in `src/lib/utils/`, one `kebab-case` file per concern (`lib/constants/query.ts`). Name each export so it reads on its own at the import site (`MAX_QUERY_RETRIES`, not `MAX_RETRIES`).
