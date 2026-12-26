@@ -5,7 +5,7 @@ A user adds a Game to the Library with a name and, if they like, a Difficulty an
 ## Sub-features
 
 - `add-open` opens the form from each entry point.
-- `add-validate` shows an error at the field for a missing or taken name, or a Difficulty outside 1–5.
+- `add-validate` shows an error at the field for a missing or taken name, or a Difficulty outside 1–5 or with more than two decimals.
 - `add-tags` picks existing Tags or creates new ones.
 - `add-save` stores the Game and confirms it.
 - `add-failed` keeps the form and shows an error when saving fails.
@@ -25,6 +25,7 @@ Preconditions: the baseline.
 - **Missing name.** `verify pw click "getByRole('button', { name: 'Add to library' })"`. `verify pw --raw find "Enter a name"` finds the error.
 - **Taken name.** `verify pw fill "getByLabel('Name')" "cascadia"`, then `verify pw --raw find "already in your"`. It shows `This Game is already in your library` while typing, before saving.
 - **Difficulty out of range.** `verify pw fill "getByLabel('Name')" "Wingspan"`, `verify pw fill "getByLabel('Difficulty')" "5.5"`, `verify pw click "getByRole('button', { name: 'Add to library' })"`. `verify pw --raw find "Enter a number"` shows `Enter a number from 1 to 5`, and the form stays.
+- **Too many decimals.** `verify pw fill "getByLabel('Difficulty')" "2.345"`, then `verify pw click "getByRole('button', { name: 'Add to library' })"`. `verify pw --raw find "two decimals"` shows `Use at most two decimals`.
 - **Decimal comma.** `verify pw fill "getByLabel('Difficulty')" "2,4"`. This is valid, and stored as 2.4.
 - **New Tag.** `verify pw click "getByRole('combobox', { name: 'Tags' })"`, `verify pw type "Birds"`, `verify pw press Enter`. A button `Birds` appears in the field; clicking it takes the Tag off.
 - **Failing to save.** `verify pw route "**/api/games" --status=500`, then `verify pw click "getByRole('button', { name: 'Add to library' })"`. `Couldn't add the Game. Try again.` shows, and the form stays filled in. `verify pw unroute`.
