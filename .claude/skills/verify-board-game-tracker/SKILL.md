@@ -62,7 +62,7 @@ verify pw console                                               # errors the pag
 
 - Target by role and accessible name, then by label, then by `data-testid` (`game-name`, `game-row`, `library-count`, `hero-card`, `expansion-name`, `picked-tag`). Refs such as `e15` change with every page.
 - A target that isn't there exits with 1 straight away. For something that appears late, wait for it: `verify pw run-code "async page => { await page.getByText('Birds').first().waitFor() }"`.
-- `find` exits with 0 also when it prints `No matches found`. Read its output.
+- `find` exits with 0 also when it prints `No matches found`. Read its output. It searches the ARIA tree line by line, so a sentence that is partly bold or otherwise split over elements only matches by one of its parts.
 
 `verify seed` takes the same arguments as `launch` and replaces everything in this run's database while the server keeps running. Follow it with `verify pw reload`, because the page caches the Games.
 

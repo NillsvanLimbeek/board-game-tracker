@@ -9,7 +9,7 @@ On the Game page, a user lists the Expansions they own, switches each on or off 
 - `expansion-switch` turns one on or off, and remembers it.
 - `expansion-rename` renames one in its row.
 - `expansion-delete` deletes one after a second tap.
-- `expansion-failed` shows an error when saving fails, keeping the typed name and moving a switch back.
+- `expansion-failed` shows an error when saving or deleting fails, keeping the typed name or the open question, and moving a switch back.
 
 ## How to get to it (user POV)
 
@@ -27,7 +27,9 @@ Preconditions: the baseline. **The rows** are read with `verify pw --raw eval "(
 - **Switch off.** `verify pw click "getByRole('switch', { name: 'Landmarks' })"`, then `verify pw reload`. `verify pw --raw eval "e => e.getAttribute('aria-checked')" "getByRole('switch', { name: 'Landmarks' })"` prints `"false"`.
 - **Rename.** `verify pw click "getByRole('button', { name: 'Quick actions for Landmarks' })"`, `verify pw click "getByRole('button', { name: 'Rename' })"`, fill `Expansion name` with `Rivers`, `verify pw click "getByRole('button', { name: 'Save' })"`. The rows are `Base game` and `Rivers`.
 - **Check what is stored.** `verify proof expansion-rename`, and `verify db "SELECT name, active FROM expansions"` returns `Rivers` with `active` 0.
-- **Failing to switch.** `verify pw route "**/api/games/*/expansions/*" --status=500`, `verify pw click "getByRole('switch', { name: 'Rivers' })"`. `Couldn't save the switch. Try again.` shows, and `aria-checked` is `"false"` again. `verify pw unroute`.
+- **Failing to switch.** `verify pw route "**/api/games/*/expansions/*" --status=500`, `verify pw click "getByRole('switch', { name: 'Rivers' })"`. `Couldn't save the switch. Try again.` shows, and `aria-checked` is `"false"` again. Leave the route on for the next two.
+- **Failing to rename.** Rename `Rivers` to `Lagoons` as above. `Couldn't rename the Expansion. Try again.` shows, with `Lagoons` still in the field. `verify pw click "getByRole('button', { name: 'Cancel' })"`.
+- **Failing to delete.** `verify pw click "getByRole('button', { name: 'Quick actions for Rivers' })"`, then `verify pw click "getByRole('button', { name: 'Delete expansion' })"` twice. `Couldn't delete the Expansion. Try again.` shows in the dialog `Delete Rivers?`. `verify pw click "getByRole('button', { name: 'Cancel' })"` returns to the actions, and `verify pw press Escape` closes them. `verify pw unroute`.
 - **Failing to add.** `verify pw route "**/api/games/*/expansions" --status=500`, then add `Lakes`. `Couldn't add the Expansion. Try again.` shows, with `Lakes` still in the field. `verify pw unroute`, click `Add` again, and the row appears.
 - **Delete.** `verify pw click "getByRole('button', { name: 'Quick actions for Rivers' })"`, then `verify pw click "getByRole('button', { name: 'Delete expansion' })"` twice. In between, the dialog is called `Delete Rivers?`. The rows are `Base game` and `Lakes`.
 - **Proof.** `verify proof expansion-delete`, and `verify db "SELECT name, active FROM expansions"` returns only `Lakes`, with `active` 1.
