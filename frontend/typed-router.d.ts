@@ -52,6 +52,20 @@ declare module 'vue-router/auto-routes' {
       { id: ParamValue<false> },
       | never
     >,
+    '/games/[id].condensed-rules.[sectionId]': RouteRecordInfo<
+      '/games/[id].condensed-rules.[sectionId]',
+      '/games/:id/condensed-rules/:sectionId',
+      { id: ParamValue<true>, sectionId: ParamValue<true> },
+      { id: ParamValue<false>, sectionId: ParamValue<false> },
+      | never
+    >,
+    '/games/[id].condensed-rules.new': RouteRecordInfo<
+      '/games/[id].condensed-rules.new',
+      '/games/:id/condensed-rules/new',
+      { id: ParamValue<true> },
+      { id: ParamValue<false> },
+      | never
+    >,
     '/games/[id].edit': RouteRecordInfo<
       '/games/[id].edit',
       '/games/:id/edit',
@@ -105,6 +119,23 @@ declare module 'vue-router/auto-routes' {
     'src/pages/games/[id].condensed-rules.vue': {
       routes:
         | '/games/[id].condensed-rules'
+      views:
+        | never
+      pathParamNames:
+        | 'id'
+    }
+    'src/pages/games/[id].condensed-rules.[sectionId].vue': {
+      routes:
+        | '/games/[id].condensed-rules.[sectionId]'
+      views:
+        | never
+      pathParamNames:
+        | 'id'
+        | 'sectionId'
+    }
+    'src/pages/games/[id].condensed-rules.new.vue': {
+      routes:
+        | '/games/[id].condensed-rules.new'
       views:
         | never
       pathParamNames:

@@ -27,6 +27,14 @@ export async function mountPages(path: string): Promise<VueWrapper> {
     { path: '/games/:id', component: GamePage },
     { path: '/games/:id/edit', component: EditGamePage },
     { path: '/games/:id/condensed-rules', component: CondensedRulesPage },
+    {
+      path: '/games/:id/condensed-rules/new',
+      component: () => import('@/pages/games/[id].condensed-rules.new.vue'),
+    },
+    {
+      path: '/games/:id/condensed-rules/:sectionId',
+      component: () => import('@/pages/games/[id].condensed-rules.[sectionId].vue'),
+    },
   ])
 
   const wrapper = mount(Host, pageMountOptions(router))

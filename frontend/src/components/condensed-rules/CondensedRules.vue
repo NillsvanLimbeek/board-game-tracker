@@ -5,6 +5,7 @@ import { useOnScroll } from '@/composables/use-on-scroll'
 import { CURRENT_SECTION_MARGIN_PX } from '@/lib/constants/condensed-rules'
 
 interface Props {
+  gameId: number
   sections: Section[]
 }
 
@@ -45,6 +46,7 @@ watch(() => props.sections, updateCurrentSection, { flush: 'post' })
         :id="`section-${section.id}`"
         :key="section.id"
         :section="section"
+        :edit-path="`/games/${gameId}/condensed-rules/${section.id}`"
         class="scroll-mt-[calc(var(--spacing-rules-bar)+var(--spacing-rules-chips))] last:min-h-[calc(100dvh-var(--spacing-rules-bar)-var(--spacing-rules-chips))]"
       />
     </div>
