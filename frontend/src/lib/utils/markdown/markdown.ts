@@ -33,9 +33,10 @@ function blocksToMarkdown(parent: Element): string {
     // Only another marker keeps two lists in a row apart.
     usesOtherMarker = block.tagName === previousTag && !usesOtherMarker
     previousTag = block.tagName
-    blocks.push(block.matches('ul, ol')
-      ? listToMarkdown(block, usesOtherMarker)
-      : paragraphToMarkdown(block))
+    if (block.matches('ul, ol'))
+      blocks.push(listToMarkdown(block, usesOtherMarker))
+    else
+      blocks.push(paragraphToMarkdown(block))
   }
   return blocks.join('\n\n')
 }
@@ -44,9 +45,17 @@ function listToMarkdown(list: Element, usesOtherMarker: boolean): string {
   const start = Number(list.getAttribute('start') ?? 1)
 
   function markerOf(index: number): string {
-    if (list.tagName === 'UL')
-      return usesOtherMarker ? '*' : '-'
-    return `${start + index}${usesOtherMarker ? ')' : '.'}`
+    if (list.tagName === 'UL') {
+      if (usesOtherMarker)
+        return '*'
+
+      return '-'
+    }
+
+    if (usesOtherMarker)
+      return `${start + index})`
+
+    return `${start + index}.`
   }
 
   return Array.from(list.children, (item, index) => {
@@ -67,9 +76,9 @@ function paragraphToMarkdown(paragraph: Element): string {
     { text: '', marks: [] },
   ].entries()) {
     const firstToClose = open.findIndex(mark => !marks.includes(mark))
-    const closing = firstToClose === -1
-      ? []
-      : open.slice(firstToClose).reverse()
+    let closing: Mark[] = []
+    if (firstToClose !== -1)
+      closing = open.slice(firstToClose).reverse()
     const kept = open.slice(0, open.length - closing.length)
     // The mark that goes on the longest is opened first, so it can stay open around the other.
     const opening = marks
@@ -82,11 +91,12 @@ function paragraphToMarkdown(paragraph: Element): string {
 
     const last = Array.from(before).at(-1) ?? ' '
     const first = Array.from(text)[0] ?? ' '
-    const separated = closing.length > 0 && opening.length > 0
-    if (closing.length > 0)
-      markdown += closingDelimiter(closing, last, separated ? undefined : first)
-    if (opening.length > 0)
-      markdown += openingDelimiter(opening, first, separated ? undefined : last)
+    if (closing.length > 0 && opening.length > 0)
+      markdown += closingDelimiter(closing, last) + openingDelimiter(opening, first)
+    else if (closing.length > 0)
+      markdown += closingDelimiter(closing, last, first)
+    else if (opening.length > 0)
+      markdown += openingDelimiter(opening, first, last)
     markdown += escapeText(text)
     before = text
   }
@@ -110,12 +120,10 @@ function separatorsFor(inside: string, outside?: string): [inner: string, outer:
     && (!isWritten(outside) || (isPunctuation(outside) && !isPunctuation(inside)))
   if (isClear)
     return ['', '']
-  return [
-    isPunctuation(inside)
-      ? SEPARATING_LETTER
-      : '',
-    SEPARATING_PUNCTUATION,
-  ]
+  if (isPunctuation(inside))
+    return [SEPARATING_LETTER, SEPARATING_PUNCTUATION]
+
+  return ['', SEPARATING_PUNCTUATION]
 }
 
 /** The texts inside `node` with the marks around them, and each line break as "\n". */
@@ -130,9 +138,10 @@ function markedTexts(node: Node, marks: Mark[] = []): MarkedText[] {
       }
     }
     const mark = child.nodeName.toLowerCase()
-    return markedTexts(child, mark in MARK_DELIMITERS
-      ? [...marks, mark as Mark]
-      : marks)
+    if (mark in MARK_DELIMITERS)
+      return markedTexts(child, [...marks, mark as Mark])
+
+    return markedTexts(child, marks)
   })
 }
 
@@ -160,9 +169,10 @@ function withoutMarkedEdges(texts: MarkedText[]): MarkedText[] {
 /** How many texts in a row have the mark, from `index` on. */
 function markedLength(texts: MarkedText[], index: number, mark: Mark): number {
   const end = texts.findIndex(({ marks }, i) => i >= index && !marks.includes(mark))
-  return (end === -1
-    ? texts.length
-    : end) - index
+  if (end === -1)
+    return texts.length - index
+
+  return end - index
 }
 
 function isWritten(text: string): boolean {
