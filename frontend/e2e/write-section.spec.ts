@@ -91,7 +91,7 @@ test.describe('editing a Section', () => {
 
     await headingField(page).fill('Getting ready')
     await textField(page).click()
-    await page.keyboard.press('ControlOrMeta+a')
+    await textField(page).selectText()
     await page.keyboard.type('Shuffle.')
     await saveButton(page).click()
 
@@ -211,7 +211,7 @@ test.describe('leaving', () => {
 
   test('asks first with unsaved changes, and can keep editing or discard them', async ({ page, request }) => {
     await textField(page).click()
-    await page.keyboard.press('ControlOrMeta+a')
+    await textField(page).selectText()
     await page.keyboard.type('Shuffle.')
 
     await page.getByRole('button', { name: 'Cancel' }).click()
@@ -288,7 +288,7 @@ test('keeps the line you write in view above the toolbar and the keyboard', asyn
   })
   await page.goto('/games/1/condensed-rules/1')
   await textField(page).click()
-  await page.keyboard.press('ControlOrMeta+a')
+  await textField(page).selectText()
   await page.keyboard.press('ArrowRight')
   await page.keyboard.press('Enter')
   await page.keyboard.type('The end')
