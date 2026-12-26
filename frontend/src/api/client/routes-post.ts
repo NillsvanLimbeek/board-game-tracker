@@ -1,4 +1,4 @@
-import type { CreateExpansionRequest, CreateExpansionResponse, CreateGameRequest, CreateGameResponse, StartCondensedRulesRequest, StartCondensedRulesResponse } from 'contracts'
+import type { CreateExpansionRequest, CreateExpansionResponse, CreateGameRequest, CreateGameResponse, CreateSectionRequest, CreateSectionResponse, StartCondensedRulesRequest, StartCondensedRulesResponse } from 'contracts'
 
 export interface ApiPostRoutes {
   '/api/games': {
@@ -12,5 +12,9 @@ export interface ApiPostRoutes {
   [route: `/api/games/${number}/condensed-rules`]: {
     body: StartCondensedRulesRequest
     response: StartCondensedRulesResponse
+  }
+  [route: `/api/games/${number}/sections`]: {
+    body: CreateSectionRequest
+    response: CreateSectionResponse
   }
 }

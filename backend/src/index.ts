@@ -4,6 +4,7 @@ import { createApp } from './app'
 import { condensedRulesRoute } from './routes/condensed-rules'
 import { expansionsRoute } from './routes/expansions'
 import { gamesRoute } from './routes/games'
+import { sectionsRoute } from './routes/sections'
 
 const app = createApp().basePath('/api')
 
@@ -12,6 +13,8 @@ app.route('/games', gamesRoute)
 app.route('/games', expansionsRoute)
 
 app.route('/games', condensedRulesRoute)
+
+app.route('/games', sectionsRoute)
 
 app.notFound(c => c.json<ApiErrorResponse>({ error: 'Not found' }, 404))
 
