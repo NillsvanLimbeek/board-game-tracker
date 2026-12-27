@@ -29,14 +29,11 @@ const emit = defineEmits<{
         {{ title }}
       </h1>
     </div>
-    <UButton
+    <BaseCompactButton
       type="submit"
-      size="xl"
-      color="neutral"
+      label="Save"
+      color="yours"
       :disabled="saving"
-      class="h-12 rounded-2xl bg-yours px-5 text-base font-semibold text-bg hover:bg-house"
-    >
-      Save
-    </UButton>
+    />
   </header>
 </template>

@@ -23,12 +23,11 @@ defineProps<Props>()
     </template>
 
     <template #controls>
-      <UButton
+      <BaseCompactButton
         :to="`/games/${game.id}`"
         label="Open game"
-        size="lg"
-        color="neutral"
-        class="mt-5 rounded-2xl bg-game px-5 py-3 text-base font-semibold text-bg hover:bg-game/85"
+        color="game"
+        class="mt-5"
       />
     </template>
   </BaseBanner>
