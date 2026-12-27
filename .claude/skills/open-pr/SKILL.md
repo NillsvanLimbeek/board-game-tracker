@@ -48,9 +48,9 @@ If the branch already has an open PR, update its body to cover the new commits. 
 - **Reviewing by commit:** a numbered list of the commits and what to look at in each. Only with two or more commits.
 - **New components:** the entries described in _Components_ in `CODING_STANDARDS.md`, for each component `pnpm components --new` lists.
 - **Choices to check:** decisions the issue didn't settle, with the reason.
-- **Known limits**
+- **Known limits:** what the work leaves open, including defects the reviews or checks turned up that it doesn't fix.
 - **Testing:** what you ran and its result, including failures and what you didn't run. For e2e, give only the specs you ran locally and their results; the full Playwright suite is left to CI.
 
 ## 6. Report
 
-List the commits and any files you left out, then end with the full PR URL on its own line.
+List the commits and any files you left out. For each defect under _Known limits_ that has no issue yet, offer to create one, since a merged PR is no place to track it. Then end with the full PR URL on its own line.
