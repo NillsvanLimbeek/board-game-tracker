@@ -2,6 +2,7 @@
 import type { Game } from 'contracts'
 import { useRouter } from 'vue-router'
 import { useDeleteGameMutation } from '@/api/games'
+import { tileHighlightClass } from '@/lib/utils/tile-color'
 
 interface Props {
   game?: Game
@@ -31,7 +32,13 @@ function editGame(id: number): void {
     @close="emit('close')"
   >
     <template #highlighted="{ item }">
-      <HighlightedGame :game="item" />
+      <BaseHighlight
+        data-testid="highlighted-game"
+        :class="tileHighlightClass(item.id)"
+      >
+        <GameTile :game="item" />
+        <span class="min-w-0 truncate text-lg font-semibold">{{ item.name }}</span>
+      </BaseHighlight>
     </template>
 
     <template #actions="{ item }">

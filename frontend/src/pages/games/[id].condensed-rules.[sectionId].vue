@@ -26,5 +26,8 @@ const backToRules = useBack(() => `/games/${route.params.id}/condensed-rules`)
     @retry="retry"
   />
   <GameNotFound v-else-if="!game" />
-  <SectionNotFound v-else />
+  <BaseGameMessage
+    v-else
+    title="Section not found"
+  />
 </template>
