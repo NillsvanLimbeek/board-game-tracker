@@ -27,9 +27,11 @@ const lastOpenedGame = computed(() => games.value?.find(({ id }) => id === lastO
       :game="lastOpenedGame"
       class="mb-4"
     />
-    <HeroCardSkeleton
+    <div
       v-else-if="isPending && lastOpenedId !== undefined"
-      class="mb-4"
+      data-testid="hero-card-skeleton"
+      aria-hidden="true"
+      class="mb-4 h-45 rounded-3xl bg-card"
     />
 
     <TagChipsSkeleton v-if="isPending" />
@@ -64,7 +66,14 @@ const lastOpenedGame = computed(() => games.value?.find(({ id }) => id === lastO
   </main>
 
   <BottomBar>
-    <SearchButton v-if="games?.length !== 0" />
+    <BasePrimaryButton
+      v-if="games?.length !== 0"
+      to="/search"
+      aria-label="Search"
+      icon="i-lucide-search"
+      class="absolute -top-5 left-1/2 size-17 -translate-x-1/2 justify-center p-0 ring-6 ring-bg shadow-[0_8px_32px_-4px] shadow-yours/40"
+      :ui="{ leadingIcon: 'size-7' }"
+    />
   </BottomBar>
 
   <QuickActionsSheet
