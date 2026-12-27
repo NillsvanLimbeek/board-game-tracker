@@ -26,6 +26,9 @@ coverage
 
 *.tsbuildinfo
 
+# Worktrees of parallel agents
+.claude/worktrees/
+
 .eslintcache
 
 # Cypress
