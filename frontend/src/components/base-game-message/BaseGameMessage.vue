@@ -12,14 +12,11 @@ defineProps<Props>()
       {{ title }}
     </h1>
     <slot />
-    <UButton
+    <BaseGhostButton
       to="/"
-      size="xl"
-      color="neutral"
-      variant="ghost"
-      class="rounded-2xl px-6 py-4 font-semibold text-text hover:bg-card"
+      class="px-6 py-4"
     >
       <span>Back to the <span class="capitalize">library</span></span>
-    </UButton>
+    </BaseGhostButton>
   </div>
 </template>

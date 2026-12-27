@@ -27,6 +27,7 @@ declare module 'vue' {
     BaseExpansionRow: typeof import('./src/components/base-expansion-row/BaseExpansionRow.vue')['default']
     BaseGameForm: typeof import('./src/components/base-game-form/BaseGameForm.vue')['default']
     BaseGameMessage: typeof import('./src/components/base-game-message/BaseGameMessage.vue')['default']
+    BaseGhostButton: typeof import('./src/components/base-ghost-button/BaseGhostButton.vue')['default']
     BaseHighlight: typeof import('./src/components/base-highlight/BaseHighlight.vue')['default']
     BaseIconButton: typeof import('./src/components/base-icon-button/BaseIconButton.vue')['default']
     BaseNotice: typeof import('./src/components/base-notice/BaseNotice.vue')['default']
