@@ -1,10 +1,5 @@
 minimumReleaseAgeExcludePrune: true
 trustPolicy: no-downgrade
-
-peerDependencyRules:
-  allowAny:
-    - vue
-
 shellEmulator: true
 
 packages:
