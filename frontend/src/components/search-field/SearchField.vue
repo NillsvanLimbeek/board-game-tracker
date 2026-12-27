@@ -28,7 +28,7 @@ defineExpose({
       variant="none"
       class="min-w-0 flex-1"
       :ui="{
-        base: 'rounded-2xl bg-card py-4 ps-13 text-lg font-semibold ring-2 ring-yours placeholder:text-muted',
+        base: 'ps-13 text-lg font-semibold ring-yours placeholder:text-muted',
         leading: 'ps-4',
         leadingIcon: 'size-6 text-yours',
       }"

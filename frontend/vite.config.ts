@@ -34,6 +34,18 @@ export default defineConfig({
         clientBundle: { scan: true },
       },
       ui: {
+        formField: {
+          slots: { label: 'label text-muted' },
+        },
+        input: {
+          // A compound variant, because the padding of a plain one loses to that of the input's size.
+          compoundVariants: [
+            {
+              variant: 'none',
+              class: { base: 'rounded-2xl bg-card py-4 ring-2 ring-transparent focus-visible:ring-yours aria-invalid:ring-error' },
+            },
+          ],
+        },
         // The app renders in a phone-width column (ADR 0009). Size the modal
         // against that column instead of the window, so it isn't clipped on desktop.
         modal: {
