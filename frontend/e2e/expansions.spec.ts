@@ -1,6 +1,7 @@
 import { addExpansion, createExpansion, expansionsOf, expansionSwitch, failExpansionRequests, nameField, recordSavedStates, rowNames } from './utils/expansions'
 import { holdRequests } from './utils/hold-requests'
 import { openQuickActions, quickActionsSheet } from './utils/quick-actions'
+import { settledBackground, YOURS_COLOR } from './utils/settled-background'
 import { expect, test } from './utils/test'
 
 test.use({
@@ -24,6 +25,19 @@ test.describe('adding', () => {
     await expect(nameField(page)).toBeHidden()
     await page.reload()
     await expect(rowNames(page)).toHaveText(['Base game', 'Rivers', 'Landmarks'])
+  })
+
+  test('keeps the Add button yellow while saving', async ({ page }) => {
+    await page.goto('/games/1')
+    const answer = await holdRequests(page, '/api/games/1/expansions')
+    await addExpansion(page, 'Rivers')
+
+    const addButton = page.getByRole('button', { name: 'Add', exact: true })
+    await expect(addButton).toBeDisabled()
+    expect(await settledBackground(addButton)).toBe(YOURS_COLOR)
+
+    answer()
+    await expect(rowNames(page)).toHaveText(['Base game', 'Rivers'])
   })
 
   test('shows an inline error for an empty or taken name', async ({ page, request }) => {
@@ -155,6 +169,19 @@ test.describe('renaming', () => {
     await expect(rowNames(page)).toHaveText(['Base game', 'LANDMARKS', 'Rivers'])
     await page.reload()
     await expect(rowNames(page)).toHaveText(['Base game', 'LANDMARKS', 'Rivers'])
+  })
+
+  test('keeps the Save button yellow while saving', async ({ page }) => {
+    const answer = await holdRequests(page, '/api/games/1/expansions/*')
+    await nameField(page).fill('Sights')
+    const saveButton = page.getByRole('button', { name: 'Save' })
+    await saveButton.click()
+
+    await expect(saveButton).toBeDisabled()
+    expect(await settledBackground(saveButton)).toBe(YOURS_COLOR)
+
+    answer()
+    await expect(rowNames(page)).toHaveText(['Base game', 'Sights', 'Rivers'])
   })
 
   test('shows an inline error for an empty name, or one of another Expansion', async ({ page }) => {

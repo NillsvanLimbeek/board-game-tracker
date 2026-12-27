@@ -1,6 +1,7 @@
 import { createSection, scrollToSection, sectionChips, sectionsOf, startCondensedRules } from './utils/condensed-rules'
 import { holdRequests } from './utils/hold-requests'
 import { caretAboveToolbar, failSaving, formattingButton, headingField, leaveQuestion, openKeyboard, saveButton, shownText, textField } from './utils/section-editor'
+import { settledBackground, YOURS_COLOR } from './utils/settled-background'
 import { expect, test } from './utils/test'
 
 test.use({
@@ -98,6 +99,20 @@ test.describe('editing a Section', () => {
     await expect(page).toHaveURL('/games/1/condensed-rules')
     await expect(sectionChips(page)).toHaveText(['Getting ready'])
     await expect(page.getByTestId('section-text')).toHaveText('Shuffle.')
+  })
+
+  test('keeps the Save button yellow while saving', async ({ page, request }) => {
+    await createSection(request, 1, { heading: 'Setup', text: '' })
+    await page.goto('/games/1/condensed-rules/1')
+    const answer = await holdRequests(page, '/api/games/*/sections/*')
+    await headingField(page).fill('Getting ready')
+    await saveButton(page).click()
+
+    await expect(saveButton(page)).toBeDisabled()
+    expect(await settledBackground(saveButton(page))).toBe(YOURS_COLOR)
+
+    answer()
+    await expect(sectionChips(page)).toHaveText(['Getting ready'])
   })
 
   test('opens from "Add text" on a Section without text', async ({ page, request }) => {
