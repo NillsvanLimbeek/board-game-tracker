@@ -20,7 +20,6 @@ defineExpose({
   <UFormField
     name="heading"
     eager-validation
-    :ui="{ label: 'label text-muted' }"
   >
     <template #label>
       Heading
@@ -35,7 +34,7 @@ defineExpose({
       placeholder="e.g. Battle"
       size="xl"
       variant="none"
-      :ui="{ base: 'rounded-2xl bg-card py-4 font-semibold ring-2 ring-transparent focus-visible:ring-yours aria-invalid:ring-error' }"
+      :ui="{ base: 'font-semibold' }"
       class="w-full scroll-mt-32"
     />
     <template #error="{ error }">

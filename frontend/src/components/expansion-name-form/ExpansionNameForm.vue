@@ -74,7 +74,6 @@ async function onSubmit({ data }: FormSubmitEvent<CreateExpansionRequest>): Prom
       label="Expansion name"
       name="name"
       eager-validation
-      :ui="{ label: 'label uppercase text-muted' }"
     >
       <UInput
         ref="input"
@@ -82,7 +81,7 @@ async function onSubmit({ data }: FormSubmitEvent<CreateExpansionRequest>): Prom
         autocomplete="off"
         size="xl"
         variant="none"
-        :ui="{ base: 'rounded-xl bg-bg py-3 ring-2 ring-transparent focus-visible:ring-yours aria-invalid:ring-error' }"
+        :ui="{ base: 'rounded-xl bg-bg py-3' }"
         class="w-full"
       />
     </UFormField>

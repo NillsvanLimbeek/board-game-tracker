@@ -36,10 +36,6 @@ const GameFormSchema = v.object({
 
 type GameFormState = v.InferInput<typeof GameFormSchema>
 
-// Card-coloured fields with the "yours" yellow ring while focused, as in the design,
-// and the error ring while invalid. Used with variant="none", which brings no ring of its own.
-const inputUi = { base: 'rounded-2xl bg-card py-4 ring-2 ring-transparent focus-visible:ring-yours aria-invalid:ring-error' }
-
 const state = reactive<GameFormState>({
   name: props.editedGame?.name ?? '',
   difficulty: props.editedGame?.difficulty?.toString() ?? '',
@@ -112,13 +108,11 @@ async function onSubmit(event: FormSubmitEvent<v.InferOutput<typeof GameFormSche
           label="Name"
           name="name"
           eager-validation
-          :ui="{ label: 'label uppercase text-muted' }"
         >
           <UInput
             v-model="state.name"
             autocomplete="off"
             size="xl"
-            :ui="inputUi"
             variant="none"
             class="w-full"
           />
@@ -134,14 +128,12 @@ async function onSubmit(event: FormSubmitEvent<v.InferOutput<typeof GameFormSche
           label="Difficulty"
           name="difficulty"
           help="1 is light, 5 is heavy. Decimals are fine."
-          :ui="{ label: 'label uppercase text-muted' }"
         >
           <UInput
             v-model="state.difficulty"
             inputmode="decimal"
             autocomplete="off"
             size="xl"
-            :ui="inputUi"
             variant="none"
             class="w-full"
           >
@@ -154,7 +146,6 @@ async function onSubmit(event: FormSubmitEvent<v.InferOutput<typeof GameFormSche
         <UFormField
           label="Tags"
           name="tags"
-          :ui="{ label: 'label uppercase text-muted' }"
         >
           <TagSelect
             ref="tagSelect"
