@@ -57,11 +57,16 @@ function listComponents(): ListedComponent[] {
         path: `frontend/${path}`,
         usedIn: sources
           .filter(other => other.path !== path && uses(other.source, name))
-          .map(other => other.path.startsWith(`${COMPONENTS_DIR}/`)
-            ? basename(other.path, '.vue')
-            : other.path.replace('src/', '')),
+          .map(other => userName(other.path)),
       }
     })
+}
+
+function userName(path: string): string {
+  if (path.startsWith(`${COMPONENTS_DIR}/`))
+    return basename(path, '.vue')
+
+  return path.replace('src/', '')
 }
 
 function namesOnMain(): Set<string> {
