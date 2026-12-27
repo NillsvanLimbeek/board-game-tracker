@@ -101,13 +101,12 @@ async function onSubmit({ data }: FormSubmitEvent<CreateExpansionRequest>): Prom
       >
         Cancel
       </BaseGhostButton>
-      <BasePrimaryButton
+      <BaseCompactButton
         type="submit"
+        :label="submitLabel"
+        color="yours"
         :disabled="loading"
-        class="rounded-xl px-5 py-2 text-lg"
-      >
-        {{ submitLabel }}
-      </BasePrimaryButton>
+      />
     </div>
   </UForm>
 </template>

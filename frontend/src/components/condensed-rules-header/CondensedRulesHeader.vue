@@ -53,10 +53,14 @@ const subtitle = computed(() => {
     >
       {{ game.name }}
     </p>
-    <AddSectionButton
+    <BaseCompactButton
       v-if="game.sections.length > 0"
       :to="`/games/${game.id}/condensed-rules/new`"
-      :short="titleIsHidden"
+      aria-label="Add section"
+      :label="titleIsHidden ? 'Add' : 'Add section'"
+      icon="i-lucide-plus"
+      color="game"
+      class="ml-auto"
     />
   </div>
   <header class="px-5 pt-1 pb-4">
