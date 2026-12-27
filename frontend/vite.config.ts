@@ -60,7 +60,8 @@ export default defineConfig({
     vueDevTools(),
     // The Worker lives in ../backend; this plugin runs it alongside the SPA in dev
     // and builds both into a single deployable Worker.
-    cloudflare({
+    // Left out of the unit tests: it opens a debug port, which clashes with a dev server or e2e run.
+    !process.env.VITEST && cloudflare({
       configPath: '../backend/wrangler.jsonc',
       // Share the local D1 database with wrangler and drizzle-kit run from ../backend.
       persistState: { path: `../backend/${e2eStateDir ?? '.wrangler/state'}` },
