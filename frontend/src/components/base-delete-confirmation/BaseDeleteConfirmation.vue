@@ -40,28 +40,22 @@ const emit = defineEmits<{
         This can't be undone.
       </p>
     </div>
-    <UButton
-      block
-      size="xl"
-      color="neutral"
+    <BaseActionButton
+      kind="solid-danger"
       :loading="deleting"
       :aria-busy="deleting"
-      class="justify-center gap-3 rounded-2xl bg-stamp py-4 text-lg font-semibold text-bg hover:bg-stamp/90 disabled:bg-stamp"
+      class="justify-center gap-3"
       :ui="{ leadingIcon: 'size-5' }"
       @click="emit('confirm')"
     >
       {{ confirmLabel }}
-    </UButton>
-    <UButton
-      block
-      size="xl"
-      color="neutral"
-      variant="soft"
+    </BaseActionButton>
+    <BaseActionButton
       :disabled="deleting"
-      class="justify-center rounded-2xl bg-raised py-4 text-lg font-semibold text-text hover:bg-card"
+      class="justify-center"
       @click="emit('cancel')"
     >
       Cancel
-    </UButton>
+    </BaseActionButton>
   </div>
 </template>

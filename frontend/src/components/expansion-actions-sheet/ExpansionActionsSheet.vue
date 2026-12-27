@@ -34,6 +34,7 @@ const { mutateAsync: deleteExpansion } = useDeleteExpansionMutation()
     <template #actions="{ item }">
       <BaseActionButton
         icon="i-lucide-pencil"
+        class="justify-start"
         @click="emit('rename', item)"
       >
         Rename

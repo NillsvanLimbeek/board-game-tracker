@@ -37,6 +37,7 @@ function editGame(id: number): void {
     <template #actions="{ item }">
       <BaseActionButton
         icon="i-lucide-pencil"
+        class="justify-start"
         @click="editGame(item.id)"
       >
         Edit game
