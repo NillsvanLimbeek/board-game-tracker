@@ -10,7 +10,7 @@
     "preview": "pnpm build-only && vite preview",
     "deploy": "pnpm build && wrangler deploy",
     "components": "node scripts/list-components.ts",
-    "type-check": "vue-tsc --build",
+    "type-check": "vue-tsc --build && node scripts/check-component-types.ts",
     "test:unit": "vitest",
     "test:e2e": "playwright test"
   },
