@@ -14,16 +14,13 @@ const emit = defineEmits<{
 
 <template>
   <header class="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 border-b border-raised px-5 pt-6 pb-3">
-    <UButton
-      size="xl"
-      color="neutral"
-      variant="ghost"
+    <BaseGhostButton
       :disabled="saving"
-      class="-ml-3 rounded-2xl px-3 text-base font-semibold text-text hover:bg-card"
+      class="-ml-3"
       @click="emit('cancel')"
     >
       Cancel
-    </UButton>
+    </BaseGhostButton>
     <div class="text-center">
       <p class="truncate text-sm text-muted">
         {{ gameName }}

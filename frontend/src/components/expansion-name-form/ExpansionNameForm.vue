@@ -94,16 +94,13 @@ async function onSubmit({ data }: FormSubmitEvent<CreateExpansionRequest>): Prom
       {{ saveFailedMessage }}
     </p>
     <div class="mt-4 flex justify-end gap-2">
-      <UButton
-        size="xl"
-        color="neutral"
-        variant="ghost"
+      <BaseGhostButton
         :disabled="loading"
-        class="rounded-xl font-semibold text-text hover:bg-raised"
+        class="hover:bg-raised"
         @click="emit('cancel')"
       >
         Cancel
-      </UButton>
+      </BaseGhostButton>
       <BasePrimaryButton
         type="submit"
         :disabled="loading"

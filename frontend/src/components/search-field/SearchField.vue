@@ -33,13 +33,11 @@ defineExpose({
         leadingIcon: 'size-6 text-yours',
       }"
     />
-    <UButton
-      color="neutral"
-      variant="ghost"
-      class="-mr-3 shrink-0 rounded-xl px-3 py-3 text-base font-semibold text-text hover:bg-card"
+    <BaseGhostButton
+      class="-mr-3 shrink-0 py-3"
       @click="emit('cancel')"
     >
       Cancel
-    </UButton>
+    </BaseGhostButton>
   </div>
 </template>
