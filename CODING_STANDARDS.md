@@ -86,11 +86,11 @@ Everything else stays inline, including a single use of another component with f
 
 When you hand over finished work, run `pnpm components --new`, which lists the components added since `main`. Give the user an entry for each under _New components_, so they can judge it without reading the code:
 
-> **`BaseGhostButton`** (`frontend/src/components/base-ghost-button/BaseGhostButton.vue`): text button without a background until hover.
-> **Used in:** `BaseGameMessage`, `ExpansionNameForm`, `SearchField`, `SectionEditorHeader`
-> **Closest:** `BasePrimaryButton` (`frontend/src/components/base-primary-button/BasePrimaryButton.vue`), a filled yellow button. Not extended because the variant, the font and every colour class differ.
+> **`BaseExample`** (`frontend/src/components/base-example/BaseExample.vue`): what it renders, in one line.
+> **Used in:** `FirstUser`, `SecondUser`
+> **Closest:** `BaseSimilar` (`frontend/src/components/base-similar/BaseSimilar.vue`), what that one renders. Not extended because of these differences.
 
-Buttons show the aim: a small set of base buttons, one per look, each taking its label and icon from the call site.
+Buttons show the aim: a small set of base buttons, one per shape (size, padding and font), each taking its label and icon from the call site. A difference in colour or emphasis is a small prop on the base, such as `kind` on `BaseActionButton`.
 
 ```vue
 <BasePrimaryButton label="Add a game" icon="i-lucide-plus" to="/games/new" />
