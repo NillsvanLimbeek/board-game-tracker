@@ -10,7 +10,7 @@ Land a PR and leave the clone on an up-to-date `main`. Invoking this is the user
 
 This machine also has a work account in `gh`. Run `gh auth status --active`, and if it isn't `NillsvanLimbeek`, run `gh auth switch --hostname github.com --user NillsvanLimbeek`.
 
-Take the PR the user named, otherwise the one for the current branch. If neither gives a PR, list the open ones and end here.
+Take the PR the user named, otherwise the one for the current branch. If neither gives a PR, list the open ones and end here. With several PRs, take each through steps 2 to 4 before starting the next, so every one is tested against the `main` the previous one left.
 
 ```sh
 git fetch origin
@@ -21,12 +21,25 @@ Remember `headRefOid` as the **reviewed tip**: the exact commit that gets merged
 
 ## 2. Merge
 
-Merge only when all of these hold. Otherwise stop with nothing changed, and report which one failed:
+Merge only when all of these hold. Otherwise leave this PR as it is, and report which one failed:
 
 - The PR is open, not a draft, targets `main`, and has no conflicts. `mergeable: UNKNOWN` means GitHub is still working it out, so ask again.
 - The local branch, if there is one, points at the reviewed tip. Extra local commits are work the PR would miss.
 - `git status` is clean, or the current branch is `main`. Changes on another branch may belong to the PR.
 - Every check passed. Wait for running ones with `gh pr checks <n> --watch`, in the background. A docs-only PR runs only Lint.
+- The PR passes **combined** with the current `main`. Its own checks ran against `main` as it was then, so they stay green when a later merge breaks them, such as a new lint rule. After a `git fetch origin`, `git merge-base --is-ancestor origin/main <reviewed tip>` succeeding means the branch already contains `main`, and its checks cover this. Otherwise test it in a temporary worktree, which can run while CI does:
+
+```sh
+dir="$(mktemp -d)/combined"
+git worktree add --detach "$dir" <reviewed tip>
+(cd "$dir" && git rebase origin/main && pnpm install --frozen-lockfile --prefer-offline && .githooks/pre-push)
+echo "combined: exit $?"
+git worktree remove --force "$dir"
+```
+
+When only the combined test fails, name the PR on `main` that caused it and propose a fix. Pushing one needs the user's go-ahead, since it adds code they haven't reviewed. The fix makes a new reviewed tip, so check every condition again.
+
+Once they all hold, merge:
 
 ```sh
 gh pr merge <n> --rebase --match-head-commit <reviewed tip>
@@ -68,4 +81,4 @@ Done when `git branch -a --list '*<branch>'` shows only copies you kept on purpo
 
 ## 5. Report
 
-Give the PR's title and URL, the commit `main` is now on, which branches were deleted or kept and why, and any PRs you retargeted. If other open PRs now conflict with `main`, name them.
+Give the PR's title and URL, the commit `main` is now on, which branches were deleted or kept and why, and any PRs you retargeted. Say whether the combined test ran; it leaves e2e to the CI run on `main`. If other open PRs now conflict with `main`, name them.
