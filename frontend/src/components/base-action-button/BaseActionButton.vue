@@ -1,9 +1,28 @@
 <script setup lang="ts">
+import { computed } from 'vue'
+
 interface Props {
-  icon: string
+  icon?: string
+  kind?: 'neutral' | 'danger' | 'solid-danger'
 }
 
-defineProps<Props>()
+const { kind = 'neutral' } = defineProps<Props>()
+
+const variant = computed(() => {
+  if (kind === 'danger')
+    return 'outline'
+  if (kind === 'solid-danger')
+    return 'solid'
+
+  return 'soft'
+})
+
+const ui = computed(() => {
+  if (kind === 'neutral')
+    return { leadingIcon: 'text-muted' }
+
+  return undefined
+})
 </script>
 
 <template>
@@ -12,9 +31,14 @@ defineProps<Props>()
     :icon="icon"
     size="xl"
     color="neutral"
-    variant="soft"
-    class="justify-start gap-4 rounded-2xl bg-raised px-5 py-4 text-lg font-semibold text-text hover:bg-card"
-    :ui="{ leadingIcon: 'text-muted' }"
+    :variant="variant"
+    class="gap-4 rounded-2xl px-5 py-4 text-lg font-semibold"
+    :class="{
+      'bg-raised text-text hover:bg-card': kind === 'neutral',
+      'bg-transparent text-stamp ring-2 ring-stamp/30 hover:bg-stamp/10': kind === 'danger',
+      'bg-stamp text-bg hover:bg-stamp/90 disabled:bg-stamp': kind === 'solid-danger',
+    }"
+    :ui="ui"
   >
     <slot />
   </UButton>

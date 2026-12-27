@@ -130,13 +130,14 @@ function ignoreClickAfterSwipe(event: MouseEvent): void {
             name="actions"
             :item="shownItem"
           />
-          <BaseDangerButton
+          <BaseActionButton
+            kind="danger"
             icon="i-lucide-trash-2"
             class="justify-start"
             @click="confirmingDelete = true"
           >
             {{ deleteLabel }}
-          </BaseDangerButton>
+          </BaseActionButton>
         </div>
         <BaseDeleteConfirmation
           :name="shownItem.name"

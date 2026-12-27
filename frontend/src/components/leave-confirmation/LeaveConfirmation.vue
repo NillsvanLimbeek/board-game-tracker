@@ -45,12 +45,13 @@ const emit = defineEmits<{
         class="justify-center"
         @click="emit('stay')"
       />
-      <BaseDangerButton
+      <BaseActionButton
+        kind="danger"
         class="justify-center"
         @click="emit('discard')"
       >
         Discard changes
-      </BaseDangerButton>
+      </BaseActionButton>
     </div>
   </BaseSheet>
 </template>

@@ -86,9 +86,9 @@ Everything else stays inline, including a single use of another component with f
 
 When you hand over finished work, run `pnpm components --new`, which lists the components added since `main`. Give the user an entry for each under _New components_, so they can judge it without reading the code:
 
-> **`BaseSolidDangerButton`** (`frontend/src/components/base-solid-danger-button/BaseSolidDangerButton.vue`): filled red button for confirming something destructive.
-> **Used in:** `SaveFailedBanner`, `BaseDeleteConfirmation`
-> **Closest:** `BaseDangerButton` (`frontend/src/components/base-danger-button/BaseDangerButton.vue`), an outlined red button. Not extended because every colour class differs.
+> **`BaseGhostButton`** (`frontend/src/components/base-ghost-button/BaseGhostButton.vue`): text button without a background until hover.
+> **Used in:** `BaseGameMessage`, `ExpansionNameForm`, `SearchField`, `SectionEditorHeader`
+> **Closest:** `BasePrimaryButton` (`frontend/src/components/base-primary-button/BasePrimaryButton.vue`), a filled yellow button. Not extended because the variant, the font and every colour class differ.
 
 Buttons show the aim: a small set of base buttons, one per look, each taking its label and icon from the call site.
 
