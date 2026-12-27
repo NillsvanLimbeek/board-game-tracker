@@ -43,7 +43,6 @@ const subtitle = computed(() => {
     <BaseIconButton
       aria-label="Back"
       icon="i-lucide-chevron-left"
-      class="bg-raised hover:bg-card"
       @click="emit('back')"
     />
     <p

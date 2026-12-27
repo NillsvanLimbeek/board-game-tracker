@@ -57,14 +57,11 @@ function hideKeyboard(): void {
         separator: 'mx-1 h-6 self-center w-px bg-text/20',
       }"
     />
-    <UButton
+    <BaseIconButton
       v-if="keyboardOpen"
+      ghost
       aria-label="Hide keyboard"
       icon="i-lucide-chevron-down"
-      size="xl"
-      color="neutral"
-      variant="ghost"
-      class="size-11 justify-center rounded-xl text-muted"
       @click="hideKeyboard"
     />
     <p

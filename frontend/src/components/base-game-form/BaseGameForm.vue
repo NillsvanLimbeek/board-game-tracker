@@ -99,7 +99,7 @@ async function onSubmit(event: FormSubmitEvent<v.InferOutput<typeof GameFormSche
         aria-label="Close"
         :disabled="loading"
         icon="i-lucide-x"
-        class="mb-6 bg-raised hover:bg-card"
+        class="mb-6"
         @click="emit('close')"
       />
 

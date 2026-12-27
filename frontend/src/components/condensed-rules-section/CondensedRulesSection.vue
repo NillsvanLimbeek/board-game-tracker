@@ -22,13 +22,13 @@ defineProps<Props>()
       >
         {{ section.heading }}
       </h2>
-      <UButton
+      <BaseIconButton
+        ghost
         :to="editPath"
         :aria-label="`Edit ${section.heading}`"
         icon="i-lucide-pencil"
-        color="neutral"
-        variant="ghost"
-        class="-my-1.5 size-11 shrink-0 justify-center rounded-xl text-muted/70 hover:bg-card"
+        size="md"
+        class="-my-1.5 text-muted/70"
       />
     </div>
     <SectionText
