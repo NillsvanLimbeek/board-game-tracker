@@ -44,6 +44,8 @@ export const sections = sqliteTable('sections', {
   gameId: int('game_id').notNull().references(() => games.id, { onDelete: 'cascade' }),
   heading: text().notNull(),
   text: text().notNull().default(''),
+  expansionId: int('expansion_id').references(() => expansions.id, { onDelete: 'cascade' }),
 }, table => [
   index('sections_game_id').on(table.gameId),
+  index('sections_expansion_id').on(table.expansionId),
 ])

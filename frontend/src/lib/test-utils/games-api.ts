@@ -4,7 +4,7 @@ import { jsonResponse } from './fetch'
 
 export interface LibraryGame extends CreateGameRequest {
   expansions?: string[]
-  sections?: Pick<Section, 'heading' | 'text'>[]
+  sections?: (Pick<Section, 'heading' | 'text'> & { expansion?: string })[]
 }
 
 function isTaken(games: Game[], name: string): boolean {
@@ -40,6 +40,7 @@ export function stubGamesApi(fetchMock: Mock<typeof fetch>, library: (string | L
   }
 
   function add({ name, minPlayers = null, maxPlayers = null, difficulty = null, tags = [], expansions = [], sections = [] }: LibraryGame): Game {
+    const addedExpansions = expansions.map(name => ({ id: ++lastExpansionId, name, active: true }))
     const game = {
       id: ++lastId,
       name,
@@ -47,8 +48,12 @@ export function stubGamesApi(fetchMock: Mock<typeof fetch>, library: (string | L
       maxPlayers,
       difficulty,
       tags: tags.map(tagNamed),
-      expansions: expansions.map(name => ({ id: ++lastExpansionId, name, active: true })),
-      sections: sections.map(section => ({ id: ++lastSectionId, ...section })),
+      expansions: addedExpansions,
+      sections: sections.map(({ expansion, ...section }) => ({
+        id: ++lastSectionId,
+        ...section,
+        expansionId: addedExpansions.find(({ name }) => name === expansion)?.id ?? null,
+      })),
     }
     games.push(game)
     return game

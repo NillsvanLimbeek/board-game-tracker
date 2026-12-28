@@ -11,13 +11,16 @@ export async function startCondensedRules(request: APIRequestContext, gameId: nu
 }
 
 export const INVALID_SECTIONS = [
-  { text: 'Deal 5 cards.' },
-  { heading: '  ', text: 'Deal 5 cards.' },
-  { heading: 'Setup' },
+  { text: 'Deal 5 cards.', expansionId: null },
+  { heading: '  ', text: 'Deal 5 cards.', expansionId: null },
+  { heading: 'Setup', expansionId: null },
+  { heading: 'Setup', text: '' },
 ]
 
-export async function createSection(request: APIRequestContext, gameId: number, section: SectionRequest): Promise<Section> {
-  const response = await request.post(`/api/games/${gameId}/sections`, { data: section })
+export async function createSection(request: APIRequestContext, gameId: number, section: Pick<SectionRequest, 'heading'> & Partial<SectionRequest>): Promise<Section> {
+  const response = await request.post(`/api/games/${gameId}/sections`, {
+    data: { text: '', expansionId: null, ...section },
+  })
   expect(response.status()).toBe(201)
   return response.json()
 }

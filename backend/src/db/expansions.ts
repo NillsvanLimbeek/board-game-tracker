@@ -17,6 +17,13 @@ export async function expansionsOfGame(db: DrizzleD1Database, gameId: number): P
     .orderBy(expansions.id)
 }
 
+export async function hasExpansion(db: DrizzleD1Database, gameId: number, id: number): Promise<boolean> {
+  const found = await db.select({ id: expansions.id })
+    .from(expansions)
+    .where(isExpansionOfGame(gameId, id))
+  return found.length > 0
+}
+
 export function isExpansionOfGame(gameId: number, id: number): SQL | undefined {
   return and(eq(expansions.id, id), eq(expansions.gameId, gameId))
 }
