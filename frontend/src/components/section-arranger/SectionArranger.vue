@@ -156,7 +156,7 @@ async function onSubmit(): Promise<void> {
           <SectionArrangerRow
             v-for="section in sections"
             :key="section.id"
-            :heading="section.heading"
+            :section="section"
             :dragged="section.id === draggedId"
             @move="(step, handle) => move(section, step, handle)"
           />
