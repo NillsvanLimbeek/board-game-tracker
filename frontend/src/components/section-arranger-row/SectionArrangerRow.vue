@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import type { Section } from 'contracts'
+import type { Expansion, Section } from 'contracts'
 import { computed } from 'vue'
 import { sectionContentsLabel } from '@/lib/utils/sections'
 
 interface Props {
   section: Section
+  expansion?: Expansion
   dragged: boolean
 }
 
@@ -14,7 +15,14 @@ const emit = defineEmits<{
   move: [step: -1 | 1, handle: HTMLElement]
 }>()
 
-const contents = computed(() => sectionContentsLabel(props.section))
+const hidden = computed(() => props.expansion?.active === false)
+
+const contents = computed(() => {
+  if (hidden.value)
+    return `Hidden · ${props.expansion?.name} is off`
+
+  return sectionContentsLabel(props.section)
+})
 </script>
 
 <template>
@@ -26,8 +34,11 @@ const contents = computed(() => sectionContentsLabel(props.section))
     }"
   >
     <div
-      class="flex min-h-18 items-center rounded-2xl bg-card pr-5 group-[.is-lifted]:-rotate-2 group-[.is-lifted]:bg-raised group-[.is-lifted]:shadow-2xl group-[.is-lifted]:ring-2 group-[.is-lifted]:ring-game"
-      :class="{ 'opacity-0': dragged }"
+      class="flex min-h-18 items-center rounded-2xl bg-card pr-5 group-[.is-lifted]:-rotate-2 group-[.is-lifted]:opacity-100 group-[.is-lifted]:bg-raised group-[.is-lifted]:shadow-2xl group-[.is-lifted]:ring-2 group-[.is-lifted]:ring-game"
+      :class="{
+        'opacity-0': dragged,
+        'opacity-50': hidden && !dragged,
+      }"
     >
       <button
         type="button"
@@ -43,16 +54,29 @@ const contents = computed(() => sectionContentsLabel(props.section))
         />
       </button>
       <div class="min-w-0 flex-1 py-3">
-        <p
-          data-testid="section-heading"
-          class="font-medium wrap-break-word"
-        >
-          {{ section.heading }}
-        </p>
+        <div class="flex items-center gap-3">
+          <p
+            data-testid="section-heading"
+            class="min-w-0 flex-1 font-medium wrap-break-word"
+          >
+            {{ section.heading }}
+          </p>
+          <BasePill
+            v-if="expansion && !hidden"
+            kind="expansion"
+            :label="expansion.name"
+            class="max-w-1/2"
+          />
+        </div>
         <p
           data-testid="section-contents"
-          class="text-sm text-muted group-[.is-lifted]:hidden"
+          class="text-sm wrap-break-word text-muted group-[.is-lifted]:hidden"
         >
+          <UIcon
+            v-if="hidden"
+            name="i-lucide-eye-off"
+            class="mr-1 inline-block size-4 align-text-bottom"
+          />
           {{ contents }}
         </p>
         <p

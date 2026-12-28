@@ -6,6 +6,7 @@ import { nextTick, ref, useTemplateRef } from 'vue'
 import { useOrderSectionsMutation } from '@/api/condensed-rules'
 import { useUnsavedChanges } from '@/composables/use-unsaved-changes'
 import { LIFTED_ROW_CLASS } from '@/lib/constants/arrange-sections'
+import { expansionOf } from '@/lib/utils/expansions'
 
 interface Props {
   game: Game
@@ -157,6 +158,7 @@ async function onSubmit(): Promise<void> {
             v-for="section in sections"
             :key="section.id"
             :section="section"
+            :expansion="expansionOf(game, section)"
             :dragged="section.id === draggedId"
             @move="(step, handle) => move(section, step, handle)"
           />
