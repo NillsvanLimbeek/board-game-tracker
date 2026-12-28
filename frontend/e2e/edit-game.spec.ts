@@ -12,6 +12,8 @@ test.describe('PUT /api/games/:id', () => {
     const response = await request.put('/api/games/2', {
       data: {
         name: '  Cascadia Landmarks ',
+        minPlayers: null,
+        maxPlayers: null,
         difficulty: 1.85,
         tags: ['Tiles', 'Solo'],
       },
@@ -22,6 +24,8 @@ test.describe('PUT /api/games/:id', () => {
     expect(updated).toEqual({
       id: 2,
       name: 'Cascadia Landmarks',
+      minPlayers: null,
+      maxPlayers: null,
       difficulty: 1.85,
       tags: [
         {
@@ -40,6 +44,8 @@ test.describe('PUT /api/games/:id', () => {
       {
         id: 1,
         name: 'Brass',
+        minPlayers: null,
+        maxPlayers: null,
         difficulty: null,
         tags: [],
         expansions: [],
@@ -59,6 +65,8 @@ test.describe('PUT /api/games/:id', () => {
     const response = await request.put('/api/games/3', {
       data: {
         name: 'Hanabi',
+        minPlayers: null,
+        maxPlayers: null,
         difficulty: null,
         tags: [],
       },
@@ -67,6 +75,8 @@ test.describe('PUT /api/games/:id', () => {
     expect(await response.json()).toEqual({
       id: 3,
       name: 'Hanabi',
+      minPlayers: null,
+      maxPlayers: null,
       difficulty: null,
       tags: [],
       expansions: [],
@@ -87,6 +97,8 @@ test.describe('PUT /api/games/:id', () => {
     await request.put('/api/games/4', {
       data: {
         name: 'Spirit Island',
+        minPlayers: null,
+        maxPlayers: null,
         difficulty: null,
         tags: ['CO-OP', 'Campaign'],
       },
@@ -94,6 +106,8 @@ test.describe('PUT /api/games/:id', () => {
     await request.put('/api/games/1', {
       data: {
         name: 'Brass',
+        minPlayers: null,
+        maxPlayers: null,
         difficulty: null,
         tags: ['SOLO'],
       },
@@ -111,6 +125,8 @@ test.describe('PUT /api/games/:id', () => {
     const response = await request.put('/api/games/2', {
       data: {
         name: 'CASCADIA',
+        minPlayers: null,
+        maxPlayers: null,
         difficulty: null,
         tags: [],
       },
@@ -124,6 +140,8 @@ test.describe('PUT /api/games/:id', () => {
     const response = await request.put('/api/games/2', {
       data: {
         name: 'BRASS',
+        minPlayers: null,
+        maxPlayers: null,
         difficulty: 3,
         tags: ['Solo'],
       },
@@ -144,6 +162,8 @@ test.describe('PUT /api/games/:id', () => {
       const response = await request.put(`/api/games/${id}`, {
         data: {
           name: 'Wingspan',
+          minPlayers: null,
+          maxPlayers: null,
           difficulty: null,
           tags: ['Birds'],
         },
@@ -163,16 +183,54 @@ test.describe('PUT /api/games/:id', () => {
   for (const [description, data] of [
     [
       'a blank name',
-      { name: '   ', difficulty: null, tags: [] },
+      {
+        name: '   ',
+        minPlayers: null,
+        maxPlayers: null,
+        difficulty: null,
+        tags: [],
+      },
     ],
     [
       'a Difficulty above 5',
-      { name: 'Cascadia', difficulty: 5.5, tags: [] },
+      {
+        name: 'Cascadia',
+        minPlayers: null,
+        maxPlayers: null,
+        difficulty: 5.5,
+        tags: [],
+      },
+    ],
+    [
+      'a maximum below the minimum',
+      {
+        name: 'Cascadia',
+        minPlayers: 4,
+        maxPlayers: 2,
+        difficulty: null,
+        tags: [],
+      },
+    ],
+    [
+      'only one end of the player count',
+      {
+        name: 'Cascadia',
+        minPlayers: null,
+        maxPlayers: 4,
+        difficulty: null,
+        tags: [],
+      },
+    ],
+    [
+      'a body without the player count',
+      { name: 'Cascadia', difficulty: null, tags: [] },
     ],
     [
       'a blank Tag',
       {
         name: 'Cascadia',
+        minPlayers: null,
+        maxPlayers: null,
         difficulty: null,
         tags: ['  '],
       },
@@ -216,6 +274,32 @@ test.describe('edit page', () => {
 
     await page.getByRole('link', { name: 'Azul' }).click()
     await expect(page.getByText('Difficulty 1.8')).toBeVisible()
+  })
+
+  test('changes a player count and clears it again', async ({ page, request }) => {
+    await createGame(request, {
+      name: 'Hanabi',
+      minPlayers: 2,
+      maxPlayers: 5,
+      difficulty: 1.7,
+    })
+    await page.goto('/games/3')
+    await expect(page.getByTestId('banner-subtitle')).toHaveText('2–5 players · Difficulty 1.7')
+
+    await page.getByRole('link', { name: 'Edit game' }).click()
+    await page.getByLabel('Maximum players').fill('2')
+    await page.getByRole('button', { name: 'Save' }).click()
+    await expect(page.getByTestId('banner-subtitle')).toHaveText('2 players · Difficulty 1.7')
+    await page.reload()
+    await expect(page.getByTestId('banner-subtitle')).toHaveText('2 players · Difficulty 1.7')
+
+    await page.getByRole('link', { name: 'Edit game' }).click()
+    await page.getByLabel('Minimum players').fill('')
+    await page.getByLabel('Maximum players').fill('')
+    await page.getByRole('button', { name: 'Save' }).click()
+    await expect(page.getByTestId('banner-subtitle')).toHaveText('Difficulty 1.7')
+    await page.reload()
+    await expect(page.getByTestId('banner-subtitle')).toHaveText('Difficulty 1.7')
   })
 
   test('leaves neither the edit page nor the open sheet behind in the back history', async ({ page }) => {

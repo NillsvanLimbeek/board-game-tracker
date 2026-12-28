@@ -16,6 +16,8 @@ test.describe('DELETE /api/games/:id', () => {
       {
         id: 2,
         name: 'Cascadia',
+        minPlayers: null,
+        maxPlayers: null,
         difficulty: null,
         tags: [],
         expansions: [],

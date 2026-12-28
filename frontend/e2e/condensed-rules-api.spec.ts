@@ -86,6 +86,8 @@ test('keeps a Game\'s Sections when it is edited, and deletes them along with it
   const updated = await request.put('/api/games/2', {
     data: {
       name: 'Cascadia!',
+      minPlayers: null,
+      maxPlayers: null,
       difficulty: null,
       tags: [],
     },

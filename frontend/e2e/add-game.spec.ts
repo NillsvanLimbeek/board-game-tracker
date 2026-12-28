@@ -39,6 +39,36 @@ test.describe('with Games in the Library', () => {
     expect(games).toContainEqual(expect.objectContaining({ name: 'Wingspan', difficulty: 2.4 }))
   })
 
+  test('adds a Game with a player count, shown on its page', async ({ page }) => {
+    await openAddPage(page)
+
+    await page.getByLabel('Name').fill('Wingspan')
+    await page.getByLabel('Minimum players').fill('1')
+    await page.getByLabel('Maximum players').fill('5')
+    await page.getByRole('button', { name: 'Add to library' }).click()
+    await page.getByRole('button', { name: 'Back to the library' }).click()
+    await page.getByRole('link', { name: 'Wingspan' }).click()
+
+    await expect(page.getByTestId('banner-subtitle')).toHaveText('1–5 players')
+    await page.reload()
+    await expect(page.getByTestId('banner-subtitle')).toHaveText('1–5 players')
+  })
+
+  test('rejects a player count with only a minimum or a maximum below it, without adding the Game', async ({ page, request }) => {
+    await openAddPage(page)
+    const maximumField = page.getByLabel('Maximum players')
+
+    await page.getByLabel('Name').fill('Wingspan')
+    await page.getByLabel('Minimum players').fill('4')
+    await page.getByRole('button', { name: 'Add to library' }).click()
+    await expect(maximumField).toHaveAccessibleDescription('Fill in the maximum too')
+
+    await maximumField.fill('2')
+    await page.getByRole('button', { name: 'Add to library' }).click()
+    await expect(maximumField).toHaveAccessibleDescription('Can\'t be below the minimum')
+    expect(await (await request.get('/api/games')).json()).toHaveLength(2)
+  })
+
   test('rejects a Difficulty above 5 without adding the Game', async ({ page, request }) => {
     await openAddPage(page)
 
@@ -87,13 +117,20 @@ test.describe('POST /api/games', () => {
 
   test('creates a Game with a trimmed name and returns it with 201', async ({ request }) => {
     const response = await request.post('/api/games', {
-      data: { name: '  Wingspan  ', difficulty: 2.45 },
+      data: {
+        name: '  Wingspan  ',
+        minPlayers: 1,
+        maxPlayers: 5,
+        difficulty: 2.45,
+      },
     })
 
     expect(response.status()).toBe(201)
     expect(await response.json()).toEqual({
       id: 2,
       name: 'Wingspan',
+      minPlayers: 1,
+      maxPlayers: 5,
       difficulty: 2.45,
       tags: [],
       expansions: [],
@@ -128,6 +165,30 @@ test.describe('POST /api/games', () => {
     [
       'a Difficulty with three decimals',
       { name: 'Wingspan', difficulty: 2.345 },
+    ],
+    [
+      'a maximum below the minimum',
+      { name: 'Wingspan', minPlayers: 4, maxPlayers: 2 },
+    ],
+    [
+      'fewer than 1 player',
+      { name: 'Wingspan', minPlayers: 0, maxPlayers: 4 },
+    ],
+    [
+      'a player count with a decimal',
+      { name: 'Wingspan', minPlayers: 1, maxPlayers: 2.5 },
+    ],
+    [
+      'a player count too large to store exactly',
+      { name: 'Wingspan', minPlayers: 1, maxPlayers: 1e22 },
+    ],
+    [
+      'only a minimum player count',
+      { name: 'Wingspan', minPlayers: 1 },
+    ],
+    [
+      'only a maximum player count',
+      { name: 'Wingspan', maxPlayers: 4 },
     ],
   ] as const) {
     test(`rejects ${description} with 400`, async ({ request }) => {
