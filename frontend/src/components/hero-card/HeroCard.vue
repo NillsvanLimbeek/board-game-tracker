@@ -22,7 +22,7 @@ const openRules = useLinkVia(rulesPath, gamePath)
     class="rounded-3xl border-2 border-game p-5 text-3xl shadow-[0_0_40px_-4px] shadow-game/40 [--coin-top:20%]"
   >
     <template #pills>
-      <BannerPill
+      <BasePill
         label="Last opened"
         kind="status"
       />

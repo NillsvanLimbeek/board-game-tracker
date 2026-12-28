@@ -37,7 +37,7 @@ const subtitle = computed(() => {
       v-if="sortedTags.length"
       #pills
     >
-      <BannerPill
+      <BasePill
         v-for="tag in sortedTags"
         :key="tag.id"
         :label="tag.name"
