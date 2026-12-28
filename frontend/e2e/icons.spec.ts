@@ -78,6 +78,17 @@ test.describe('without the Iconify API', () => {
     expect(requested).toEqual([])
   })
 
+  test('shows the icons for arranging Sections', async ({ page, request }) => {
+    const requested = await blockIconifyApi(page)
+    await startCondensedRules(request, 1, ['Setup', 'End'])
+    await page.goto('/games/1/condensed-rules')
+    await expect(iconIn(page.getByRole('link', { name: 'Arrange sections' }))).toBeVisible()
+    await page.getByRole('link', { name: 'Arrange sections' }).click()
+
+    await expect(iconIn(page.getByRole('main'))).toHaveCount(3)
+    expect(requested).toEqual([])
+  })
+
   test('shows the icons of the quick actions, up to deleting the Game', async ({ page }) => {
     const requested = await blockIconifyApi(page)
     const neverAnswer = (): void => {}

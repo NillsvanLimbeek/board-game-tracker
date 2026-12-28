@@ -1,0 +1,262 @@
+import { arrangedHeadings, centerOf, doneButton, drag, failOrdering, liftedRow, numberedHeadings, recordOrderRequests, sectionHandle, swipeWithoutClick, touch } from './utils/arrange-sections'
+import { pageScrollTop } from './utils/column'
+import { createSection, scrollToSection, sectionChips, sectionsOf, startCondensedRules } from './utils/condensed-rules'
+import { holdRequests } from './utils/hold-requests'
+import { leaveQuestion } from './utils/section-editor'
+import { expect, test } from './utils/test'
+
+test.use({
+  library: ['Wingspan'],
+})
+
+test.describe('with the arrow keys', () => {
+  test('moves a Section, announces its new position, and saves the order on Done', async ({ page, request }) => {
+    await startCondensedRules(request, 1, ['Setup', 'A turn', 'End'])
+    const orderRequests = recordOrderRequests(page)
+    await page.goto('/games/1/condensed-rules')
+    await page.getByRole('link', { name: 'Arrange sections' }).click()
+    await expect(page.getByRole('heading', { name: 'Arrange sections' })).toBeVisible()
+    await expect(arrangedHeadings(page)).toHaveText(['Setup', 'A turn', 'End'])
+
+    await sectionHandle(page, 'Setup').focus()
+    await page.keyboard.press('ArrowDown')
+    await expect(arrangedHeadings(page)).toHaveText(['A turn', 'Setup', 'End'])
+    await expect(page.getByRole('status')).toHaveText('Setup moved to position 2 of 3')
+    await expect(sectionHandle(page, 'Setup')).toBeFocused()
+    await page.keyboard.press('ArrowDown')
+    await page.keyboard.press('ArrowDown')
+    await expect(page.getByRole('status')).toHaveText('Setup moved to position 3 of 3')
+    await sectionHandle(page, 'End').focus()
+    await page.keyboard.press('ArrowUp')
+    await expect(sectionHandle(page, 'End')).toBeFocused()
+    await expect(arrangedHeadings(page)).toHaveText(['End', 'A turn', 'Setup'])
+    expect(orderRequests).toHaveLength(0)
+
+    await doneButton(page).click()
+
+    await expect(page).toHaveURL('/games/1/condensed-rules')
+    await expect(sectionChips(page)).toHaveText(['End', 'A turn', 'Setup'])
+    expect(orderRequests).toHaveLength(1)
+    await page.reload()
+    await expect(sectionChips(page)).toHaveText(['End', 'A turn', 'Setup'])
+    await expect(page.getByRole('heading', { level: 2 })).toHaveText(['End', 'A turn', 'Setup'])
+  })
+})
+
+test.describe('dragging', () => {
+  test('moves a Section by its handle, saying where it goes', async ({ page, request }) => {
+    await startCondensedRules(request, 1, ['Setup', 'A turn', 'End'])
+    await page.goto('/games/1/condensed-rules/arrange')
+
+    const top = await centerOf(sectionHandle(page, 'Setup'))
+    await drag(page, sectionHandle(page, 'End'), await centerOf(sectionHandle(page, 'A turn')))
+    await expect(liftedRow(page)).toContainText('Moving to position 2')
+    await page.mouse.move(top.x, top.y, { steps: 5 })
+    await expect(liftedRow(page)).toContainText('Moving to position 1')
+    await page.mouse.up()
+
+    await expect(liftedRow(page)).toHaveCount(0)
+    await expect(arrangedHeadings(page)).toHaveText(['End', 'Setup', 'A turn'])
+    await doneButton(page).click()
+    await expect(sectionChips(page)).toHaveText(['End', 'Setup', 'A turn'])
+  })
+
+  test('can be followed by the arrow keys', async ({ page, request }) => {
+    await startCondensedRules(request, 1, ['Setup', 'A turn', 'End'])
+    await page.goto('/games/1/condensed-rules/arrange')
+    await drag(page, sectionHandle(page, 'Setup'), await centerOf(sectionHandle(page, 'End')))
+    await expect(liftedRow(page)).toContainText('Moving to position 3')
+    await page.mouse.up()
+    await expect(arrangedHeadings(page)).toHaveText(['A turn', 'End', 'Setup'])
+
+    await sectionHandle(page, 'Setup').focus()
+    await page.keyboard.press('ArrowUp')
+
+    await expect(arrangedHeadings(page)).toHaveText(['A turn', 'Setup', 'End'])
+  })
+
+  test('shows the order it saves after the last Section was dragged away and back', async ({ page, request }) => {
+    await startCondensedRules(request, 1, ['Setup', 'A turn', 'Scoring', 'End'])
+    await page.goto('/games/1/condensed-rules/arrange')
+    const lastPlace = await centerOf(sectionHandle(page, 'End'))
+    await drag(page, sectionHandle(page, 'End'), await centerOf(sectionHandle(page, 'Scoring')))
+    await expect(liftedRow(page)).toContainText('Moving to position 3')
+    await page.mouse.move(lastPlace.x, lastPlace.y, { steps: 5 })
+    await expect(liftedRow(page)).toContainText('Moving to position 4')
+    await page.mouse.up()
+    await expect(liftedRow(page)).toHaveCount(0)
+
+    await drag(page, sectionHandle(page, 'Setup'), lastPlace)
+    await expect(liftedRow(page)).toContainText('Moving to position 4')
+    await page.mouse.up()
+
+    await expect(arrangedHeadings(page)).toHaveText(['A turn', 'Scoring', 'End', 'Setup'])
+    await doneButton(page).click()
+    await expect(sectionChips(page)).toHaveText(['A turn', 'Scoring', 'End', 'Setup'])
+  })
+
+  test('leaves the next tap alone after a swipe within the row', async ({ page, request }) => {
+    await startCondensedRules(request, 1, ['Setup', 'End'])
+    await page.goto('/games/1/condensed-rules/arrange')
+
+    await swipeWithoutClick(sectionHandle(page, 'Setup'))
+    await expect(liftedRow(page)).toHaveCount(0)
+    await doneButton(page).click()
+
+    await expect(page).toHaveURL('/games/1/condensed-rules')
+  })
+
+  test('doesn\'t start from the rest of the row', async ({ page, request }) => {
+    await startCondensedRules(request, 1, ['Setup', 'End'])
+    await page.goto('/games/1/condensed-rules/arrange')
+
+    await drag(page, arrangedHeadings(page).first(), await centerOf(sectionHandle(page, 'End')))
+    await expect(liftedRow(page)).toHaveCount(0)
+    await page.mouse.up()
+
+    await expect(arrangedHeadings(page)).toHaveText(['Setup', 'End'])
+  })
+
+  test('starts right away by touch, while the rest of the row scrolls the page', { tag: '@phone' }, async ({ page, request, browserName }) => {
+    // Playwright can only swipe through Chromium's own protocol.
+    // eslint-disable-next-line playwright/no-skipped-test
+    test.skip(browserName !== 'chromium')
+    await startCondensedRules(request, 1, numberedHeadings(20))
+    await page.goto('/games/1/condensed-rules/arrange')
+    await touch(page, [
+      await centerOf(sectionHandle(page, 'Section 1')),
+      await centerOf(sectionHandle(page, 'Section 2')),
+    ])
+
+    await expect(arrangedHeadings(page).first()).toHaveText('Section 2')
+    expect(await pageScrollTop(page)).toBe(0)
+
+    await touch(page, [
+      { x: 200, y: 500 },
+      { x: 200, y: 200 },
+    ])
+
+    await expect.poll(() => pageScrollTop(page)).toBeGreaterThan(100)
+    await expect(arrangedHeadings(page).first()).toHaveText('Section 2')
+  })
+
+  test('scrolls a long list near its edge', async ({ page, request }) => {
+    await startCondensedRules(request, 1, numberedHeadings(20))
+    await page.goto('/games/1/condensed-rules/arrange')
+
+    const { x } = await centerOf(sectionHandle(page, 'Section 1'))
+    await drag(page, sectionHandle(page, 'Section 1'), { x, y: page.viewportSize()!.height - 20 })
+    await expect(arrangedHeadings(page).filter({ hasText: /^Section 20$/ })).toBeInViewport()
+    await page.mouse.up()
+
+    await expect(arrangedHeadings(page).first()).toHaveText('Section 2')
+  })
+})
+
+test('opens after scrolling too', async ({ page, request }) => {
+  await startCondensedRules(request, 1, numberedHeadings(10))
+  await page.goto('/games/1/condensed-rules')
+  await scrollToSection(page, 'Section 6')
+
+  await expect(page.getByRole('link', { name: 'Arrange sections' })).toBeInViewport({ ratio: 0.99 })
+  await page.getByRole('link', { name: 'Arrange sections' }).click()
+
+  await expect(page).toHaveURL('/games/1/condensed-rules/arrange')
+})
+
+test('opens with a single Section, without the hint', async ({ page, request }) => {
+  await startCondensedRules(request, 1, ['Setup'])
+  await page.goto('/games/1/condensed-rules')
+  await page.getByRole('link', { name: 'Arrange sections' }).click()
+
+  await expect(arrangedHeadings(page)).toHaveText(['Setup'])
+  await expect(page.getByText('drag to reorder')).toBeHidden()
+
+  await createSection(request, 1, { heading: 'End', text: '' })
+  await page.reload()
+  await expect(page.getByText('drag to reorder')).toBeVisible()
+})
+
+test('says so when there\'s nothing to arrange', async ({ page }) => {
+  await page.goto('/games/1/condensed-rules/arrange')
+  await expect(page.getByRole('heading', { name: 'No sections yet' })).toBeVisible()
+
+  await page.goto('/games/99/condensed-rules/arrange')
+  await expect(page.getByRole('heading', { name: 'Game not found' })).toBeVisible()
+})
+
+test.describe('with a new order', () => {
+  test.beforeEach(async ({ page, request }) => {
+    await startCondensedRules(request, 1, ['Setup', 'A turn', 'End'])
+    await page.goto('/games/1/condensed-rules')
+    await page.getByRole('link', { name: 'Arrange sections' }).click()
+    await sectionHandle(page, 'Setup').focus()
+    await page.keyboard.press('ArrowDown')
+    await expect(arrangedHeadings(page)).toHaveText(['A turn', 'Setup', 'End'])
+  })
+
+  test('saves nothing when it was put back', async ({ page }) => {
+    const orderRequests = recordOrderRequests(page)
+    await page.keyboard.press('ArrowUp')
+    await expect(arrangedHeadings(page)).toHaveText(['Setup', 'A turn', 'End'])
+
+    await doneButton(page).click()
+
+    await expect(page).toHaveURL('/games/1/condensed-rules')
+    expect(orderRequests).toHaveLength(0)
+  })
+
+  test('keeps it with an error when saving fails, until trying again works', async ({ page }) => {
+    await failOrdering(page)
+
+    await doneButton(page).click()
+
+    await expect(page.getByRole('alert')).toContainText('Couldn\'t save the order.')
+    await expect(arrangedHeadings(page)).toHaveText(['A turn', 'Setup', 'End'])
+
+    await page.unrouteAll()
+    await page.getByRole('button', { name: 'Try again' }).click()
+    await expect(page).toHaveURL('/games/1/condensed-rules')
+    await expect(sectionChips(page)).toHaveText(['A turn', 'Setup', 'End'])
+  })
+
+  test('asks before leaving, and can keep it or discard it', async ({ page, request }) => {
+    await page.getByRole('button', { name: 'Cancel' }).click()
+    await expect(leaveQuestion(page)).toContainText('Your new order will be lost.')
+    await page.getByRole('button', { name: 'Keep editing' }).click()
+    await expect(leaveQuestion(page)).toBeHidden()
+    await expect(arrangedHeadings(page)).toHaveText(['A turn', 'Setup', 'End'])
+
+    await page.evaluate(() => history.back())
+    await expect(leaveQuestion(page)).toBeVisible()
+    await page.getByRole('button', { name: 'Discard changes' }).click()
+    await expect(page).toHaveURL('/games/1/condensed-rules')
+    await expect(sectionChips(page)).toHaveText(['Setup', 'A turn', 'End'])
+    expect(await sectionsOf(request, 1)).toMatchObject([
+      { heading: 'Setup' },
+      { heading: 'A turn' },
+      { heading: 'End' },
+    ])
+  })
+
+  test('stays until it\'s saved', async ({ page }) => {
+    const answer = await holdRequests(page, '/api/games/*/condensed-rules/order')
+    await doneButton(page).click()
+    await expect(doneButton(page)).toBeDisabled()
+
+    await page.evaluate(() => history.back())
+    await expect(page).toHaveURL('/games/1/condensed-rules/arrange')
+    await expect(leaveQuestion(page)).toBeHidden()
+
+    answer()
+    await expect(sectionChips(page)).toHaveText(['A turn', 'Setup', 'End'])
+  })
+
+  test('puts a Section that was added elsewhere at the end', async ({ page, request }) => {
+    await createSection(request, 1, { heading: 'Scoring', text: '' })
+
+    await doneButton(page).click()
+
+    await expect(sectionChips(page)).toHaveText(['A turn', 'Setup', 'End', 'Scoring'])
+  })
+})
