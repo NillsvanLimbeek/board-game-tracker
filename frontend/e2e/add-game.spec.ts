@@ -1,4 +1,6 @@
 import { openAddPage } from './utils/add-game'
+import { holdRequests } from './utils/hold-requests'
+import { settledBackground, YOURS_COLOR } from './utils/settled-background'
 import { expect, test } from './utils/test'
 
 test.describe('with Games in the Library', () => {
@@ -49,6 +51,20 @@ test.describe('with Games in the Library', () => {
     await expect(page.getByText('Enter a number from 1 to 5')).toBeVisible()
     await expect(page).toHaveURL('/games/new')
     expect(await (await request.get('/api/games')).json()).toHaveLength(2)
+  })
+
+  test('keeps the submit button yellow while saving', async ({ page }) => {
+    await openAddPage(page)
+    const answer = await holdRequests(page, '/api/games')
+    const submitButton = page.getByRole('button', { name: 'Add to library' })
+    await page.getByLabel('Name').fill('Wingspan')
+    await submitButton.click()
+
+    await expect(submitButton).toBeDisabled()
+    expect(await settledBackground(submitButton)).toBe(YOURS_COLOR)
+
+    answer()
+    await expect(page.getByRole('heading', { name: 'Wingspan is in your library!' })).toBeVisible()
   })
 
   test('flags a name already in the Library while typing', async ({ page }) => {
