@@ -9,7 +9,7 @@ defineProps<Props>()
 
 <template>
   <span
-    data-testid="banner-pill"
+    data-testid="pill"
     class="label max-w-full rounded-md px-2 py-1 wrap-break-word"
     :class="{
       'bg-game text-bg': kind === 'status',

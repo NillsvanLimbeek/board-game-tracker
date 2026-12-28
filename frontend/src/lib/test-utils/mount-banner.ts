@@ -43,7 +43,7 @@ export function bannerColor(wrapper: VueWrapper): string {
 }
 
 export function pills(wrapper: VueWrapper): DOMWrapper<Element>[] {
-  return wrapper.findAll('[data-testid="banner-pill"]')
+  return wrapper.findAll('[data-testid="pill"]')
 }
 
 export function coin(wrapper: VueWrapper): Omit<DOMWrapper<Element>, 'exists'> {
