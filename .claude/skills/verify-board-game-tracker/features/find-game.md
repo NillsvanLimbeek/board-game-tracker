@@ -40,7 +40,7 @@ verify pw reload
 - **No match.** `verify proof find-search`, then fill the field with `zzzz`. `No games match` shows. `verify pw click "getByRole('button', { name: 'Clear search' })"` empties the field, and the path is `/search`.
 - **Filter in search.** Click the `Birds` chip as above. The listed Games are `Wingspan`, and the path is `/search?tag=<id>`.
 - **Cancel.** `verify pw click "getByRole('button', { name: 'Cancel' })"`. The path is `/`.
-- **Last opened.** `verify pw --raw find "Last opened"` shows the card with `Sky team`, the Game opened above. `verify pw click "getByRole('link', { name: 'Open game' })"` leads to `/games/11`.
+- **Last opened.** `verify pw --raw find "Last opened"` shows the card with `Sky team`, the Game opened above. `verify pw click "getByRole('link', { name: 'Open game' })"` leads to `/games/11`. For a Game with Condensed rules the link is `Open rules` and leads to `/games/<id>/condensed-rules`; `Back` then leads to `/games/<id>`, and from there to `/`.
 - **Open by address.** `verify pw goto "/search?q=sky"`. The listed Games are `Sky team`. `Cancel` leads to `/`.
 - **Failing to load.** `verify pw route "**/api/games" --status=500`, `verify pw reload`, `verify pw run-code "async page => { await page.getByText('load your library').waitFor() }"`, since it retries for a few seconds first. `verify proof find-failed`, `verify pw unroute`, then `verify pw click "getByRole('button', { name: 'Try again' })"`. The count reads `17 games`.
 - **Failing to load in search.** `verify pw route "**/api/games" --status=500`, `verify pw goto "/search?q=sky"`, then wait, `unroute` and `Try again` as above. The listed Games are `Sky team`.
