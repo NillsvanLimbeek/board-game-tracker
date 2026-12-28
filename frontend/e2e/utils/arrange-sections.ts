@@ -21,6 +21,16 @@ export function sectionContents(page: Page): Locator {
   return page.getByRole('main').getByRole('listitem').getByTestId('section-contents')
 }
 
+export function arrangedRow(page: Page, heading: string): Locator {
+  return page.getByRole('main').getByRole('listitem').filter({
+    has: sectionHandle(page, heading),
+  })
+}
+
+export function editButton(page: Page, heading: string): Locator {
+  return page.getByRole('button', { name: `Edit ${heading}`, exact: true })
+}
+
 export function doneButton(page: Page): Locator {
   return page.getByRole('button', { name: 'Done' })
 }

@@ -1,8 +1,9 @@
-import { arrangedHeadings, centerOf, doneButton, drag, failOrdering, liftedRow, numberedHeadings, recordOrderRequests, sectionContents, sectionHandle, swipeWithoutClick, touch } from './utils/arrange-sections'
+import { arrangedHeadings, arrangedRow, centerOf, doneButton, drag, editButton, failOrdering, liftedRow, numberedHeadings, recordOrderRequests, sectionContents, sectionHandle, swipeWithoutClick, touch } from './utils/arrange-sections'
 import { pageScrollTop } from './utils/column'
 import { createSection, scrollToSection, sectionChips, sectionsOf, startCondensedRules } from './utils/condensed-rules'
+import { createExpansion, expansionSwitch, switchExpansionOff } from './utils/expansions'
 import { holdRequests } from './utils/hold-requests'
-import { leaveQuestion } from './utils/section-editor'
+import { headingField, leaveQuestion, saveButton } from './utils/section-editor'
 import { expect, test } from './utils/test'
 
 test.use({
@@ -288,11 +289,123 @@ test.describe('with a new order', () => {
     await expect(sectionChips(page)).toHaveText(['A turn', 'Setup', 'End'])
   })
 
+  test('saves it before editing a Section, and keeps it on the way back', async ({ page, request }) => {
+    const answer = await holdRequests(page, '/api/games/*/condensed-rules/order')
+    await editButton(page, 'Setup').click()
+    await expect(doneButton(page)).toBeDisabled()
+    await expect(page).toHaveURL('/games/1/condensed-rules/arrange')
+
+    answer()
+    await expect(headingField(page)).toHaveValue('Setup')
+    expect(await sectionsOf(request, 1)).toMatchObject([
+      { heading: 'A turn' },
+      { heading: 'Setup' },
+      { heading: 'End' },
+    ])
+    await headingField(page).fill('Set up')
+    await saveButton(page).click()
+
+    await expect(page).toHaveURL('/games/1/condensed-rules/arrange')
+    await expect(arrangedHeadings(page)).toHaveText(['A turn', 'Set up', 'End'])
+    await page.getByRole('button', { name: 'Cancel' }).click()
+    await expect(sectionChips(page)).toHaveText(['A turn', 'Set up', 'End'])
+  })
+
+  test('stays with an error when it can\'t be saved before editing a Section, until trying again opens it', async ({ page }) => {
+    await failOrdering(page)
+
+    await editButton(page, 'Setup').click()
+
+    await expect(page.getByRole('alert')).toContainText('Couldn\'t save the order.')
+    await expect(page).toHaveURL('/games/1/condensed-rules/arrange')
+    await expect(arrangedHeadings(page)).toHaveText(['A turn', 'Setup', 'End'])
+
+    await page.unrouteAll()
+    await page.getByRole('button', { name: 'Try again' }).click()
+    await expect(headingField(page)).toHaveValue('Setup')
+    await page.getByRole('button', { name: 'Cancel' }).click()
+    await expect(arrangedHeadings(page)).toHaveText(['A turn', 'Setup', 'End'])
+  })
+
+  test('goes to the rules on Done, also after it couldn\'t be saved before editing a Section', async ({ page }) => {
+    await failOrdering(page)
+    await editButton(page, 'Setup').click()
+    await expect(page.getByRole('alert')).toBeVisible()
+    await page.unrouteAll()
+
+    await doneButton(page).click()
+
+    await expect(page).toHaveURL('/games/1/condensed-rules')
+    await expect(sectionChips(page)).toHaveText(['A turn', 'Setup', 'End'])
+  })
+
   test('puts a Section that was added elsewhere at the end', async ({ page, request }) => {
     await createSection(request, 1, { heading: 'Scoring', text: '' })
 
     await doneButton(page).click()
 
     await expect(sectionChips(page)).toHaveText(['A turn', 'Setup', 'End', 'Scoring'])
+  })
+})
+
+test.describe('with Expansions', () => {
+  test.beforeEach(async ({ request }) => {
+    const oceania = await createExpansion(request, 1, 'Oceania')
+    const asia = await createExpansion(request, 1, 'Asia')
+    await createSection(request, 1, { heading: 'Setup' })
+    await createSection(request, 1, { heading: 'Duet', text: 'Share a map.', expansionId: asia.id })
+    await createSection(request, 1, { heading: 'Nectar', text: 'Any food.', expansionId: oceania.id })
+    await switchExpansionOff(request, 1, oceania.id)
+  })
+
+  test('labels their Sections, and says why one is hidden', async ({ page }) => {
+    await page.goto('/games/1/condensed-rules/arrange')
+
+    await expect(arrangedHeadings(page)).toHaveText(['Setup', 'Duet', 'Nectar'])
+    await expect(sectionContents(page)).toHaveText(['No text yet', '1 paragraph', 'Hidden · Oceania is off'])
+    await expect(arrangedRow(page, 'Setup').getByTestId('pill')).toHaveCount(0)
+    await expect(arrangedRow(page, 'Duet').getByTestId('pill')).toHaveText('Asia')
+  })
+
+  test('moves a hidden Section, which is in its new place once its Expansion is switched on', async ({ page }) => {
+    await page.goto('/games/1/condensed-rules/arrange')
+    await drag(page, sectionHandle(page, 'Nectar'), await centerOf(sectionHandle(page, 'Duet')))
+    await expect(liftedRow(page).getByText('Moving to position 2')).toBeVisible()
+    await expect(liftedRow(page).getByText('Oceania is off')).toBeHidden()
+    await page.mouse.up()
+    await expect(arrangedHeadings(page)).toHaveText(['Setup', 'Nectar', 'Duet'])
+    await doneButton(page).click()
+    await expect(sectionChips(page)).toHaveText(['Setup', 'Duet'])
+
+    await page.goto('/games/1')
+    await expansionSwitch(page, 'Oceania').click()
+    await page.getByRole('link', { name: 'Condensed rules' }).click()
+
+    await expect(sectionChips(page)).toHaveText(['Setup', 'Nectar', 'Duet'])
+  })
+
+  test('edits a hidden Section with an unsaved order, and leads back by saving or cancelling', async ({ page }) => {
+    await page.goto('/games/1/condensed-rules')
+    await page.getByRole('link', { name: 'Arrange sections' }).click()
+    const orderRequests = recordOrderRequests(page)
+    await sectionHandle(page, 'Nectar').focus()
+    await page.keyboard.press('ArrowUp')
+    await expect(arrangedHeadings(page)).toHaveText(['Setup', 'Nectar', 'Duet'])
+
+    await editButton(page, 'Nectar').click()
+    await headingField(page).fill('Wild nectar')
+    await saveButton(page).click()
+
+    await expect(page).toHaveURL('/games/1/condensed-rules/arrange')
+    await expect(arrangedHeadings(page)).toHaveText(['Setup', 'Wild nectar', 'Duet'])
+
+    await editButton(page, 'Wild nectar').click()
+    await expect(headingField(page)).toHaveValue('Wild nectar')
+    await page.getByRole('button', { name: 'Cancel' }).click()
+
+    await expect(page).toHaveURL('/games/1/condensed-rules/arrange')
+    expect(orderRequests).toHaveLength(1)
+    await doneButton(page).click()
+    await expect(page).toHaveURL('/games/1/condensed-rules')
   })
 })
