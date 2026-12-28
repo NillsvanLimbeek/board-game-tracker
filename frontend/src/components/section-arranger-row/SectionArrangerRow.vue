@@ -13,6 +13,7 @@ const props = defineProps<Props>()
 
 const emit = defineEmits<{
   move: [step: -1 | 1, handle: HTMLElement]
+  edit: []
 }>()
 
 const hidden = computed(() => props.expansion?.active === false)
@@ -34,7 +35,7 @@ const contents = computed(() => {
     }"
   >
     <div
-      class="flex min-h-18 items-center rounded-2xl bg-card pr-5 group-[.is-lifted]:-rotate-2 group-[.is-lifted]:opacity-100 group-[.is-lifted]:bg-raised group-[.is-lifted]:shadow-2xl group-[.is-lifted]:ring-2 group-[.is-lifted]:ring-game"
+      class="flex min-h-18 items-center rounded-2xl bg-card pr-3 group-[.is-lifted]:-rotate-2 group-[.is-lifted]:opacity-100 group-[.is-lifted]:bg-raised group-[.is-lifted]:shadow-2xl group-[.is-lifted]:ring-2 group-[.is-lifted]:ring-game"
       :class="{
         'opacity-0': dragged,
         'opacity-50': hidden && !dragged,
@@ -84,6 +85,13 @@ const contents = computed(() => {
           class="hidden text-sm text-muted group-[.is-lifted]:block"
         />
       </div>
+      <BaseIconButton
+        ghost
+        :aria-label="`Edit ${section.heading}`"
+        icon="i-lucide-pencil"
+        class="ml-2 group-[.is-lifted]:invisible"
+        @click="emit('edit')"
+      />
     </div>
   </li>
 </template>
