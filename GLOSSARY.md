@@ -24,6 +24,10 @@ _Avoid_: Category, label, type
 A **Game**'s BoardGameGeek weight (1–5), looked up and entered by hand. Optional: a **Game** can be added before it is looked up. Not a personal rating.
 _Avoid_: Weight, complexity
 
+**Player count**:
+How many players a **Game** is for, as a minimum and a maximum: either both or neither. **Expansions** don't change it.
+_Avoid_: Number of players, group size
+
 **Expansion**:
 Optional content belonging to exactly one **Game**. Only owned expansions are entered. A standalone box that combines with another **Game** is modelled either as its own **Game** or as an **Expansion**, never both.
 _Avoid_: Add-on, DLC, module

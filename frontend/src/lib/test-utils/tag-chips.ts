@@ -9,6 +9,8 @@ export function gamesTagged(tagNamesByGame: Record<string, string[]>): ListGames
   return Object.entries(tagNamesByGame).map(([name, tags], index) => ({
     id: index + 1,
     name,
+    minPlayers: null,
+    maxPlayers: null,
     difficulty: null,
     tags: tags.map(tag => ({ id: tagNames.indexOf(tag) + 1, name: tag })),
     expansions: [],

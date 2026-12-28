@@ -14,6 +14,8 @@ export function gamesNamed(...names: string[]): ListGamesResponse {
   return names.map((name, index) => ({
     id: index + 1,
     name,
+    minPlayers: null,
+    maxPlayers: null,
     difficulty: null,
     tags: [],
     expansions: [],

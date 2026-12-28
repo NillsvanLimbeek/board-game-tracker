@@ -22,6 +22,8 @@ describe('games query', () => {
       {
         id: 1,
         name: 'Too Many Bones',
+        minPlayers: 1,
+        maxPlayers: 4,
         difficulty: 3.6,
         tags: [
           { id: 1, name: 'Co-op' },
@@ -32,6 +34,8 @@ describe('games query', () => {
       {
         id: 2,
         name: 'Sprawlopolis',
+        minPlayers: null,
+        maxPlayers: null,
         difficulty: null,
         tags: [],
         expansions: [],

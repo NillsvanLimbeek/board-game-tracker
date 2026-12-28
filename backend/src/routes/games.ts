@@ -14,6 +14,8 @@ import { attachTags, deleteUnusedTags, TAG_COLUMNS, tagsOfGame } from '../db/tag
 const GAME_COLUMNS = {
   id: games.id,
   name: games.name,
+  minPlayers: games.minPlayers,
+  maxPlayers: games.maxPlayers,
   difficulty: games.difficulty,
 } satisfies Record<keyof Omit<Game, 'tags' | 'expansions' | 'sections'>, unknown>
 
@@ -53,11 +55,16 @@ gamesRoute.post(
       return c.json<ApiErrorResponse>({ error: result.issues[0].message }, 400)
   }),
   async (c) => {
-    const { name, difficulty, tags: tagNames = [] } = c.req.valid('json')
+    const { name, minPlayers, maxPlayers, difficulty, tags: tagNames = [] } = c.req.valid('json')
     const db = createDb(c.env.DB)
 
     const insertGame = db.insert(games)
-      .values({ name, difficulty: difficulty ?? null })
+      .values({
+        name,
+        minPlayers,
+        maxPlayers,
+        difficulty: difficulty ?? null,
+      })
       .returning(GAME_COLUMNS)
 
     try {
@@ -91,14 +98,19 @@ gamesRoute.put(
   }),
   async (c) => {
     const id = Number(c.req.param('id'))
-    const { name, difficulty, tags: tagNames } = c.req.valid('json')
+    const { name, minPlayers, maxPlayers, difficulty, tags: tagNames } = c.req.valid('json')
     const db = createDb(c.env.DB)
 
     try {
       // Tags left unused go last, so one that stays on the Game keeps its id and spelling.
       const [[updated]] = await db.batch([
         db.update(games)
-          .set({ name, difficulty })
+          .set({
+            name,
+            minPlayers,
+            maxPlayers,
+            difficulty,
+          })
           .where(eq(games.id, id))
           .returning(GAME_COLUMNS),
         db.delete(gameTags).where(eq(gameTags.gameId, id)),

@@ -39,10 +39,12 @@ export function stubGamesApi(fetchMock: Mock<typeof fetch>, library: (string | L
       ?? { id: ++lastTagId, name }
   }
 
-  function add({ name, difficulty = null, tags = [], expansions = [], sections = [] }: LibraryGame): Game {
+  function add({ name, minPlayers = null, maxPlayers = null, difficulty = null, tags = [], expansions = [], sections = [] }: LibraryGame): Game {
     const game = {
       id: ++lastId,
       name,
+      minPlayers,
+      maxPlayers,
       difficulty,
       tags: tags.map(tagNamed),
       expansions: expansions.map(name => ({ id: ++lastExpansionId, name, active: true })),

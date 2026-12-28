@@ -4,6 +4,8 @@ import { index, int, primaryKey, real, sqliteTable, text, uniqueIndex } from 'dr
 export const games = sqliteTable('games', {
   id: int().primaryKey({ autoIncrement: true }),
   name: text().notNull(),
+  minPlayers: int('min_players'),
+  maxPlayers: int('max_players'),
   difficulty: real(),
 }, table => [
   // Game names are unique ignoring case. SQLite's lower() only folds ASCII letters.
