@@ -6,7 +6,7 @@ import * as v from 'valibot'
 import { computed, reactive, ref, useTemplateRef } from 'vue'
 import { ApiError } from '@/api/client'
 import { DUPLICATE_GAME_MESSAGE } from '@/lib/constants/games'
-import { parseDifficulty } from '@/lib/utils/difficulty'
+import { parseDecimal } from '@/lib/utils/decimals'
 import { isSameName } from '@/lib/utils/names'
 import { tagsInUse } from '@/lib/utils/tags'
 
@@ -30,7 +30,7 @@ defineSlots<{
 
 const GameFormSchema = v.object({
   name: GameNameSchema,
-  difficulty: v.pipe(v.string(), v.transform(parseDifficulty), DifficultySchema),
+  difficulty: v.pipe(v.string(), v.transform(parseDecimal), DifficultySchema),
   tags: v.array(TagNameSchema),
 })
 
