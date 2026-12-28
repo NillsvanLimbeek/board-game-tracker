@@ -1,7 +1,8 @@
 <script setup lang="ts">
 interface Props {
-  gameName: string
+  overline: string
   title: string
+  submitLabel: string
   saving: boolean
 }
 
@@ -23,7 +24,7 @@ const emit = defineEmits<{
     </BaseGhostButton>
     <div class="text-center">
       <p class="truncate text-sm text-muted">
-        {{ gameName }}
+        {{ overline }}
       </p>
       <h1 class="truncate font-display text-xl leading-tight">
         {{ title }}
@@ -31,7 +32,7 @@ const emit = defineEmits<{
     </div>
     <BaseCompactButton
       type="submit"
-      label="Save"
+      :label="submitLabel"
       color="yours"
       :disabled="saving"
     />

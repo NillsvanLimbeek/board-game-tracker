@@ -8,7 +8,7 @@
       class="size-6 shrink-0 text-stamp"
     />
     <p class="min-w-0 flex-1 text-base">
-      <strong class="font-bold">Couldn't save.</strong> Your text is still here.
+      <slot />
     </p>
     <BaseCompactButton
       type="submit"
