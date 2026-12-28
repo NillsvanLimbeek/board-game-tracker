@@ -39,6 +39,8 @@ const { asking, stay, allowLeaving } = useUnsavedChanges({
   isSaving: () => saving.value,
 })
 
+const currentHeading = computed(() => state.heading.trim() || saved.heading)
+
 const headingField = useTemplateRef('headingField')
 const textField = useTemplateRef('textField')
 
@@ -109,16 +111,19 @@ async function onSubmit({ data }: FormSubmitEvent<SectionRequest>): Promise<void
       ref="header"
       class="sticky top-0 z-10 bg-bg"
     >
-      <SectionEditorHeader
-        :game-name="game.name"
+      <BaseFormHeader
+        :overline="game.name"
         :title="section?.heading ?? 'New section'"
+        submit-label="Save"
         :saving="saving"
         @cancel="emit('close')"
       />
       <SaveFailedBanner
         v-if="saveFailed"
         class="mx-4 mt-4"
-      />
+      >
+        <strong class="font-bold">Couldn't save.</strong> Your text is still here.
+      </SaveFailedBanner>
     </div>
 
     <div
@@ -176,8 +181,18 @@ async function onSubmit({ data }: FormSubmitEvent<SectionRequest>): Promise<void
 
   <LeaveConfirmation
     :open="asking"
-    :heading="state.heading.trim() || saved.heading"
+    :description="`Your changes to ${currentHeading || 'this section'} will be lost.`"
     @stay="stay"
     @discard="leave"
-  />
+  >
+    Your changes to
+    <strong
+      v-if="currentHeading"
+      class="font-semibold text-text"
+    >{{ currentHeading }}</strong>
+    <template v-else>
+      this section
+    </template>
+    will be lost.
+  </LeaveConfirmation>
 </template>

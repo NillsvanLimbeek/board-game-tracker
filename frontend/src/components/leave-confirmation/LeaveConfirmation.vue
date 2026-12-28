@@ -1,7 +1,7 @@
 <script setup lang="ts">
 interface Props {
   open: boolean
-  heading: string
+  description: string
 }
 
 defineProps<Props>()
@@ -16,7 +16,7 @@ const emit = defineEmits<{
   <BaseSheet
     :open="open"
     title="Leave without saving?"
-    :description="`Your changes to ${heading || 'this section'} will be lost.`"
+    :description="description"
     @close="emit('stay')"
   >
     <div class="flex flex-col gap-3">
@@ -28,15 +28,9 @@ const emit = defineEmits<{
           Leave without saving?
         </p>
         <p class="mt-1 wrap-break-word text-muted">
-          Your changes to
-          <strong
-            v-if="heading"
-            class="font-semibold text-text"
-          >{{ heading }}</strong>
-          <template v-else>
-            this section
-          </template>
-          will be lost.
+          <slot>
+            {{ description }}
+          </slot>
         </p>
       </div>
       <BasePrimaryButton
