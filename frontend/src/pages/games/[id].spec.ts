@@ -60,6 +60,46 @@ describe('game page', () => {
     expect(card.classes()).toContain('bg-game')
   })
 
+  it('counts only the Sections that aren\'t hidden on the card', async () => {
+    stubGamesApi(fetchMock, [
+      {
+        name: 'Wingspan',
+        expansions: [
+          { name: 'Oceania', active: false },
+        ],
+        sections: [
+          { heading: 'Setup', text: '' },
+          { heading: 'Nectar', text: '', expansion: 'Oceania' },
+        ],
+      },
+    ])
+    const wrapper = await mountPages('/games/1')
+    await waitForTitle(wrapper, 'Wingspan')
+
+    expect(wrapper.get('a[href="/games/1/condensed-rules"]').text()).toMatch(/1 section$/)
+  })
+
+  it('keeps the card filled in when every Section is hidden, and says so', async () => {
+    stubGamesApi(fetchMock, [
+      {
+        name: 'Wingspan',
+        expansions: [
+          { name: 'Oceania', active: false },
+        ],
+        sections: [
+          { heading: 'Nectar', text: '', expansion: 'Oceania' },
+          { heading: 'Scoring', text: '', expansion: 'Oceania' },
+        ],
+      },
+    ])
+    const wrapper = await mountPages('/games/1')
+    await waitForTitle(wrapper, 'Wingspan')
+
+    const card = wrapper.get('a[href="/games/1/condensed-rules"]')
+    expect(card.text()).toMatch(/2 sections · all hidden$/)
+    expect(card.classes()).toContain('bg-game')
+  })
+
   it('invites to start the Condensed rules of a Game without any', async () => {
     stubGamesApi(fetchMock, ['Wingspan'])
     const wrapper = await mountPages('/games/1')

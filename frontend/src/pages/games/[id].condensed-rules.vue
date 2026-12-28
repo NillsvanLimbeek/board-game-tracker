@@ -2,6 +2,7 @@
 import { useRoute } from 'vue-router'
 import { useBack } from '@/composables/use-back'
 import { useGame } from '@/composables/use-game'
+import { visibleSections } from '@/lib/utils/sections'
 import { gameAccentStyle } from '@/lib/utils/tile-color'
 
 const route = useRoute('/games/[id].condensed-rules')
@@ -19,7 +20,11 @@ const backToGame = useBack(() => `/games/${route.params.id}`)
       @back="backToGame"
     />
     <CondensedRules
-      v-if="game.sections.length > 0"
+      v-if="visibleSections(game).length > 0"
+      :game="game"
+    />
+    <CondensedRulesHidden
+      v-else-if="game.sections.length > 0"
       :game="game"
     />
     <CondensedRulesStart

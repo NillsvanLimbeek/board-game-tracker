@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { expansionLabels, openCondensedRules, sectionText, textsOf } from '@/lib/test-utils/condensed-rules'
+import { expansionLabels, openCondensedRules, openCondensedRulesOf, sectionText, textsOf } from '@/lib/test-utils/condensed-rules'
 import { jsonResponse } from '@/lib/test-utils/fetch'
 import { button } from '@/lib/test-utils/form'
 import { waitForTitle } from '@/lib/test-utils/game-page'
@@ -104,25 +104,67 @@ describe('condensed rules page', () => {
   })
 
   it('labels a Section with its Expansion, and leaves the base game\'s without', async () => {
-    stubGamesApi(fetchMock, [
-      {
-        name: 'Wingspan',
-        expansions: ['Oceania', 'Asia'],
-        sections: [
-          { heading: 'Setup', text: 'Deal 5 bird cards.' },
-          { heading: 'Nectar', text: '', expansion: 'Oceania' },
-          { heading: 'Duet', text: 'Share a map.', expansion: 'Asia' },
-        ],
-      },
-    ])
-    const wrapper = await mountPages('/games/1/condensed-rules')
-    await waitForTitle(wrapper, 'Wingspan')
+    const wrapper = await openCondensedRulesOf(fetchMock, {
+      name: 'Wingspan',
+      expansions: ['Oceania', 'Asia'],
+      sections: [
+        { heading: 'Setup', text: 'Deal 5 bird cards.' },
+        { heading: 'Nectar', text: '', expansion: 'Oceania' },
+        { heading: 'Duet', text: 'Share a map.', expansion: 'Asia' },
+      ],
+    })
 
     expect(expansionLabels(wrapper)).toEqual({
       Setup: [],
       Nectar: ['Oceania'],
       Duet: ['Asia'],
     })
+  })
+
+  it('leaves out the Sections of Expansions that are off, also from the chips and the counts', async () => {
+    const wrapper = await openCondensedRulesOf(fetchMock, {
+      name: 'Wingspan',
+      expansions: [
+        { name: 'Oceania', active: false },
+        'Asia',
+      ],
+      sections: [
+        { heading: 'Setup', text: 'Deal 5 bird cards.' },
+        { heading: 'Nectar', text: '', expansion: 'Oceania' },
+        { heading: 'Duet', text: '', expansion: 'Asia' },
+      ],
+    })
+
+    expect(textsOf(wrapper, 'h2')).toEqual(['Setup', 'Duet'])
+    expect(textsOf(wrapper, 'nav button')).toEqual(['Setup', 'Duet'])
+    expect(wrapper.text()).toContain('2 sections · 1 still empty')
+  })
+
+  it('lists the Expansions that are off with their Sections when every Section is hidden', async () => {
+    const wrapper = await openCondensedRulesOf(fetchMock, {
+      name: 'Spirit Island',
+      expansions: [
+        { name: 'Jagged Earth', active: false },
+        { name: 'Branch & Claw', active: false },
+        { name: 'Feather & Flame', active: false },
+        'Horizons',
+      ],
+      sections: [
+        { heading: 'Setup', text: '', expansion: 'Jagged Earth' },
+        { heading: 'Tokens', text: '', expansion: 'Branch & Claw' },
+        { heading: 'Events', text: '', expansion: 'Jagged Earth' },
+      ],
+    })
+
+    expect(wrapper.text()).toContain('3 sections · all hidden')
+    expect(wrapper.text()).toContain('Every section is from an expansion that\'s off')
+    expect(textsOf(wrapper, '[data-testid="expansion-name"]')).toEqual(['Jagged Earth', 'Branch & Claw'])
+    expect(textsOf(wrapper, '[data-testid="expansion-description"]')).toEqual([
+      '2 sections · Setup, Events',
+      '1 section · Tokens',
+    ])
+    expect(wrapper.find('nav').exists()).toBe(false)
+    expect(button(wrapper, 'Add a base-game section').attributes('href')).toBe('/games/1/condensed-rules/new')
   })
 
   it('goes back to the Game page when the page was opened directly', async () => {

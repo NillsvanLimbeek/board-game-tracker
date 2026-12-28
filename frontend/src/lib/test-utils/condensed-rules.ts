@@ -1,18 +1,21 @@
 import type { DOMWrapper, VueWrapper } from '@vue/test-utils'
 import type { Mock } from 'vitest'
+import type { LibraryGame } from './games-api'
 import { waitForTitle } from './game-page'
 import { stubGamesApi } from './games-api'
 import { mountPages } from './mount-pages'
 
 export async function openCondensedRules(fetchMock: Mock<typeof fetch>, textByHeading: Record<string, string>): Promise<VueWrapper> {
-  stubGamesApi(fetchMock, [
-    {
-      name: 'Wingspan',
-      sections: Object.entries(textByHeading).map(([heading, text]) => ({ heading, text })),
-    },
-  ])
+  return openCondensedRulesOf(fetchMock, {
+    name: 'Wingspan',
+    sections: Object.entries(textByHeading).map(([heading, text]) => ({ heading, text })),
+  })
+}
+
+export async function openCondensedRulesOf(fetchMock: Mock<typeof fetch>, game: LibraryGame): Promise<VueWrapper> {
+  stubGamesApi(fetchMock, [game])
   const wrapper = await mountPages('/games/1/condensed-rules')
-  await waitForTitle(wrapper, 'Wingspan')
+  await waitForTitle(wrapper, game.name)
   return wrapper
 }
 
