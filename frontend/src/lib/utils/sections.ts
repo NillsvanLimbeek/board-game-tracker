@@ -6,10 +6,14 @@ export function hasText(section: Section): boolean {
 }
 
 export function sectionCount(sections: Section[]): string {
-  if (sections.length === 1)
-    return '1 section'
+  return countLabel(sections.length, 'section')
+}
 
-  return `${sections.length} sections`
+function countLabel(count: number, noun: string): string {
+  if (count === 1)
+    return `1 ${noun}`
+
+  return `${count} ${noun}s`
 }
 
 export function visibleSections(game: Game): Section[] {
