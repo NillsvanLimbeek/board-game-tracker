@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import type { Section } from 'contracts'
+import type { Expansion, Section } from 'contracts'
 import { hasText } from '@/lib/utils/sections'
 
 interface Props {
   section: Section
+  expansion?: Expansion
   editPath: string
 }
 
@@ -22,6 +23,12 @@ defineProps<Props>()
       >
         {{ section.heading }}
       </h2>
+      <BasePill
+        v-if="expansion"
+        kind="expansion"
+        :label="expansion.name"
+        class="mt-1 max-w-1/2"
+      />
       <BaseIconButton
         ghost
         :to="editPath"

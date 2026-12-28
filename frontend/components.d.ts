@@ -75,6 +75,7 @@ declare module 'vue' {
     SectionChips: typeof import('./src/components/section-chips/SectionChips.vue')['default']
     SectionEditor: typeof import('./src/components/section-editor/SectionEditor.vue')['default']
     SectionEditorHeader: typeof import('./src/components/section-editor-header/SectionEditorHeader.vue')['default']
+    SectionExpansionField: typeof import('./src/components/section-expansion-field/SectionExpansionField.vue')['default']
     SectionHeadingField: typeof import('./src/components/section-heading-field/SectionHeadingField.vue')['default']
     SectionText: typeof import('./src/components/section-text/SectionText.vue')['default']
     SectionTextField: typeof import('./src/components/section-text-field/SectionTextField.vue')['default']

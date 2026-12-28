@@ -1,7 +1,9 @@
 <script setup lang="ts">
+import { EXPANSION_LOOK_CLASSES } from '@/lib/constants/expansions'
+
 interface Props {
   label: string
-  kind: 'status' | 'tag'
+  kind: 'status' | 'tag' | 'expansion'
 }
 
 defineProps<Props>()
@@ -14,6 +16,7 @@ defineProps<Props>()
     :class="{
       'bg-game text-bg': kind === 'status',
       'bg-text/15 text-text': kind === 'tag',
+      [EXPANSION_LOOK_CLASSES]: kind === 'expansion',
     }"
   >{{ label }}</span>
 </template>

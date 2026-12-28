@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { openCondensedRules, sectionText, textsOf } from '@/lib/test-utils/condensed-rules'
+import { expansionLabels, openCondensedRules, sectionText, textsOf } from '@/lib/test-utils/condensed-rules'
 import { jsonResponse } from '@/lib/test-utils/fetch'
 import { button } from '@/lib/test-utils/form'
 import { waitForTitle } from '@/lib/test-utils/game-page'
@@ -99,6 +99,28 @@ describe('condensed rules page', () => {
     const empty = await openCondensedRules(fetchMock, {})
     expect(empty.find('[aria-label="Add section"]').exists()).toBe(false)
     expect(empty.get('a[href="/games/1/condensed-rules/new"]').text()).toContain('Start empty')
+  })
+
+  it('labels a Section with its Expansion, and leaves the base game\'s without', async () => {
+    stubGamesApi(fetchMock, [
+      {
+        name: 'Wingspan',
+        expansions: ['Oceania', 'Asia'],
+        sections: [
+          { heading: 'Setup', text: 'Deal 5 bird cards.' },
+          { heading: 'Nectar', text: '', expansion: 'Oceania' },
+          { heading: 'Duet', text: 'Share a map.', expansion: 'Asia' },
+        ],
+      },
+    ])
+    const wrapper = await mountPages('/games/1/condensed-rules')
+    await waitForTitle(wrapper, 'Wingspan')
+
+    expect(expansionLabels(wrapper)).toEqual({
+      Setup: [],
+      Nectar: ['Oceania'],
+      Duet: ['Asia'],
+    })
   })
 
   it('goes back to the Game page when the page was opened directly', async () => {

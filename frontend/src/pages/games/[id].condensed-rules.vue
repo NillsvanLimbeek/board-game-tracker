@@ -20,8 +20,7 @@ const backToGame = useBack(() => `/games/${route.params.id}`)
     />
     <CondensedRules
       v-if="game.sections.length > 0"
-      :game-id="game.id"
-      :sections="game.sections"
+      :game="game"
     />
     <CondensedRulesStart
       v-else

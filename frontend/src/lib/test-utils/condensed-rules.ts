@@ -23,6 +23,13 @@ export function sectionText(wrapper: VueWrapper, heading: string): Omit<DOMWrapp
   return section.get('[data-testid="section-text"]')
 }
 
+export function expansionLabels(wrapper: VueWrapper): Record<string, string[]> {
+  return Object.fromEntries(wrapper.findAll('section').map(section => [
+    section.get('h2').text(),
+    textsOf(section, '[data-testid="pill"]'),
+  ]))
+}
+
 export function textsOf(wrapper: Pick<DOMWrapper<Element>, 'findAll'>, selector: string): string[] {
   return wrapper.findAll(selector).map(el => el.text())
 }
