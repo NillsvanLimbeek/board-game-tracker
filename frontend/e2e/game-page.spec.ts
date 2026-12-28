@@ -1,6 +1,9 @@
+import { sectionChips, startCondensedRules } from './utils/condensed-rules'
 import { holdRequests } from './utils/hold-requests'
 import { askToDelete, confirmDelete } from './utils/quick-actions'
+import { headingField, saveButton } from './utils/section-editor'
 import { expect, test } from './utils/test'
+import { WAYS_TO_GO_BACK } from './utils/ways-to-go-back'
 
 test.use({
   library: ['Brass', 'Cascadia'],
@@ -39,6 +42,63 @@ test('goes back in history when the page was opened from the dashboard', async (
   await page.goForward()
   await expect(page).toHaveURL('/games/1')
 })
+
+test('opens the Condensed rules from the hero card once the Game has a Section', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('link', { name: 'Brass' }).click()
+  await page.getByRole('button', { name: 'Back' }).click()
+  const heroCard = page.getByTestId('hero-card')
+  await expect(heroCard.getByRole('link')).toHaveText('Open game')
+
+  await heroCard.getByRole('link', { name: 'Open game' }).click()
+  await page.getByRole('link', { name: 'No condensed rules yet' }).click()
+  await page.getByRole('link', { name: 'Start empty' }).click()
+  await headingField(page).fill('Setup')
+  await saveButton(page).click()
+  await expect(sectionChips(page)).toHaveText(['Setup'])
+  await page.getByRole('button', { name: 'Back' }).click()
+  await expect(page).toHaveURL('/games/1')
+  await page.getByRole('button', { name: 'Back' }).click()
+
+  await expect(heroCard.getByRole('link')).toHaveText('Open rules')
+  await heroCard.getByRole('link', { name: 'Open rules' }).click()
+  await expect(page).toHaveURL('/games/1/condensed-rules')
+  await expect(sectionChips(page)).toHaveText(['Setup'])
+})
+
+for (const [description, goBack] of WAYS_TO_GO_BACK) {
+  test.describe(`going back from the Condensed rules with ${description}`, () => {
+    test.beforeEach(async ({ page, request }) => {
+      await startCondensedRules(request, 1, ['Setup', 'End'])
+      await page.goto('/')
+      await page.getByRole('link', { name: 'Brass' }).click()
+      await expect(page.getByRole('heading', { name: 'Brass' })).toBeVisible()
+    })
+
+    test('leads through the Game page to the dashboard when they were opened there', async ({ page }) => {
+      await goBack(page)
+      await page.getByRole('link', { name: 'Open rules' }).click()
+      await expect(sectionChips(page)).toHaveText(['Setup', 'End'])
+
+      await goBack(page)
+      await expect(page).toHaveURL('/games/1')
+      await expect(page.getByRole('link', { name: 'Condensed rules' })).toBeVisible()
+      await goBack(page)
+      await expect(page).toHaveURL('/')
+      await expect(page.getByTestId('library-count')).toHaveText('2 games')
+    })
+
+    test('takes one step to the Game page when they were opened there', async ({ page }) => {
+      await page.getByRole('link', { name: 'Condensed rules' }).click()
+      await expect(sectionChips(page)).toHaveText(['Setup', 'End'])
+
+      await goBack(page)
+      await expect(page).toHaveURL('/games/1')
+      await goBack(page)
+      await expect(page).toHaveURL('/')
+    })
+  })
+}
 
 test('goes to the Library when the page was opened directly', async ({ page }) => {
   await page.goto('/games/1')
