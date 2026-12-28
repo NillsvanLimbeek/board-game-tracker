@@ -1,6 +1,7 @@
-import { createSection, scrollToSection, sectionChips, sectionsOf, startCondensedRules } from './utils/condensed-rules'
+import { createSection, expansionLabels, scrollToSection, sectionChips, sectionsOf, startCondensedRules } from './utils/condensed-rules'
+import { createExpansion } from './utils/expansions'
 import { holdRequests } from './utils/hold-requests'
-import { caretAboveToolbar, failSaving, formattingButton, headingField, leaveQuestion, openKeyboard, saveButton, shownText, textField } from './utils/section-editor'
+import { caretAboveToolbar, expansionChip, expansionChoice, failSaving, formattingButton, headingField, leaveQuestion, openKeyboard, saveButton, shownText, textField } from './utils/section-editor'
 import { HOUSE_COLOR, pressAndReadBackground, settledBackground, YOURS_COLOR } from './utils/settled-background'
 import { expect, test } from './utils/test'
 
@@ -182,6 +183,64 @@ test.describe('editing a Section', () => {
   })
 })
 
+test.describe('choosing an Expansion', () => {
+  test('tags a new Section, which starts with "Base game"', async ({ page, request }) => {
+    await createExpansion(request, 1, 'Oceania')
+    await createExpansion(request, 1, 'Asia')
+    await page.goto('/games/1/condensed-rules/new')
+    await expect(expansionChoice(page).getByRole('button')).toHaveText(['Base game', 'Oceania', 'Asia'])
+    await expect(expansionChip(page, 'Base game')).toHaveAttribute('aria-pressed', 'true')
+
+    await headingField(page).fill('Nectar')
+    await expansionChip(page, 'Oceania').click()
+    await expect(expansionChip(page, 'Oceania')).toHaveAttribute('aria-pressed', 'true')
+    await expect(expansionChip(page, 'Base game')).toHaveAttribute('aria-pressed', 'false')
+    await saveButton(page).click()
+
+    await expect(expansionLabels(page)).toHaveText(['Oceania'])
+    await page.reload()
+    await expect(expansionLabels(page)).toHaveText(['Oceania'])
+  })
+
+  test('changes a Section\'s Expansion to another one, or none again', async ({ page, request }) => {
+    const { id: expansionId } = await createExpansion(request, 1, 'Oceania')
+    await createExpansion(request, 1, 'Asia')
+    await createSection(request, 1, { heading: 'Nectar', expansionId })
+    await page.goto('/games/1/condensed-rules')
+
+    await page.getByRole('link', { name: 'Edit Nectar' }).click()
+    await expect(expansionChip(page, 'Oceania')).toHaveAttribute('aria-pressed', 'true')
+    await expansionChip(page, 'Asia').click()
+    await saveButton(page).click()
+    await expect(expansionLabels(page)).toHaveText(['Asia'])
+
+    await page.getByRole('link', { name: 'Edit Nectar' }).click()
+    await expansionChip(page, 'Base game').click()
+    await saveButton(page).click()
+    await expect(sectionChips(page)).toHaveText(['Nectar'])
+    await expect(expansionLabels(page)).toHaveCount(0)
+  })
+
+  test('isn\'t there for a Game without Expansions', async ({ page }) => {
+    await page.goto('/games/1/condensed-rules/new')
+
+    await expect(headingField(page)).toBeVisible()
+    await expect(expansionChoice(page)).toBeHidden()
+  })
+
+  test('asks before leaving when only the Expansion changed', async ({ page, request }) => {
+    await createExpansion(request, 1, 'Oceania')
+    await createSection(request, 1, { heading: 'Nectar' })
+    await page.goto('/games/1/condensed-rules')
+    await page.getByRole('link', { name: 'Edit Nectar' }).click()
+
+    await expansionChip(page, 'Oceania').click()
+    await page.getByRole('button', { name: 'Cancel' }).click()
+
+    await expect(leaveQuestion(page)).toContainText('Your changes to Nectar will be lost.')
+  })
+})
+
 test.describe('when saving fails', () => {
   test('keeps the text with a generic error, until trying again works', async ({ page }) => {
     await page.goto('/games/1/condensed-rules/new')
@@ -283,7 +342,8 @@ test.describe('leaving', () => {
 })
 
 test('keeps the toolbar right above the keyboard, with less room for the heading', async ({ page, request }) => {
-  await createSection(request, 1, { heading: 'Setup', text: 'Deal 5 cards.' })
+  const { id: expansionId } = await createExpansion(request, 1, 'Oceania')
+  await createSection(request, 1, { heading: 'Setup', text: 'Deal 5 cards.', expansionId })
   await page.goto('/games/1/condensed-rules/1')
   await textField(page).click()
   await expect(headingField(page)).toBeVisible()
@@ -291,6 +351,8 @@ test('keeps the toolbar right above the keyboard, with less room for the heading
   await openKeyboard(page, 300)
 
   await expect(headingField(page)).toBeHidden()
+  await expect(expansionChoice(page)).toBeHidden()
+  await expect(page.getByTestId('pill')).toHaveText('Oceania')
   const toolbar = (await page.getByRole('toolbar', { name: 'Formatting' }).boundingBox())!
   const keyboardTop = page.viewportSize()!.height - 300
   expect(toolbar.y + toolbar.height).toBeLessThanOrEqual(keyboardTop)

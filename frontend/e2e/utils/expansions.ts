@@ -19,6 +19,12 @@ export function rowNames(page: Page): Locator {
   return page.getByTestId('expansion-name')
 }
 
+export function expansionRow(page: Page, name: string): Locator {
+  return page.getByRole('listitem').filter({
+    has: expansionSwitch(page, name),
+  })
+}
+
 export function expansionSwitch(page: Page, name: string): Locator {
   return page.getByRole('switch', { name, exact: true })
 }

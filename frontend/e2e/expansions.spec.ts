@@ -1,4 +1,5 @@
-import { addExpansion, createExpansion, expansionsOf, expansionSwitch, failExpansionRequests, nameField, recordSavedStates, rowNames } from './utils/expansions'
+import { createSection, sectionChips, sectionsOf } from './utils/condensed-rules'
+import { addExpansion, createExpansion, expansionRow, expansionsOf, expansionSwitch, failExpansionRequests, nameField, recordSavedStates, rowNames } from './utils/expansions'
 import { holdRequests } from './utils/hold-requests'
 import { openQuickActions, quickActionsSheet } from './utils/quick-actions'
 import { settledBackground, YOURS_COLOR } from './utils/settled-background'
@@ -244,6 +245,7 @@ test.describe('deleting', () => {
   test('deletes the Expansion once confirmed, staying on the Game', async ({ page, request }) => {
     await page.getByRole('button', { name: 'Delete expansion' }).click()
     await expect(page.getByRole('heading', { name: 'Delete Landmarks?' })).toBeVisible()
+    await expect(quickActionsSheet(page)).not.toContainText('will be deleted too')
     expect(await expansionsOf(request, 1)).toHaveLength(2)
     await page.getByRole('button', { name: 'Delete expansion' }).click()
 
@@ -273,6 +275,61 @@ test.describe('deleting', () => {
 
     await expect(page.getByRole('alert')).toHaveText('Couldn\'t delete the Expansion. Try again.')
     await expect(quickActionsSheet(page)).toBeVisible()
+  })
+})
+
+test('shows how many Sections an Expansion has, whether it\'s on or off', async ({ page, request }) => {
+  const landmarks = await createExpansion(request, 1, 'Landmarks')
+  const rivers = await createExpansion(request, 1, 'Rivers')
+  await createExpansion(request, 1, 'Trails')
+  await createSection(request, 1, { heading: 'Setup' })
+  await createSection(request, 1, { heading: 'Landmark setup', expansionId: landmarks.id })
+  await createSection(request, 1, { heading: 'Landmark scoring', expansionId: landmarks.id })
+  await createSection(request, 1, { heading: 'River setup', expansionId: rivers.id })
+
+  await page.goto('/games/1')
+
+  await expect(expansionRow(page, 'Landmarks')).toContainText('+2 rules')
+  await expect(expansionRow(page, 'Rivers')).toContainText('+1 rule')
+  await expect(expansionRow(page, 'Trails')).toContainText('No rules yet')
+  await expansionSwitch(page, 'Landmarks').click()
+  await expect(expansionSwitch(page, 'Landmarks')).not.toBeChecked()
+  await expect(expansionRow(page, 'Landmarks')).toContainText('+2 rules')
+})
+
+test.describe('deleting an Expansion with Sections', () => {
+  test('says how many go with it, and leaves those of the base game', async ({ page, request }) => {
+    const { id: expansionId } = await createExpansion(request, 1, 'Landmarks')
+    const setup = await createSection(request, 1, { heading: 'Setup' })
+    await createSection(request, 1, { heading: 'Landmark setup', expansionId })
+    await createSection(request, 1, { heading: 'Landmark scoring', expansionId })
+    await page.goto('/games/1')
+    await openQuickActions(page, 'Landmarks')
+
+    await page.getByRole('button', { name: 'Delete expansion' }).click()
+    await expect(quickActionsSheet(page)).toContainText('Its 2 sections will be deleted too. This can\'t be undone.')
+    await page.getByRole('button', { name: 'Delete expansion' }).click()
+
+    await expect(rowNames(page)).toHaveText(['Base game'])
+    await page.getByRole('link', { name: 'Condensed rules' }).click()
+    await expect(sectionChips(page)).toHaveText(['Setup'])
+    expect(await sectionsOf(request, 1)).toEqual([setup])
+  })
+
+  test('brings the start back when those were the last Sections', async ({ page, request }) => {
+    const { id: expansionId } = await createExpansion(request, 1, 'Landmarks')
+    await createSection(request, 1, { heading: 'Landmark setup', expansionId })
+    await page.goto('/games/1')
+    await openQuickActions(page, 'Landmarks')
+    const answer = await holdRequests(page, '/api/games')
+
+    await page.getByRole('button', { name: 'Delete expansion' }).click()
+    await expect(quickActionsSheet(page)).toContainText('Its 1 section will be deleted too.')
+    await page.getByRole('button', { name: 'Delete expansion' }).click()
+
+    await page.getByRole('link', { name: 'No condensed rules yet' }).click()
+    await expect(page.getByRole('button', { name: 'Start with sections' })).toBeVisible()
+    answer()
   })
 })
 
