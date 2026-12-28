@@ -3,11 +3,13 @@ import type { Expansion, Game } from 'contracts'
 import { computed } from 'vue'
 import { useUpdateExpansionMutation } from '@/api/expansions'
 import { ruleCountLabel, sectionsOfExpansion } from '@/lib/utils/expansions'
+import { sectionCount } from '@/lib/utils/sections'
 
 interface Props {
   game: Game
   expansion: Expansion
-  renaming: boolean
+  renaming?: boolean
+  listsSections?: boolean
 }
 
 const props = defineProps<Props>()
@@ -25,6 +27,15 @@ const active = computed(() => {
     return variables.value?.changes.active
 
   return props.expansion.active
+})
+
+const sections = computed(() => sectionsOfExpansion(props.game, props.expansion.id))
+
+const description = computed(() => {
+  if (!props.listsSections)
+    return undefined
+
+  return `${sectionCount(sections.value)} · ${sections.value.map(({ heading }) => heading).join(', ')}`
 })
 
 function switchTo(active: boolean): void {
@@ -46,8 +57,12 @@ function switchTo(active: boolean): void {
   <BaseExpansionRow
     v-else
     :name="expansion.name"
+    :description="description"
   >
-    <span class="shrink-0 text-sm text-muted">{{ ruleCountLabel(sectionsOfExpansion(game, expansion.id).length) }}</span>
+    <span
+      v-if="!listsSections"
+      class="shrink-0 text-sm text-muted"
+    >{{ ruleCountLabel(sections.length) }}</span>
     <USwitch
       :model-value="active"
       :aria-label="expansion.name"
@@ -56,6 +71,7 @@ function switchTo(active: boolean): void {
       @update:model-value="switchTo"
     />
     <BaseQuickActionsButton
+      v-if="!listsSections"
       :name="expansion.name"
       @click="emit('quickActions')"
     />

@@ -39,6 +39,7 @@ declare module 'vue' {
     CondensedRules: typeof import('./src/components/condensed-rules/CondensedRules.vue')['default']
     CondensedRulesCard: typeof import('./src/components/condensed-rules-card/CondensedRulesCard.vue')['default']
     CondensedRulesHeader: typeof import('./src/components/condensed-rules-header/CondensedRulesHeader.vue')['default']
+    CondensedRulesHidden: typeof import('./src/components/condensed-rules-hidden/CondensedRulesHidden.vue')['default']
     CondensedRulesSection: typeof import('./src/components/condensed-rules-section/CondensedRulesSection.vue')['default']
     CondensedRulesSkeleton: typeof import('./src/components/condensed-rules-skeleton/CondensedRulesSkeleton.vue')['default']
     CondensedRulesStart: typeof import('./src/components/condensed-rules-start/CondensedRulesStart.vue')['default']

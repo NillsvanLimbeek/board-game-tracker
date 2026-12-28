@@ -1,9 +1,9 @@
-import type { CreateGameRequest, Game, Section, Tag, UpdateGameRequest } from 'contracts'
+import type { CreateGameRequest, Expansion, Game, Section, Tag, UpdateGameRequest } from 'contracts'
 import type { Mock } from 'vitest'
 import { jsonResponse } from './fetch'
 
 export interface LibraryGame extends CreateGameRequest {
-  expansions?: string[]
+  expansions?: (string | Pick<Expansion, 'name' | 'active'>)[]
   sections?: (Pick<Section, 'heading' | 'text'> & { expansion?: string })[]
 }
 
@@ -40,7 +40,12 @@ export function stubGamesApi(fetchMock: Mock<typeof fetch>, library: (string | L
   }
 
   function add({ name, minPlayers = null, maxPlayers = null, difficulty = null, tags = [], expansions = [], sections = [] }: LibraryGame): Game {
-    const addedExpansions = expansions.map(name => ({ id: ++lastExpansionId, name, active: true }))
+    const addedExpansions = expansions.map((expansion) => {
+      if (typeof expansion === 'string')
+        return { id: ++lastExpansionId, name: expansion, active: true }
+
+      return { id: ++lastExpansionId, ...expansion }
+    })
     const game = {
       id: ++lastId,
       name,

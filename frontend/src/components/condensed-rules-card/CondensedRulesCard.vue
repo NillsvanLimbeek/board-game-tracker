@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { Game } from 'contracts'
 import { computed } from 'vue'
-import { sectionCount } from '@/lib/utils/sections'
+import { visibleSectionsLabel } from '@/lib/utils/sections'
 import { gameAccentStyle } from '@/lib/utils/tile-color'
 
 interface Props {
@@ -30,7 +30,7 @@ const started = computed(() => props.game.sections.length > 0)
       <span
         class="block text-base"
         :class="{ 'text-muted': !started }"
-      >{{ started ? sectionCount(game.sections) : 'Start with Setup and Scoring, the bits you look up most' }}</span>
+      >{{ started ? visibleSectionsLabel(game) : 'Start with Setup and Scoring, the bits you look up most' }}</span>
     </span>
     <UIcon
       v-if="started"

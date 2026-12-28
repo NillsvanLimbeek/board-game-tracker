@@ -32,9 +32,14 @@ function startRenaming(event: Event): void {
 
 <template>
   <section>
-    <h2 class="label mb-3 text-muted">
-      Expansions owned
-    </h2>
+    <div class="mb-3 flex items-baseline justify-between gap-3 text-muted">
+      <h2 class="label">
+        Expansions owned
+      </h2>
+      <p class="text-sm">
+        Off = hidden in rules
+      </p>
+    </div>
     <ul class="flex flex-col gap-3">
       <BaseExpansionRow name="Base game">
         <span class="pr-2 text-sm text-muted">Always on</span>

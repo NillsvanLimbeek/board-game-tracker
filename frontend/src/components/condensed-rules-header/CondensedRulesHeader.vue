@@ -2,7 +2,7 @@
 import type { Game } from 'contracts'
 import { computed, ref, useTemplateRef } from 'vue'
 import { useOnScroll } from '@/composables/use-on-scroll'
-import { hasText, sectionCount } from '@/lib/utils/sections'
+import { hasText, visibleSections, visibleSectionsLabel } from '@/lib/utils/sections'
 
 interface Props {
   game: Game
@@ -24,14 +24,13 @@ useOnScroll(() => {
 })
 
 const subtitle = computed(() => {
-  const { sections } = props.game
-  if (sections.length === 0)
+  if (props.game.sections.length === 0)
     return 'Nothing written yet'
-  const emptyCount = sections.filter(section => !hasText(section)).length
+  const emptyCount = visibleSections(props.game).filter(section => !hasText(section)).length
   if (emptyCount > 0)
-    return `${sectionCount(sections)} · ${emptyCount} still empty`
+    return `${visibleSectionsLabel(props.game)} · ${emptyCount} still empty`
 
-  return sectionCount(sections)
+  return visibleSectionsLabel(props.game)
 })
 </script>
 
