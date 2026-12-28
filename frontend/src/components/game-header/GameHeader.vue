@@ -2,6 +2,7 @@
 import type { Game } from 'contracts'
 import { computed } from 'vue'
 import { compareByName } from '@/lib/utils/names'
+import { playerCountLabel } from '@/lib/utils/player-count'
 
 interface Props {
   game: Game
@@ -14,6 +15,16 @@ const emit = defineEmits<{
 }>()
 
 const sortedTags = computed(() => props.game.tags.slice().sort(compareByName))
+
+const subtitle = computed(() => {
+  const details = [
+    playerCountLabel(props.game),
+  ]
+  if (props.game.difficulty !== null)
+    details.push(`Difficulty ${props.game.difficulty}`)
+
+  return details.filter(Boolean).join(' · ')
+})
 </script>
 
 <template>
@@ -35,10 +46,10 @@ const sortedTags = computed(() => props.game.tags.slice().sort(compareByName))
     </template>
 
     <template
-      v-if="game.difficulty !== null"
+      v-if="subtitle"
       #subtitle
     >
-      Difficulty {{ game.difficulty }}
+      {{ subtitle }}
     </template>
 
     <template #controls>

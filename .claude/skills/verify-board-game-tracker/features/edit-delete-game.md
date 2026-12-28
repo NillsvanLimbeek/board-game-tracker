@@ -1,6 +1,6 @@
 # Edit or delete a Game
 
-A user changes a Game's name, Difficulty and Tags on the edit page, or deletes the Game from its quick actions sheet after confirming.
+A user changes a Game's name, player count, Difficulty and Tags on the edit page, or deletes the Game from its quick actions sheet after confirming.
 
 ## Sub-features
 
@@ -30,6 +30,7 @@ Preconditions: the baseline.
 - **Failing to save.** `verify pw fill "getByLabel('Name')" "Azul"`, `verify pw route "**/api/games/*" --status=500`, then `verify pw click "getByRole('button', { name: 'Save' })"`. `Couldn't save the Game. Try again.` shows, and the path is still `/games/2/edit`. `verify pw unroute`.
 - **Save.** `verify pw click "getByRole('button', { name: 'Save' })"`. The path is `/`, and the listed Games hold `Azul` in alphabetical order and no `Cascadia`.
 - **Edit from the Game page.** `verify pw click "getByRole('link', { name: 'Azul' })"`, then `verify pw click "getByRole('link', { name: 'Edit game' })"`. Fill the name with `Nope` and `verify pw click "getByRole('button', { name: 'Close' })"`. The path is `/games/2`, and the heading still reads `Azul`.
+- **Change and clear the player count.** The line under the name reads `1–4 players · Difficulty 1.85`. Click `Edit game`, `verify pw fill "getByLabel('Minimum players')" "4"`, and click `Save`. It reads `4 players · Difficulty 1.85`. Click `Edit game`, fill `Minimum players` and `Maximum players` with `""`, and click `Save`. It reads `Difficulty 1.85`.
 - **Ask to delete.** `verify pw click "getByRole('button', { name: 'Back' })"`, `verify pw click "getByRole('button', { name: 'Quick actions for Azul' })"`, `verify pw click "getByRole('button', { name: 'Delete game' })"`. The dialog is now called `Delete Azul?`, and `verify db "SELECT name FROM games WHERE id = 2"` still returns the Game.
 - **Cancel.** `verify pw click "getByRole('button', { name: 'Cancel' })"`. `Edit game` is back in the dialog.
 - **Failing to delete.** Click `Delete game`, `verify proof manage-delete-ask`, `verify pw route "**/api/games/*" --status=500`, and click `Delete game` again. `Couldn't delete the Game. Try again.` shows in the dialog, which is still called `Delete Azul?`. `verify pw unroute`.
