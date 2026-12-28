@@ -1,11 +1,17 @@
 <script setup lang="ts">
 import type { Game } from 'contracts'
+import { computed } from 'vue'
+import { useLinkVia } from '@/composables/use-link-via'
 
 interface Props {
   game: Game
 }
 
-defineProps<Props>()
+const props = defineProps<Props>()
+
+const gamePath = computed(() => `/games/${props.game.id}`)
+const rulesPath = computed(() => `${gamePath.value}/condensed-rules`)
+const openRules = useLinkVia(rulesPath, gamePath)
 </script>
 
 <template>
@@ -24,7 +30,16 @@ defineProps<Props>()
 
     <template #controls>
       <BaseCompactButton
-        :to="`/games/${game.id}`"
+        v-if="game.sections.length > 0"
+        :to="rulesPath"
+        label="Open rules"
+        color="game"
+        class="mt-5"
+        @click="openRules"
+      />
+      <BaseCompactButton
+        v-else
+        :to="gamePath"
         label="Open game"
         color="game"
         class="mt-5"

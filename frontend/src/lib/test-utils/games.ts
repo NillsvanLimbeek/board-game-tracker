@@ -11,3 +11,12 @@ export function gameWith(details: Partial<Game> = {}): Game {
     ...details,
   }
 }
+
+export function gameWithCondensedRules(details: Partial<Game> = {}): Game {
+  return gameWith({
+    sections: [
+      { id: 1, heading: 'Setup', text: '' },
+    ],
+    ...details,
+  })
+}
