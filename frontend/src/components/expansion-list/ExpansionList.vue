@@ -52,7 +52,7 @@ function startRenaming(event: Event): void {
     </ul>
 
     <ExpansionActionsSheet
-      :game-id="game.id"
+      :game="game"
       :expansion="quickActionsExpansion"
       @rename="chooseToRename"
       @close="closeQuickActions"

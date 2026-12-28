@@ -1,13 +1,16 @@
 <script setup lang="ts">
-import type { Expansion } from 'contracts'
+import type { Expansion, Game } from 'contracts'
+import { computed } from 'vue'
 import { useDeleteExpansionMutation } from '@/api/expansions'
+import { sectionsOfExpansion } from '@/lib/utils/expansions'
+import { sectionCount } from '@/lib/utils/sections'
 
 interface Props {
-  gameId: number
+  game: Game
   expansion?: Expansion
 }
 
-defineProps<Props>()
+const props = defineProps<Props>()
 
 const emit = defineEmits<{
   rename: [expansion: Expansion]
@@ -16,14 +19,33 @@ const emit = defineEmits<{
 }>()
 
 const { mutateAsync: deleteExpansion } = useDeleteExpansionMutation()
+
+// Part of the item, so the sheet keeps showing it while it slides out after deleting.
+const expansionItem = computed(() => {
+  if (!props.expansion)
+    return undefined
+
+  return {
+    ...props.expansion,
+    deleteWarning: deleteWarningFor(props.expansion),
+  }
+})
+
+function deleteWarningFor({ id }: Expansion): string | undefined {
+  const sections = sectionsOfExpansion(props.game, id)
+  if (sections.length === 0)
+    return undefined
+
+  return `Its ${sectionCount(sections)} will be deleted too.`
+}
 </script>
 
 <template>
   <BaseActionsSheet
-    :item="expansion"
+    :item="expansionItem"
     delete-label="Delete expansion"
     delete-failed-message="Couldn't delete the Expansion. Try again."
-    :delete-item="({ id }) => deleteExpansion({ gameId, id })"
+    :delete-item="({ id }) => deleteExpansion({ gameId: game.id, id })"
     @close="emit('close')"
     @close-auto-focus="emit('closeAutoFocus', $event)"
   >

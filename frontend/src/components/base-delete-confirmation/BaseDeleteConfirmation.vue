@@ -2,6 +2,7 @@
 // ADR 0010
 interface Props {
   name: string
+  description: string
   confirmLabel: string
   failedMessage: string
   deleting: boolean
@@ -37,7 +38,7 @@ const emit = defineEmits<{
         aria-hidden="true"
         class="mt-1 text-muted"
       >
-        This can't be undone.
+        {{ description }}
       </p>
     </div>
     <BaseActionButton
