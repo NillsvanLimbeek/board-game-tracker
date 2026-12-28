@@ -42,6 +42,21 @@ describe('useScrollRestoration', () => {
     expect(scroller().scrollTop).toBe(400)
   })
 
+  it('starts at the top on going back to a page that was only put into the history', async () => {
+    await router.push('/a')
+    await nextTick()
+    scroller().scrollTop = 250
+    await back(router)
+
+    router.options.history.push('/a')
+    await router.push('/b')
+    await nextTick()
+    await back(router)
+
+    expect(router.currentRoute.value.path).toBe('/a')
+    expect(scroller().scrollTop).toBe(0)
+  })
+
   it('leaves the scroll position alone when only the query changes', async () => {
     scroller().scrollTop = 400
 

@@ -19,6 +19,14 @@ export function useScrollRestoration(scroller: Readonly<Ref<HTMLElement | null>>
     isBackOrForward = info.type === 'pop'
   })
 
+  // New entries reuse the positions of the forward entries they replace.
+  function forgetScrollTopsAfter(position: number): void {
+    for (const saved of savedScrollTops.keys()) {
+      if (saved > position)
+        savedScrollTops.delete(saved)
+    }
+  }
+
   const removeBeforeEach = router.beforeEach(() => {
     if (currentPosition !== undefined && scroller.value)
       savedScrollTops.set(currentPosition, scroller.value.scrollTop)
@@ -30,7 +38,11 @@ export function useScrollRestoration(scroller: Readonly<Ref<HTMLElement | null>>
     if (failure)
       return
 
+    const previousPosition = currentPosition
     currentPosition = historyPosition()
+    const isPush = !restore && previousPosition !== undefined && currentPosition !== undefined && currentPosition > previousPosition
+    if (isPush)
+      forgetScrollTopsAfter(previousPosition)
     if (to.path === from.path)
       return
 
