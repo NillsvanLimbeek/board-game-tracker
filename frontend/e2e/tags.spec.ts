@@ -17,6 +17,8 @@ test.describe('Tags in the games API', () => {
     expect(created).toEqual({
       id: 1,
       name: 'Spirit Island',
+      minPlayers: null,
+      maxPlayers: null,
       difficulty: null,
       tags: [
         {

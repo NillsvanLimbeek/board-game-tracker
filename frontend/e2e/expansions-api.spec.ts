@@ -148,6 +148,8 @@ test('keeps a Game\'s Expansions when it is edited, and deletes them along with 
   const updated = await request.put('/api/games/2', {
     data: {
       name: 'Cascadia!',
+      minPlayers: null,
+      maxPlayers: null,
       difficulty: null,
       tags: [],
     },
