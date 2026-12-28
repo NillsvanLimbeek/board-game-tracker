@@ -9,6 +9,7 @@ Each Game has a page for its Condensed rules. A user starts them with four empty
 - `rules-count` shows the number of Sections on the Game page.
 - `rules-write` changes a Section's heading and text, with bold, italic and lists.
 - `rules-add` adds a Section at the end.
+- `rules-tag` makes a Section belong to an Expansion, and labels it with the name.
 - `rules-validate` shows an error at a missing heading.
 - `rules-save-failed` keeps the text on the edit screen when saving fails.
 - `rules-leave` asks before leaving the edit screen with unsaved changes.
@@ -40,6 +41,7 @@ Preconditions: the baseline.
 - **Going back asks too.** `verify pw go-back` shows `Leave without saving?`, and the path stays. Click `Keep editing`, then `Save`. The second chip is `Your turn`.
 - **Discard.** `verify pw click "getByRole('link', { name: 'Edit Your turn' })"`, fill the heading with `Nope`, click `Cancel`, then `verify pw click "getByRole('button', { name: 'Discard changes' })"`. The path is `/games/2/condensed-rules`, and the second chip is still `Your turn`.
 - **Proof of writing.** `verify pw reload`, `verify proof rules-write`, then the query above: Setup has the text `**Deal tiles**`, Your turn has `*Draft*`, an empty line and `- Pick a tile`, and Habitats comes last.
+- **Tag with an Expansion.** Add the Expansion `Landmarks` on the Game page (`expansions.md`) first: without any, the edit screen has no choice. `verify pw goto /games/2/condensed-rules`, `verify pw click "getByRole('link', { name: 'Edit Habitats' })"`, `verify pw click "getByRole('group', { name: 'Expansion' }).getByRole('button', { name: 'Landmarks' })"`, then `Save`. `Landmarks` shows beside the heading, also after `verify pw reload`.
 - **Start empty.** `verify pw goto /games/4/condensed-rules`, then `verify pw click "getByRole('link', { name: 'Start empty' })"`. The path is `/games/4/condensed-rules/new`, and nothing is added until it's saved.
 - **Open by address.** `verify pw goto /games/3/condensed-rules`. The page says `Nothing written yet`.
 - **Not found.** `verify pw goto /games/2/condensed-rules/999`. The page says `Section not found`.

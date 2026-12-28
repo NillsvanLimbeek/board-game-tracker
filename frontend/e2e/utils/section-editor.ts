@@ -8,6 +8,14 @@ export function textField(page: Page): Locator {
   return page.getByRole('textbox', { name: 'Text' })
 }
 
+export function expansionChoice(page: Page): Locator {
+  return page.getByRole('group', { name: 'Expansion' })
+}
+
+export function expansionChip(page: Page, name: string): Locator {
+  return expansionChoice(page).getByRole('button', { name, exact: true })
+}
+
 export function formattingButton(page: Page, name: string): Locator {
   return page.getByRole('toolbar', { name: 'Formatting' }).getByRole('button', { name })
 }

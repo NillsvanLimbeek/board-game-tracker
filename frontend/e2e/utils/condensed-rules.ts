@@ -30,6 +30,10 @@ export async function sectionsOf(request: APIRequestContext, gameId: number): Pr
   return games.find(({ id }) => id === gameId)?.sections
 }
 
+export function expansionLabels(page: Page): Locator {
+  return page.locator('section').getByTestId('pill')
+}
+
 export function sectionChips(page: Page): Locator {
   return page.getByRole('navigation', { name: 'Sections' }).getByRole('button')
 }
