@@ -1,0 +1,180 @@
+<script setup lang="ts">
+import type { Game, Section } from 'contracts'
+import { useSortable } from '@vueuse/integrations/useSortable'
+import Sortable from 'sortablejs'
+import { nextTick, ref, useTemplateRef } from 'vue'
+import { useOrderSectionsMutation } from '@/api/condensed-rules'
+import { useUnsavedChanges } from '@/composables/use-unsaved-changes'
+import { LIFTED_ROW_CLASS } from '@/lib/constants/arrange-sections'
+
+interface Props {
+  game: Game
+}
+
+const props = defineProps<Props>()
+
+const emit = defineEmits<{
+  close: []
+}>()
+
+const { mutateAsync: orderSections } = useOrderSectionsMutation()
+
+const savedIds = props.game.sections.map(({ id }) => id)
+const sections = ref<Section[]>([...props.game.sections])
+const draggedId = ref<number>()
+const announcement = ref('')
+const saving = ref(false)
+const saveFailed = ref(false)
+
+const list = useTemplateRef<HTMLElement>('list')
+
+function hasNewOrder(): boolean {
+  return sections.value.some(({ id }, index) => id !== savedIds[index])
+}
+
+const { asking, stay, allowLeaving } = useUnsavedChanges({
+  hasChanges: hasNewOrder,
+  isSaving: () => saving.value,
+})
+
+function reorder(from: number, to: number): void {
+  sections.value.splice(to, 0, ...sections.value.splice(from, 1))
+}
+
+let nodeAfterDragged: Node | null = null
+
+// The lifted row is SortableJS's copy of the row, which Vue doesn't update.
+function showPosition(index: number): void {
+  const position = Sortable.ghost?.querySelector('[data-position]')
+  if (position)
+    position.textContent = `Moving to position ${index + 1}`
+}
+
+useSortable(list, sections, {
+  handle: '[data-handle]',
+  animation: 150,
+  // The browser's own dragging can't style the lifted row, and doesn't work by touch.
+  forceFallback: true,
+  fallbackClass: LIFTED_ROW_CLASS,
+  scrollSensitivity: 80,
+  onStart: ({ item, oldIndex }) => {
+    nodeAfterDragged = item.nextSibling
+    draggedId.value = sections.value[oldIndex!]?.id
+    showPosition(oldIndex!)
+  },
+  onChange: ({ newIndex }) => showPosition(newIndex!),
+  // Not VueUse's own update, which leaves the row where Vue can't track it when it's dropped in its old place.
+  onUpdate: () => {},
+  onEnd: ({ from, item, oldIndex, newIndex }) => {
+    from.insertBefore(item, nodeAfterDragged)
+    reorder(oldIndex!, newIndex!)
+    draggedId.value = undefined
+    // SortableJS swallows the click after a drag. By touch there may not be one, and it would swallow the next tap.
+    document.dispatchEvent(new MouseEvent('click'))
+  },
+})
+
+async function move(section: Section, step: -1 | 1, handle: HTMLElement): Promise<void> {
+  const from = sections.value.findIndex(({ id }) => id === section.id)
+  const to = from + step
+  if (to < 0 || to >= sections.value.length)
+    return
+  reorder(from, to)
+  announcement.value = `${section.heading} moved to position ${to + 1} of ${sections.value.length}`
+  // Moving the row in the page can take the focus off its handle.
+  await nextTick()
+  handle.focus()
+}
+
+function leave(): void {
+  allowLeaving()
+  emit('close')
+}
+
+async function onSubmit(): Promise<void> {
+  saveFailed.value = false
+  if (hasNewOrder()) {
+    saving.value = true
+    try {
+      await orderSections({
+        gameId: props.game.id,
+        sectionIds: sections.value.map(({ id }) => id),
+      })
+    }
+    catch {
+      saveFailed.value = true
+      return
+    }
+    finally {
+      saving.value = false
+    }
+  }
+  leave()
+}
+</script>
+
+<template>
+  <main>
+    <form @submit.prevent="onSubmit">
+      <div class="sticky top-0 z-10 bg-bg">
+        <BaseFormHeader
+          :overline="game.name"
+          title="Arrange sections"
+          submit-label="Done"
+          :saving="saving"
+          @cancel="emit('close')"
+        />
+        <SaveFailedBanner
+          v-if="saveFailed"
+          class="mx-4 my-4"
+        >
+          <strong class="font-bold">Couldn't save the order.</strong>
+        </SaveFailedBanner>
+      </div>
+
+      <div
+        class="px-4 pt-4 pb-[max(1.5rem,env(safe-area-inset-bottom))]"
+        :inert="saving"
+      >
+        <p
+          v-if="sections.length > 1"
+          class="mb-3 flex items-center gap-1.5 px-1 text-base text-muted"
+        >
+          Hold
+          <UIcon
+            name="i-lucide-grip-vertical"
+            class="size-5"
+            aria-label="the handle"
+            role="img"
+          />
+          and drag to reorder.
+        </p>
+        <ul
+          ref="list"
+          class="flex flex-col gap-2"
+        >
+          <SectionArrangerRow
+            v-for="section in sections"
+            :key="section.id"
+            :heading="section.heading"
+            :dragged="section.id === draggedId"
+            @move="(step, handle) => move(section, step, handle)"
+          />
+        </ul>
+      </div>
+      <p
+        role="status"
+        class="sr-only"
+      >
+        {{ announcement }}
+      </p>
+    </form>
+  </main>
+
+  <LeaveConfirmation
+    :open="asking"
+    description="Your new order will be lost."
+    @stay="stay"
+    @discard="leave"
+  />
+</template>

@@ -1,4 +1,4 @@
-import type { CreateSectionRequest, CreateSectionResponse, StartCondensedRulesResponse, UpdateSectionRequest, UpdateSectionResponse } from 'contracts'
+import type { CreateSectionRequest, CreateSectionResponse, OrderSectionsRequest, OrderSectionsResponse, StartCondensedRulesResponse, UpdateSectionRequest, UpdateSectionResponse } from 'contracts'
 import type { LibraryMutation } from '@/lib/types/library-mutation'
 import { post, put } from '@/api/client'
 import { useLibraryMutation } from '@/api/use-library-mutation'
@@ -7,6 +7,13 @@ import { changeGame } from '@/lib/utils/games'
 export function useStartCondensedRulesMutation(): LibraryMutation<StartCondensedRulesResponse, { gameId: number, headings: string[] }> {
   return useLibraryMutation({
     mutationFn: ({ gameId, headings }) => post(`/api/games/${gameId}/condensed-rules`, { headings }),
+    updateGames: (games, sections, { gameId }) => changeGame(games, gameId, game => ({ ...game, sections })),
+  })
+}
+
+export function useOrderSectionsMutation(): LibraryMutation<OrderSectionsResponse, OrderSectionsRequest & { gameId: number }> {
+  return useLibraryMutation({
+    mutationFn: ({ gameId, sectionIds }) => put(`/api/games/${gameId}/condensed-rules/order`, { sectionIds }),
     updateGames: (games, sections, { gameId }) => changeGame(games, gameId, game => ({ ...game, sections })),
   })
 }

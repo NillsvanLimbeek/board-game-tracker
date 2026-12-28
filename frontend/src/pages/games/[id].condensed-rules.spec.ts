@@ -91,13 +91,15 @@ describe('condensed rules page', () => {
     expect(button(wrapper, 'Edit Birds').attributes('href')).toBe('/games/1/condensed-rules/2')
   })
 
-  it('offers to add a Section in the header once the Game has any', async () => {
+  it('offers to add and arrange Sections in the header once the Game has any', async () => {
     const started = await openCondensedRules(fetchMock, { Setup: '' })
     expect(button(started, 'Add section').attributes('href')).toBe('/games/1/condensed-rules/new')
+    expect(button(started, 'Arrange sections').attributes('href')).toBe('/games/1/condensed-rules/arrange')
     started.unmount()
 
     const empty = await openCondensedRules(fetchMock, {})
     expect(empty.find('[aria-label="Add section"]').exists()).toBe(false)
+    expect(empty.find('[aria-label="Arrange sections"]').exists()).toBe(false)
     expect(empty.get('a[href="/games/1/condensed-rules/new"]').text()).toContain('Start empty')
   })
 

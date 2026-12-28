@@ -1,0 +1,32 @@
+<script setup lang="ts">
+import { useRoute } from 'vue-router'
+import { useBack } from '@/composables/use-back'
+import { useFirstDefined } from '@/composables/use-first-defined'
+import { useGame } from '@/composables/use-game'
+
+const route = useRoute('/games/[id].condensed-rules.arrange')
+const { game, mayStillLoad, loadFailed, retry } = useGame(() => String(route.params.id))
+const openedGame = useFirstDefined(() => {
+  if (game.value && game.value.sections.length > 0)
+    return game.value
+})
+const backToRules = useBack(() => `/games/${route.params.id}/condensed-rules`)
+</script>
+
+<template>
+  <SectionArranger
+    v-if="openedGame"
+    :game="openedGame"
+    @close="backToRules"
+  />
+  <GameFormSkeleton v-else-if="mayStillLoad" />
+  <GameLoadError
+    v-else-if="loadFailed"
+    @retry="retry"
+  />
+  <GameNotFound v-else-if="!game" />
+  <BaseGameMessage
+    v-else
+    title="No sections yet"
+  />
+</template>
