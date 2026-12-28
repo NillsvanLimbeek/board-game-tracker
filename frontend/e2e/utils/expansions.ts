@@ -10,6 +10,13 @@ export async function createExpansion(request: APIRequestContext, gameId: number
   return response.json()
 }
 
+export async function switchExpansionOff(request: APIRequestContext, gameId: number, id: number): Promise<void> {
+  const response = await request.patch(`/api/games/${gameId}/expansions/${id}`, {
+    data: { active: false },
+  })
+  expect(response.status()).toBe(200)
+}
+
 export async function expansionsOf(request: APIRequestContext, gameId: number): Promise<Expansion[] | undefined> {
   const games: ListGamesResponse = await (await request.get('/api/games')).json()
   return games.find(({ id }) => id === gameId)?.expansions

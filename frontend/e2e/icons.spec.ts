@@ -1,4 +1,5 @@
-import { startCondensedRules } from './utils/condensed-rules'
+import { createSection, startCondensedRules } from './utils/condensed-rules'
+import { createExpansion, switchExpansionOff } from './utils/expansions'
 import { blockIconifyApi, iconIn } from './utils/icons'
 import { confirmDelete, openQuickActions } from './utils/quick-actions'
 import { enterTag } from './utils/tags'
@@ -75,6 +76,18 @@ test.describe('without the Iconify API', () => {
     await page.getByRole('link', { name: 'Add text to Setup' }).click()
 
     await expect(iconIn(page.getByRole('toolbar', { name: 'Formatting' }))).toHaveCount(4)
+    expect(requested).toEqual([])
+  })
+
+  test('shows the icons when every Section is hidden', async ({ page, request }) => {
+    const requested = await blockIconifyApi(page)
+    const { id: expansionId } = await createExpansion(request, 1, 'Landmarks')
+    await createSection(request, 1, { heading: 'Setup', expansionId })
+    await switchExpansionOff(request, 1, expansionId)
+    await page.goto('/games/1/condensed-rules')
+
+    await expect(iconIn(page.getByRole('link', { name: 'Add a base-game section' }))).toBeVisible()
+    await expect(iconIn(page.getByRole('main'))).toHaveCount(5)
     expect(requested).toEqual([])
   })
 
