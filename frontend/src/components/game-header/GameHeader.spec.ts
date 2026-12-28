@@ -41,14 +41,30 @@ describe('game header', () => {
     expect(pills(wrapper)).toHaveLength(0)
   })
 
-  it('shows the Difficulty under the name', () => {
+  it.each([
+    [1, 4, '1–4 players'],
+    [2, 2, '2 players'],
+    [1, 1, 'Solo'],
+  ])('shows a player count from %d to %d as "%s"', (minPlayers, maxPlayers, label) => {
+    const wrapper = mountGameHeader(gameWith({ minPlayers, maxPlayers }))
+
+    expect(wrapper.get('[data-testid="banner-subtitle"]').text()).toBe(label)
+  })
+
+  it('shows the player count before the Difficulty', () => {
+    const wrapper = mountGameHeader(gameWith({ minPlayers: 1, maxPlayers: 4, difficulty: 2.4 }))
+
+    expect(wrapper.get('[data-testid="banner-subtitle"]').text()).toBe('1–4 players · Difficulty 2.4')
+  })
+
+  it('shows only the Difficulty without a player count', () => {
     const wrapper = mountGameHeader(gameWith({ difficulty: 2.4 }))
 
     expect(wrapper.get('[data-testid="banner-subtitle"]').text()).toBe('Difficulty 2.4')
   })
 
-  it('has no subtitle without a Difficulty', () => {
-    const wrapper = mountGameHeader(gameWith({ difficulty: null }))
+  it('has no subtitle without a player count and a Difficulty', () => {
+    const wrapper = mountGameHeader(gameWith())
 
     expect(wrapper.find('[data-testid="banner-subtitle"]').exists()).toBe(false)
   })
