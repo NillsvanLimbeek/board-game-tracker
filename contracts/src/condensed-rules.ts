@@ -30,6 +30,16 @@ export const StartCondensedRulesResponseSchema = v.array(SectionSchema)
 
 export type StartCondensedRulesResponse = v.InferOutput<typeof StartCondensedRulesResponseSchema>
 
+export const OrderSectionsRequestSchema = v.object({
+  sectionIds: v.array(v.pipe(v.number(), v.integer())),
+})
+
+export type OrderSectionsRequest = v.InferInput<typeof OrderSectionsRequestSchema>
+
+export const OrderSectionsResponseSchema = v.array(SectionSchema)
+
+export type OrderSectionsResponse = v.InferOutput<typeof OrderSectionsResponseSchema>
+
 export const SectionRequestSchema = v.object({
   heading: SectionHeadingSchema,
   text: v.string(),

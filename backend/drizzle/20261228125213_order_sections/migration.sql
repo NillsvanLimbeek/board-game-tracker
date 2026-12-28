@@ -1,0 +1,1 @@
+ALTER TABLE `sections` ADD `position` integer DEFAULT 0 NOT NULL;

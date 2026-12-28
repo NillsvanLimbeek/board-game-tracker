@@ -45,6 +45,8 @@ export const sections = sqliteTable('sections', {
   heading: text().notNull(),
   text: text().notNull().default(''),
   expansionId: int('expansion_id').references(() => expansions.id, { onDelete: 'cascade' }),
+  // Sections can share a position, such as those from before it existed. Their ids then decide.
+  position: int().notNull().default(0),
 }, table => [
   index('sections_game_id').on(table.gameId),
   index('sections_expansion_id').on(table.expansionId),

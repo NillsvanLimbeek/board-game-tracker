@@ -1,4 +1,4 @@
-import type { APIRequestContext, Locator, Page } from '@playwright/test'
+import type { APIRequestContext, APIResponse, Locator, Page } from '@playwright/test'
 import type { ListGamesResponse, Section, SectionRequest } from 'contracts'
 import { expect } from '@playwright/test'
 
@@ -23,6 +23,12 @@ export async function createSection(request: APIRequestContext, gameId: number, 
   })
   expect(response.status()).toBe(201)
   return response.json()
+}
+
+export function orderSections(request: APIRequestContext, gameId: number, sectionIds: number[]): Promise<APIResponse> {
+  return request.put(`/api/games/${gameId}/condensed-rules/order`, {
+    data: { sectionIds },
+  })
 }
 
 export async function sectionsOf(request: APIRequestContext, gameId: number): Promise<Section[] | undefined> {

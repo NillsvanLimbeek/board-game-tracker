@@ -1,11 +1,11 @@
-import type { ApiErrorResponse, StartCondensedRulesResponse } from 'contracts'
+import type { ApiErrorResponse, OrderSectionsResponse, StartCondensedRulesResponse } from 'contracts'
 import { vValidator } from '@hono/valibot-validator'
-import { StartCondensedRulesRequestSchema } from 'contracts'
-import { sql } from 'drizzle-orm'
+import { OrderSectionsRequestSchema, StartCondensedRulesRequestSchema } from 'contracts'
+import { eq, sql } from 'drizzle-orm'
 import { createApp } from '../app'
 import { createDb } from '../db'
 import { isReferenceMissing } from '../db/errors'
-import { sections } from '../db/schema'
+import { games, sections } from '../db/schema'
 import { sectionsOfGame } from '../db/sections'
 
 export const condensedRulesRoute = createApp()
@@ -24,10 +24,10 @@ condensedRulesRoute.post(
 
     try {
       // One statement, so starting on two devices at once can't add the Sections twice.
-      // The values are in the order of the columns in `schema.ts`: id, game_id, heading, text, expansion_id.
+      // The values are in the order of the columns in `schema.ts`: id, game_id, heading, text, expansion_id, position.
       const added = await db.insert(sections)
         .select(sql`
-          select null, ${gameId}, value, '', null
+          select null, ${gameId}, value, '', null, key
           from json_each(${JSON.stringify(headings)})
           where not exists (select 1 from ${sections} where ${sections.gameId} = ${gameId})
           order by key
@@ -43,5 +43,34 @@ condensedRulesRoute.post(
         return c.json<ApiErrorResponse>({ error: 'This Game does not exist' }, 404)
       throw error
     }
+  },
+)
+
+condensedRulesRoute.put(
+  '/:gameId{[0-9]+}/condensed-rules/order',
+  vValidator('json', OrderSectionsRequestSchema, (result, c) => {
+    if (!result.success)
+      return c.json<ApiErrorResponse>({ error: result.issues[0].message }, 400)
+  }),
+  async (c) => {
+    const gameId = Number(c.req.param('gameId'))
+    const order = JSON.stringify(c.req.valid('json').sectionIds)
+    const db = createDb(c.env.DB)
+
+    const [game] = await db.select({ id: games.id }).from(games).where(eq(games.id, gameId))
+    if (!game)
+      return c.json<ApiErrorResponse>({ error: 'This Game does not exist' }, 404)
+
+    // Sections missing from the order, such as those added on another device, keep their own order after the others.
+    await db.update(sections)
+      .set({
+        position: sql`coalesce(
+          (select min(key) from json_each(${order}) where value = ${sections}.id),
+          json_array_length(${order}) + position
+        )`,
+      })
+      .where(eq(sections.gameId, gameId))
+    const body: OrderSectionsResponse = await sectionsOfGame(db, gameId)
+    return c.json(body)
   },
 )
