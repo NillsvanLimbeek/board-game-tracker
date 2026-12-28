@@ -17,6 +17,10 @@ export function arrangedHeadings(page: Page): Locator {
   return page.getByRole('main').getByRole('listitem').getByTestId('section-heading')
 }
 
+export function sectionContents(page: Page): Locator {
+  return page.getByRole('main').getByRole('listitem').getByTestId('section-contents')
+}
+
 export function doneButton(page: Page): Locator {
   return page.getByRole('button', { name: 'Done' })
 }

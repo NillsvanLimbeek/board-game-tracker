@@ -1,4 +1,4 @@
-import { arrangedHeadings, centerOf, doneButton, drag, failOrdering, liftedRow, numberedHeadings, recordOrderRequests, sectionHandle, swipeWithoutClick, touch } from './utils/arrange-sections'
+import { arrangedHeadings, centerOf, doneButton, drag, failOrdering, liftedRow, numberedHeadings, recordOrderRequests, sectionContents, sectionHandle, swipeWithoutClick, touch } from './utils/arrange-sections'
 import { pageScrollTop } from './utils/column'
 import { createSection, scrollToSection, sectionChips, sectionsOf, startCondensedRules } from './utils/condensed-rules'
 import { holdRequests } from './utils/hold-requests'
@@ -43,7 +43,43 @@ test.describe('with the arrow keys', () => {
   })
 })
 
+test('counts what\'s in the text of each Section', async ({ page, request }) => {
+  const texts = [
+    '',
+    'Deal 5 cards.',
+    '- One\n- Two\n\nFirst.\n\n1. Draw\n2. Play\n3. Discard\n\nLast.',
+    '- One\n\n  More about one.\n\n- Two',
+    '1. Draw\n   - From the deck\n   - From the tray\n     1. Refill it',
+  ]
+  for (const [index, text] of texts.entries())
+    await createSection(request, 1, { heading: `Section ${index + 1}`, text })
+
+  await page.goto('/games/1/condensed-rules/arrange')
+
+  await expect(sectionContents(page)).toHaveText([
+    'No text yet',
+    '1 paragraph',
+    '2 paragraphs · 2 bullets · 3 steps',
+    '2 bullets',
+    '2 bullets · 2 steps',
+  ])
+})
+
 test.describe('dragging', () => {
+  test('shows the new position in place of what\'s in the Section', async ({ page, request }) => {
+    await createSection(request, 1, { heading: 'Setup', text: 'Deal 5 cards.' })
+    await createSection(request, 1, { heading: 'End', text: '- Count points' })
+    await page.goto('/games/1/condensed-rules/arrange')
+
+    await drag(page, sectionHandle(page, 'Setup'), await centerOf(sectionHandle(page, 'End')))
+    await expect(liftedRow(page).getByText('Moving to position 2')).toBeVisible()
+    await expect(liftedRow(page).getByText('1 paragraph')).toBeHidden()
+    await page.mouse.up()
+
+    await expect(sectionContents(page)).toHaveText(['1 bullet', '1 paragraph'])
+    await expect(sectionContents(page).last()).toBeVisible()
+  })
+
   test('moves a Section by its handle, saying where it goes', async ({ page, request }) => {
     await startCondensedRules(request, 1, ['Setup', 'A turn', 'End'])
     await page.goto('/games/1/condensed-rules/arrange')
