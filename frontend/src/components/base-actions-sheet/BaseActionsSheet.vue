@@ -1,4 +1,4 @@
-<script setup lang="ts" generic="T extends { id: number, name: string }">
+<script setup lang="ts" generic="T extends { id: number, name: string, deleteWarning?: string }">
 import { computed, onScopeDispose, ref, shallowRef, useTemplateRef, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { MAX_TAP_MOVEMENT_PX } from '@/lib/constants/quick-actions'
@@ -46,6 +46,14 @@ const title = computed(() => {
     return `Delete ${name}?`
 
   return `Quick actions for ${name}`
+})
+
+const deleteDescription = computed(() => {
+  const warning = shownItem.value?.deleteWarning
+  if (warning)
+    return `${warning} This can't be undone.`
+
+  return 'This can\'t be undone.'
 })
 
 // Back would close the sheet, which has to wait until the item is deleted.
@@ -103,7 +111,7 @@ function ignoreClickAfterSwipe(event: MouseEvent): void {
     :open="item !== undefined || deleting"
     :dismissible="!deleting"
     :title="title"
-    :description="confirmingDelete && !deleteFailed ? 'This can\'t be undone.' : undefined"
+    :description="confirmingDelete && !deleteFailed ? deleteDescription : undefined"
     @close="emit('close')"
     @close-auto-focus="emit('closeAutoFocus', $event)"
   >
@@ -141,6 +149,7 @@ function ignoreClickAfterSwipe(event: MouseEvent): void {
         </div>
         <BaseDeleteConfirmation
           :name="shownItem.name"
+          :description="deleteDescription"
           :confirm-label="deleteLabel"
           :failed-message="deleteFailedMessage"
           :deleting="deleting"

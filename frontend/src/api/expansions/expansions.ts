@@ -39,6 +39,10 @@ export function useUpdateExpansionMutation(): LibraryMutation<UpdateExpansionRes
 export function useDeleteExpansionMutation(): LibraryMutation<void, { gameId: number, id: number }> {
   return useLibraryMutation({
     mutationFn: ({ gameId, id }) => ignoreNotFound(del(`/api/games/${gameId}/expansions/${id}`)),
-    updateGames: (games, _data, { gameId, id }) => changeExpansions(games, gameId, expansions => expansions.filter(expansion => expansion.id !== id)),
+    updateGames: (games, _data, { gameId, id }) => changeGame(games, gameId, game => ({
+      ...game,
+      expansions: game.expansions.filter(expansion => expansion.id !== id),
+      sections: game.sections.filter(section => section.expansionId !== id),
+    })),
   })
 }
