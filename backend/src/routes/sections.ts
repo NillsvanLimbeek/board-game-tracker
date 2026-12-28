@@ -6,7 +6,7 @@ import { createDb } from '../db'
 import { isReferenceMissing } from '../db/errors'
 import { hasExpansion } from '../db/expansions'
 import { sections } from '../db/schema'
-import { isSectionOfGame, SECTION_COLUMNS } from '../db/sections'
+import { isSectionOfGame, positionAtEnd, SECTION_COLUMNS } from '../db/sections'
 
 export const sectionsRoute = createApp()
 
@@ -33,6 +33,7 @@ sectionsRoute.post(
           heading,
           text,
           expansionId,
+          position: positionAtEnd(gameId),
         })
         .returning(SECTION_COLUMNS)
       const body: CreateSectionResponse = created!

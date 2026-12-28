@@ -7,7 +7,7 @@ import { createDb } from '../db'
 import { EXPANSION_COLUMNS, expansionsOfGame } from '../db/expansions'
 import { isGameNameTaken, lower } from '../db/names'
 import { expansions, games, gameTags, sections, tags } from '../db/schema'
-import { SECTION_COLUMNS, sectionsOfGame } from '../db/sections'
+import { SECTION_COLUMNS, SECTION_ORDER, sectionsOfGame } from '../db/sections'
 import { attachTags, deleteUnusedTags, TAG_COLUMNS, tagsOfGame } from '../db/tags'
 
 // `satisfies` on the literal also rejects columns the contract doesn't have.
@@ -34,7 +34,7 @@ gamesRoute.get('/', async (c) => {
       .orderBy(expansions.id),
     db.select({ gameId: sections.gameId, section: SECTION_COLUMNS })
       .from(sections)
-      .orderBy(sections.id),
+      .orderBy(...SECTION_ORDER),
   ])
   const tagsByGame = Map.groupBy(carriedTags, ({ gameId }) => gameId)
   const expansionsByGame = Map.groupBy(ownedExpansions, ({ gameId }) => gameId)

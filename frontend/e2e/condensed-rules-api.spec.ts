@@ -1,4 +1,4 @@
-import { createSection, INVALID_SECTIONS, sectionsOf, startCondensedRules } from './utils/condensed-rules'
+import { createSection, INVALID_SECTIONS, orderSections, sectionsOf, startCondensedRules } from './utils/condensed-rules'
 import { createExpansion } from './utils/expansions'
 import { expect, test } from './utils/test'
 
@@ -252,5 +252,79 @@ test.describe('a Section\'s Expansion', () => {
 
     expect(response.status()).toBe(204)
     expect(await sectionsOf(request, 2)).toEqual([setup, riverSetup])
+  })
+})
+
+test.describe('PUT /api/games/:id/condensed-rules/order', () => {
+  test('puts the Sections in the given order, with a new one at the end', async ({ request }) => {
+    const [setup, turn, end] = await startCondensedRules(request, 2, ['Setup', 'A turn', 'End'])
+
+    const response = await orderSections(request, 2, [end!.id, setup!.id, turn!.id])
+
+    expect(response.status()).toBe(200)
+    expect(await response.json()).toEqual([end, setup, turn])
+    expect(await sectionsOf(request, 2)).toEqual([end, setup, turn])
+
+    const added = await createSection(request, 2, { heading: 'Scoring', text: '' })
+    expect(await sectionsOf(request, 2)).toEqual([end, setup, turn, added])
+  })
+
+  test('puts Sections it isn\'t given at the end, in the order they had', async ({ request }) => {
+    const [setup, turn, end] = await startCondensedRules(request, 2, ['Setup', 'A turn', 'End'])
+    await orderSections(request, 2, [end!.id, turn!.id, setup!.id])
+    const added = await createSection(request, 2, { heading: 'Scoring', text: '' })
+
+    const response = await orderSections(request, 2, [setup!.id, turn!.id])
+
+    expect(await response.json()).toEqual([setup, turn, end, added])
+  })
+
+  test('ignores Sections that don\'t exist or belong to another Game', async ({ request }) => {
+    const others = await startCondensedRules(request, 1, ['Income', 'Canals'])
+    const [setup, end] = await startCondensedRules(request, 2, ['Setup', 'End'])
+
+    const response = await orderSections(request, 2, [
+      others[1]!.id,
+      end!.id,
+      999,
+      others[0]!.id,
+      setup!.id,
+    ])
+
+    expect(response.status()).toBe(200)
+    expect(await response.json()).toEqual([end, setup])
+    expect(await sectionsOf(request, 1)).toEqual(others)
+  })
+
+  for (const data of [
+    {},
+    {
+      sectionIds: ['1'],
+    },
+    {
+      sectionIds: [1.5],
+    },
+  ]) {
+    test(`answers 400 for the body ${JSON.stringify(data)}`, async ({ request }) => {
+      const response = await request.put('/api/games/2/condensed-rules/order', { data })
+
+      expect(response.status()).toBe(400)
+      expect(await response.json()).toEqual({
+        error: expect.any(String),
+      })
+    })
+  }
+
+  test('answers 404 for an unknown Game', async ({ request }) => {
+    const response = await orderSections(request, 99, [1])
+
+    expect(response.status()).toBe(404)
+  })
+
+  test('answers without Sections when they were all deleted', async ({ request }) => {
+    const response = await orderSections(request, 2, [1])
+
+    expect(response.status()).toBe(200)
+    expect(await response.json()).toEqual([])
   })
 })
