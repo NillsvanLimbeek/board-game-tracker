@@ -2,6 +2,7 @@
 import type { Expansion, Section } from 'contracts'
 import { computed } from 'vue'
 import { EXPANSION_LOOK_CLASSES } from '@/lib/constants/expansions'
+import { expansionOf } from '@/lib/utils/expansions'
 
 interface Props {
   expansions: Expansion[]
@@ -15,6 +16,8 @@ const choices = computed(() => [
   { id: null, name: 'Base game' },
   ...props.expansions,
 ])
+
+const chosenExpansion = computed(() => expansionOf(props, { expansionId: expansionId.value }))
 </script>
 
 <template>
@@ -44,5 +47,14 @@ const choices = computed(() => [
         {{ name }}
       </BaseChip>
     </BaseChipRow>
+    <p
+      role="status"
+      class="text-sm text-muted"
+    >
+      <span
+        v-if="chosenExpansion?.active === false"
+        class="mt-2 block"
+      >{{ chosenExpansion.name }} is off, so this section is hidden for now.</span>
+    </p>
   </div>
 </template>
