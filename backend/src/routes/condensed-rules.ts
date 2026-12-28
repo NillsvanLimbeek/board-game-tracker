@@ -24,10 +24,10 @@ condensedRulesRoute.post(
 
     try {
       // One statement, so starting on two devices at once can't add the Sections twice.
-      // The values are in the order of the columns in `schema.ts`: id, game_id, heading, text.
+      // The values are in the order of the columns in `schema.ts`: id, game_id, heading, text, expansion_id.
       const added = await db.insert(sections)
         .select(sql`
-          select null, ${gameId}, value, ''
+          select null, ${gameId}, value, '', null
           from json_each(${JSON.stringify(headings)})
           where not exists (select 1 from ${sections} where ${sections.gameId} = ${gameId})
           order by key

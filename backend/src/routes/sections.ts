@@ -4,6 +4,7 @@ import { CreateSectionRequestSchema, UpdateSectionRequestSchema } from 'contract
 import { createApp } from '../app'
 import { createDb } from '../db'
 import { isReferenceMissing } from '../db/errors'
+import { hasExpansion } from '../db/expansions'
 import { sections } from '../db/schema'
 import { isSectionOfGame, SECTION_COLUMNS } from '../db/sections'
 
@@ -17,15 +18,21 @@ sectionsRoute.post(
       return c.json<ApiErrorResponse>({ error: result.issues[0].message }, 400)
   }),
   async (c) => {
-    const { heading, text } = c.req.valid('json')
+    const gameId = Number(c.req.param('gameId'))
+    const { heading, text, expansionId } = c.req.valid('json')
+    const db = createDb(c.env.DB)
+
+    if (expansionId !== null && !await hasExpansion(db, gameId, expansionId))
+      return c.json<ApiErrorResponse>({ error: 'This Expansion does not exist' }, 404)
 
     try {
-      const [created] = await createDb(c.env.DB)
+      const [created] = await db
         .insert(sections)
         .values({
-          gameId: Number(c.req.param('gameId')),
+          gameId,
           heading,
           text,
+          expansionId,
         })
         .returning(SECTION_COLUMNS)
       const body: CreateSectionResponse = created!
@@ -33,7 +40,7 @@ sectionsRoute.post(
     }
     catch (error) {
       if (isReferenceMissing(error))
-        return c.json<ApiErrorResponse>({ error: 'This Game does not exist' }, 404)
+        return c.json<ApiErrorResponse>({ error: 'This Game or Expansion does not exist' }, 404)
       throw error
     }
   },
@@ -46,16 +53,29 @@ sectionsRoute.put(
       return c.json<ApiErrorResponse>({ error: result.issues[0].message }, 400)
   }),
   async (c) => {
-    const { heading, text } = c.req.valid('json')
+    const gameId = Number(c.req.param('gameId'))
+    const { heading, text, expansionId } = c.req.valid('json')
+    const db = createDb(c.env.DB)
 
-    const [updated] = await createDb(c.env.DB)
-      .update(sections)
-      .set({ heading, text })
-      .where(isSectionOfGame(Number(c.req.param('gameId')), Number(c.req.param('id'))))
-      .returning(SECTION_COLUMNS)
-    if (!updated)
-      return c.json<ApiErrorResponse>({ error: 'This Section does not exist' }, 404)
-    const body: UpdateSectionResponse = updated
-    return c.json(body)
+    if (expansionId !== null && !await hasExpansion(db, gameId, expansionId))
+      return c.json<ApiErrorResponse>({ error: 'This Expansion does not exist' }, 404)
+
+    try {
+      const [updated] = await db
+        .update(sections)
+        .set({ heading, text, expansionId })
+        .where(isSectionOfGame(gameId, Number(c.req.param('id'))))
+        .returning(SECTION_COLUMNS)
+      if (!updated)
+        return c.json<ApiErrorResponse>({ error: 'This Section does not exist' }, 404)
+      const body: UpdateSectionResponse = updated
+      return c.json(body)
+    }
+    catch (error) {
+      // The Expansion was deleted since the check above.
+      if (isReferenceMissing(error))
+        return c.json<ApiErrorResponse>({ error: 'This Expansion does not exist' }, 404)
+      throw error
+    }
   },
 )

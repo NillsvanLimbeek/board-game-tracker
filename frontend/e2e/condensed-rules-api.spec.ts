@@ -1,4 +1,5 @@
 import { createSection, INVALID_SECTIONS, sectionsOf, startCondensedRules } from './utils/condensed-rules'
+import { createExpansion } from './utils/expansions'
 import { expect, test } from './utils/test'
 
 test.use({
@@ -14,16 +15,19 @@ test.describe('POST /api/games/:id/condensed-rules', () => {
         id: expect.any(Number),
         heading: 'Setup',
         text: '',
+        expansionId: null,
       },
       {
         id: expect.any(Number),
         heading: 'A turn',
         text: '',
+        expansionId: null,
       },
       {
         id: expect.any(Number),
         heading: 'End',
         text: '',
+        expansionId: null,
       },
     ])
     expect(await sectionsOf(request, 2)).toEqual(sections)
@@ -109,6 +113,7 @@ test.describe('POST /api/games/:id/sections', () => {
       data: {
         heading: ' Scoring ',
         text: 'Count **habitats**.',
+        expansionId: null,
       },
     })
 
@@ -118,6 +123,7 @@ test.describe('POST /api/games/:id/sections', () => {
       id: expect.any(Number),
       heading: 'Scoring',
       text: 'Count **habitats**.',
+      expansionId: null,
     })
     expect(await sectionsOf(request, 2)).toEqual([setup, added])
   })
@@ -143,7 +149,7 @@ test.describe('POST /api/games/:id/sections', () => {
 
   test('answers 404 for an unknown Game', async ({ request }) => {
     const response = await request.post('/api/games/99/sections', {
-      data: { heading: 'Setup', text: '' },
+      data: { heading: 'Setup', text: '', expansionId: null },
     })
 
     expect(response.status()).toBe(404)
@@ -158,6 +164,7 @@ test.describe('PUT /api/games/:gameId/sections/:id', () => {
       data: {
         heading: ' Getting ready ',
         text: '- Deal tiles',
+        expansionId: null,
       },
     })
 
@@ -166,6 +173,7 @@ test.describe('PUT /api/games/:gameId/sections/:id', () => {
       id: setup!.id,
       heading: 'Getting ready',
       text: '- Deal tiles',
+      expansionId: null,
     }
     expect(await response.json()).toEqual(updated)
     expect(await sectionsOf(request, 2)).toEqual([updated, end])
@@ -187,10 +195,62 @@ test.describe('PUT /api/games/:gameId/sections/:id', () => {
 
     for (const path of ['2/sections/999', `1/sections/${sections[0]!.id}`]) {
       const response = await request.put(`/api/games/${path}`, {
-        data: { heading: 'End', text: '' },
+        data: { heading: 'End', text: '', expansionId: null },
       })
       expect(response.status()).toBe(404)
     }
     expect(await sectionsOf(request, 2)).toEqual(sections)
+  })
+})
+
+test.describe('a Section\'s Expansion', () => {
+  test('is set when adding a Section, and can be changed or removed', async ({ request }) => {
+    const landmarks = await createExpansion(request, 2, 'Landmarks')
+    const rivers = await createExpansion(request, 2, 'Rivers')
+
+    const section = await createSection(request, 2, { heading: 'Setup', expansionId: landmarks.id })
+    expect(section.expansionId).toBe(landmarks.id)
+    expect(await sectionsOf(request, 2)).toEqual([section])
+
+    for (const expansionId of [rivers.id, null]) {
+      const response = await request.put(`/api/games/2/sections/${section.id}`, {
+        data: { heading: 'Setup', text: '', expansionId },
+      })
+      expect(response.status()).toBe(200)
+      expect(await response.json()).toMatchObject({ expansionId })
+      expect(await sectionsOf(request, 2)).toMatchObject([
+        { expansionId },
+      ])
+    }
+  })
+
+  test('answers 404 for an unknown Expansion, or one of another Game', async ({ request }) => {
+    const { id: otherGamesId } = await createExpansion(request, 1, 'Landmarks')
+    const section = await createSection(request, 2, { heading: 'Setup' })
+
+    for (const expansionId of [99, otherGamesId]) {
+      const data = { heading: 'End', text: '', expansionId }
+      const added = await request.post('/api/games/2/sections', { data })
+      const changed = await request.put(`/api/games/2/sections/${section.id}`, { data })
+
+      for (const response of [added, changed]) {
+        expect(response.status()).toBe(404)
+        expect(await response.json()).toEqual({ error: 'This Expansion does not exist' })
+      }
+    }
+    expect(await sectionsOf(request, 2)).toEqual([section])
+  })
+
+  test('takes the Section along when it is deleted, leaving the others', async ({ request }) => {
+    const landmarks = await createExpansion(request, 2, 'Landmarks')
+    const rivers = await createExpansion(request, 2, 'Rivers')
+    const setup = await createSection(request, 2, { heading: 'Setup' })
+    await createSection(request, 2, { heading: 'Landmark setup', expansionId: landmarks.id })
+    const riverSetup = await createSection(request, 2, { heading: 'River setup', expansionId: rivers.id })
+
+    const response = await request.delete(`/api/games/2/expansions/${landmarks.id}`)
+
+    expect(response.status()).toBe(204)
+    expect(await sectionsOf(request, 2)).toEqual([setup, riverSetup])
   })
 })

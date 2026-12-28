@@ -25,6 +25,7 @@ const { mutateAsync: updateSection } = useUpdateSectionMutation()
 const saved: SectionRequest = {
   heading: props.section?.heading ?? '',
   text: props.section?.text ?? '',
+  expansionId: props.section?.expansionId ?? null,
 }
 const state = reactive<SectionRequest>({ ...saved })
 const saving = ref(false)

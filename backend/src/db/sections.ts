@@ -8,6 +8,7 @@ export const SECTION_COLUMNS = {
   id: sections.id,
   heading: sections.heading,
   text: sections.text,
+  expansionId: sections.expansionId,
 } satisfies Record<keyof Section, unknown>
 
 export async function sectionsOfGame(db: DrizzleD1Database, gameId: number): Promise<Section[]> {

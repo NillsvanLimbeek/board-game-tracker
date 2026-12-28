@@ -5,6 +5,8 @@ export const SectionSchema = v.object({
   heading: v.string(),
   /** Markdown. */
   text: v.string(),
+  /** Null for the base game. */
+  expansionId: v.nullable(v.number()),
 })
 
 export type Section = v.InferOutput<typeof SectionSchema>
@@ -31,6 +33,7 @@ export type StartCondensedRulesResponse = v.InferOutput<typeof StartCondensedRul
 export const SectionRequestSchema = v.object({
   heading: SectionHeadingSchema,
   text: v.string(),
+  expansionId: v.nullable(v.number()),
 })
 
 export type SectionRequest = v.InferInput<typeof SectionRequestSchema>
