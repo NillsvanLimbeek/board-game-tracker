@@ -1,14 +1,20 @@
 <script setup lang="ts">
+import type { Section } from 'contracts'
+import { computed } from 'vue'
+import { sectionContentsLabel } from '@/lib/utils/sections'
+
 interface Props {
-  heading: string
+  section: Section
   dragged: boolean
 }
 
-defineProps<Props>()
+const props = defineProps<Props>()
 
 const emit = defineEmits<{
   move: [step: -1 | 1, handle: HTMLElement]
 }>()
+
+const contents = computed(() => sectionContentsLabel(props.section))
 </script>
 
 <template>
@@ -26,7 +32,7 @@ const emit = defineEmits<{
       <button
         type="button"
         data-handle
-        :aria-label="`Move ${heading}`"
+        :aria-label="`Move ${section.heading}`"
         class="grid w-14 shrink-0 cursor-grab touch-none place-items-center self-stretch rounded-2xl text-muted select-none group-[.is-lifted]:text-game"
         @keydown.up.prevent="emit('move', -1, $event.currentTarget as HTMLElement)"
         @keydown.down.prevent="emit('move', 1, $event.currentTarget as HTMLElement)"
@@ -41,7 +47,13 @@ const emit = defineEmits<{
           data-testid="section-heading"
           class="font-medium wrap-break-word"
         >
-          {{ heading }}
+          {{ section.heading }}
+        </p>
+        <p
+          data-testid="section-contents"
+          class="text-sm text-muted group-[.is-lifted]:hidden"
+        >
+          {{ contents }}
         </p>
         <p
           data-position
