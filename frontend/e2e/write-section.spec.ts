@@ -1,7 +1,7 @@
 import { createSection, scrollToSection, sectionChips, sectionsOf, startCondensedRules } from './utils/condensed-rules'
 import { holdRequests } from './utils/hold-requests'
 import { caretAboveToolbar, failSaving, formattingButton, headingField, leaveQuestion, openKeyboard, saveButton, shownText, textField } from './utils/section-editor'
-import { settledBackground, YOURS_COLOR } from './utils/settled-background'
+import { HOUSE_COLOR, pressAndReadBackground, settledBackground, YOURS_COLOR } from './utils/settled-background'
 import { expect, test } from './utils/test'
 
 test.use({
@@ -113,6 +113,13 @@ test.describe('editing a Section', () => {
 
     answer()
     await expect(sectionChips(page)).toHaveText(['Getting ready'])
+  })
+
+  test('shows the Save button in its hover colour while pressed', async ({ page, request }) => {
+    await createSection(request, 1, { heading: 'Setup', text: '' })
+    await page.goto('/games/1/condensed-rules/1')
+
+    expect(await pressAndReadBackground(saveButton(page))).toBe(HOUSE_COLOR)
   })
 
   test('opens from "Add text" on a Section without text', async ({ page, request }) => {
