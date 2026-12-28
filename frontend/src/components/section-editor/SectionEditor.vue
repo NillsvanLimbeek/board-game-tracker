@@ -7,6 +7,7 @@ import { computed, reactive, ref, useTemplateRef, watch } from 'vue'
 import { useCreateSectionMutation, useUpdateSectionMutation } from '@/api/condensed-rules'
 import { useKeyboardHeight } from '@/composables/use-keyboard-height'
 import { useUnsavedChanges } from '@/composables/use-unsaved-changes'
+import { expansionOf } from '@/lib/utils/expansions'
 
 interface Props {
   game: Game
@@ -32,7 +33,9 @@ const saving = ref(false)
 const saveFailed = ref(false)
 
 const { asking, stay, allowLeaving } = useUnsavedChanges({
-  hasChanges: () => state.heading !== saved.heading || state.text !== saved.text,
+  hasChanges: () => state.heading !== saved.heading
+    || state.text !== saved.text
+    || state.expansionId !== saved.expansionId,
   isSaving: () => saving.value,
 })
 
@@ -43,6 +46,8 @@ const keyboardHeight = useKeyboardHeight()
 const isWriting = ref(false)
 // The keyboard leaves little room, so the heading takes less while you write below it.
 const headingIsCompact = computed(() => isWriting.value && keyboardHeight.value > 0 && state.heading.trim() !== '')
+
+const chosenExpansion = computed(() => expansionOf(props.game, state))
 
 const header = useTemplateRef('header')
 const footer = useTemplateRef('footer')
@@ -120,17 +125,31 @@ async function onSubmit({ data }: FormSubmitEvent<SectionRequest>): Promise<void
       class="flex flex-1 flex-col gap-5 px-5 pt-5 pb-6"
       :inert="saving"
     >
-      <p
+      <div
         v-if="headingIsCompact"
-        class="section wrap-break-word"
+        class="flex items-start gap-3"
       >
-        {{ state.heading }}
-      </p>
+        <p class="section min-w-0 flex-1 wrap-break-word">
+          {{ state.heading }}
+        </p>
+        <BasePill
+          v-if="chosenExpansion"
+          kind="expansion"
+          :label="chosenExpansion.name"
+          class="mt-1 max-w-1/2"
+        />
+      </div>
       <SectionHeadingField
         v-show="!headingIsCompact"
         ref="headingField"
         v-model="state.heading"
         :autofocus="!section"
+      />
+      <SectionExpansionField
+        v-if="game.expansions.length > 0"
+        v-show="!headingIsCompact"
+        v-model="state.expansionId"
+        :expansions="game.expansions"
       />
 
       <SectionTextField
