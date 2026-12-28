@@ -2,6 +2,7 @@
 import type { Expansion, Game } from 'contracts'
 import { computed } from 'vue'
 import { useUpdateExpansionMutation } from '@/api/expansions'
+import { ruleCountLabel, sectionsOfExpansion } from '@/lib/utils/expansions'
 
 interface Props {
   game: Game
@@ -46,6 +47,7 @@ function switchTo(active: boolean): void {
     v-else
     :name="expansion.name"
   >
+    <span class="shrink-0 text-sm text-muted">{{ ruleCountLabel(sectionsOfExpansion(game, expansion.id).length) }}</span>
     <USwitch
       :model-value="active"
       :aria-label="expansion.name"
