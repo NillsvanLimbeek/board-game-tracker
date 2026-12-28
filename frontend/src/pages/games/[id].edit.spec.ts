@@ -33,6 +33,8 @@ describe('edit game page', () => {
       'Brass',
       {
         name: 'Cascadia',
+        minPlayers: 1,
+        maxPlayers: 4,
         difficulty: 1.85,
         tags: ['Solo', 'Tiles'],
       },
@@ -42,6 +44,8 @@ describe('edit game page', () => {
 
     expect(await currentPath(wrapper)).toBe('/games/2/edit')
     expect(field(wrapper, 'Name').element.value).toBe('Cascadia')
+    expect(field(wrapper, 'Minimum players').element.value).toBe('1')
+    expect(field(wrapper, 'Maximum players').element.value).toBe('4')
     expect(field(wrapper, 'Difficulty').element.value).toBe('1.85')
     expect(pickedTags(wrapper)).toEqual(['Solo', 'Tiles'])
   })
@@ -51,6 +55,8 @@ describe('edit game page', () => {
       'Brass',
       {
         name: 'Cascadia',
+        minPlayers: 1,
+        maxPlayers: 4,
         difficulty: 1.85,
         tags: ['Tiles'],
       },
@@ -58,6 +64,7 @@ describe('edit game page', () => {
     const wrapper = await editFromDashboard('Cascadia')
 
     await fillIn(wrapper, 'Name', ' Azul ')
+    await fillIn(wrapper, 'Minimum players', '2')
     await fillIn(wrapper, 'Difficulty', '2,4')
     await submitForm(wrapper)
 
@@ -65,6 +72,8 @@ describe('edit game page', () => {
     expect(api.updated).toEqual([
       {
         name: 'Azul',
+        minPlayers: 2,
+        maxPlayers: 4,
         difficulty: 2.4,
         tags: ['Tiles'],
       },
@@ -74,17 +83,30 @@ describe('edit game page', () => {
     expect(wrapper.vm.$router.currentRoute.value.query).toEqual({})
   })
 
-  it('clears the Difficulty', async () => {
+  it('clears the player count and the Difficulty', async () => {
     const api = stubGamesApi(fetchMock, [
-      { name: 'Cascadia', difficulty: 1.85 },
+      {
+        name: 'Cascadia',
+        minPlayers: 1,
+        maxPlayers: 4,
+        difficulty: 1.85,
+      },
     ])
     const wrapper = await openEditPage(1)
 
+    await fillIn(wrapper, 'Minimum players', '')
+    await fillIn(wrapper, 'Maximum players', '')
     await fillIn(wrapper, 'Difficulty', '')
     await submitForm(wrapper)
 
     await vi.waitFor(() => expect(api.updated).toEqual([
-      { name: 'Cascadia', difficulty: null, tags: [] },
+      {
+        name: 'Cascadia',
+        minPlayers: null,
+        maxPlayers: null,
+        difficulty: null,
+        tags: [],
+      },
     ]))
   })
 

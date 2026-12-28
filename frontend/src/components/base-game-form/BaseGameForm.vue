@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import type { FormError, FormSubmitEvent } from '@nuxt/ui'
 import type { Game, UpdateGameRequest } from 'contracts'
-import { DifficultySchema, GameNameSchema, TagNameSchema } from 'contracts'
+import { DifficultySchema, GameNameSchema, PlayerCountSchema, TagNameSchema } from 'contracts'
 import * as v from 'valibot'
-import { computed, reactive, ref, useTemplateRef } from 'vue'
+import { computed, reactive, ref, useTemplateRef, watch } from 'vue'
 import { ApiError } from '@/api/client'
 import { DUPLICATE_GAME_MESSAGE } from '@/lib/constants/games'
 import { parseDecimal } from '@/lib/utils/decimals'
@@ -28,16 +28,29 @@ defineSlots<{
   submitLabel: () => unknown
 }>()
 
-const GameFormSchema = v.object({
-  name: GameNameSchema,
-  difficulty: v.pipe(v.string(), v.transform(parseDecimal), DifficultySchema),
-  tags: v.array(TagNameSchema),
-})
+const DecimalFieldSchema = v.pipe(v.string(), v.transform(parseDecimal))
+
+const GameFormSchema = v.intersect([
+  v.object({
+    name: GameNameSchema,
+    difficulty: v.pipe(DecimalFieldSchema, DifficultySchema),
+    tags: v.array(TagNameSchema),
+  }),
+  v.pipe(
+    v.object({
+      minPlayers: DecimalFieldSchema,
+      maxPlayers: DecimalFieldSchema,
+    }),
+    PlayerCountSchema,
+  ),
+])
 
 type GameFormState = v.InferInput<typeof GameFormSchema>
 
 const state = reactive<GameFormState>({
   name: props.editedGame?.name ?? '',
+  minPlayers: props.editedGame?.minPlayers?.toString() ?? '',
+  maxPlayers: props.editedGame?.maxPlayers?.toString() ?? '',
   difficulty: props.editedGame?.difficulty?.toString() ?? '',
   tags: props.editedGame?.tags.map(tag => tag.name) ?? [],
 })
@@ -59,6 +72,14 @@ function validate(state: Partial<GameFormState>): FormError[] {
 
   return []
 }
+
+// The form only checks the field being changed, while each of these can solve the other's error.
+watch(() => [state.minPlayers, state.maxPlayers], () => {
+  for (const name of ['minPlayers', 'maxPlayers'] as const) {
+    if (form.value?.getErrors(name).length)
+      form.value.validate({ name, silent: true })
+  }
+})
 
 async function onSubmit(event: FormSubmitEvent<v.InferOutput<typeof GameFormSchema>>): Promise<void> {
   saveFailed.value = false
@@ -123,6 +144,36 @@ async function onSubmit(event: FormSubmitEvent<v.InferOutput<typeof GameFormSche
             />
           </template>
         </UFormField>
+
+        <div class="grid grid-cols-2 gap-3">
+          <UFormField
+            label="Minimum players"
+            name="minPlayers"
+          >
+            <UInput
+              v-model="state.minPlayers"
+              inputmode="numeric"
+              autocomplete="off"
+              size="xl"
+              variant="none"
+              class="w-full"
+            />
+          </UFormField>
+
+          <UFormField
+            label="Maximum players"
+            name="maxPlayers"
+          >
+            <UInput
+              v-model="state.maxPlayers"
+              inputmode="numeric"
+              autocomplete="off"
+              size="xl"
+              variant="none"
+              class="w-full"
+            />
+          </UFormField>
+        </div>
 
         <UFormField
           label="Difficulty"

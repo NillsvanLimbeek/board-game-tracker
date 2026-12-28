@@ -7,6 +7,8 @@ describe('game row', () => {
     const game = {
       id: 1,
       name: 'cascadia',
+      minPlayers: null,
+      maxPlayers: null,
       difficulty: null,
       tags: [],
       expansions: [],
@@ -24,6 +26,8 @@ describe('game row', () => {
     const game = {
       id: 1,
       name: 'Cascadia',
+      minPlayers: null,
+      maxPlayers: null,
       difficulty: null,
       tags: [],
       expansions: [],

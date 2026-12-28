@@ -29,12 +29,20 @@ describe('api client', () => {
     const game = {
       id: 1,
       name: 'Harmonies',
+      minPlayers: null,
+      maxPlayers: null,
       difficulty: null,
       tags: [],
       expansions: [],
       sections: [],
     }
-    const fields = { name: 'Harmonies', difficulty: null, tags: [] }
+    const fields = {
+      name: 'Harmonies',
+      minPlayers: null,
+      maxPlayers: null,
+      difficulty: null,
+      tags: [],
+    }
     fetchMock.mockResolvedValueOnce(jsonResponse(game))
 
     const updated = await put('/api/games/1', fields)

@@ -4,6 +4,8 @@ export function gameWith(details: Partial<Game> = {}): Game {
   return {
     id: 1,
     name: 'Too Many Bones',
+    minPlayers: null,
+    maxPlayers: null,
     difficulty: null,
     tags: [],
     expansions: [],

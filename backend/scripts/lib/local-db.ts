@@ -14,7 +14,7 @@ const BACKEND_DIR = fileURLToPath(new URL('../..', import.meta.url))
 // set LOCAL_STATE_DIR to use a database of their own.
 const LOCAL_STATE_DIR = process.env.LOCAL_STATE_DIR ?? '.wrangler/state'
 
-export type SeedGame = Pick<typeof schema.games.$inferInsert, 'name' | 'difficulty'>
+export type SeedGame = Pick<typeof schema.games.$inferInsert, 'name' | 'minPlayers' | 'maxPlayers' | 'difficulty'>
 
 /** Exits if any option (such as `--remote`) is passed: these scripts only touch local D1. */
 export function refuseOptions(script: string, args: string[]): void {
@@ -41,7 +41,12 @@ export function resetLocalDb(games: SeedGame[]): string[] {
     // Restart AUTOINCREMENT ids, so seeded Games get ids from 1.
     `DELETE FROM sqlite_sequence WHERE name IN (${tables.map(sqlString).join(', ')})`,
     ...games.map(game =>
-      `INSERT INTO games (name, difficulty) VALUES (${sqlString(game.name)}, ${game.difficulty ?? 'NULL'})`),
+      `INSERT INTO games (name, min_players, max_players, difficulty) VALUES (${[
+        sqlString(game.name),
+        game.minPlayers ?? 'NULL',
+        game.maxPlayers ?? 'NULL',
+        game.difficulty ?? 'NULL',
+      ].join(', ')})`),
   ]
 
   execFileSync(

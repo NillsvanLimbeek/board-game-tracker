@@ -8,24 +8,89 @@ import { refuseOptions, resetLocalDb } from './lib/local-db.ts'
 
 // Picked to exercise the dashboard list: mixed case, punctuation, a leading digit, a
 // name long enough to truncate, several Games sharing a first letter, and Games with
-// and without a Difficulty (approximate BoardGameGeek weights).
+// and without a player count and a Difficulty (approximate BoardGameGeek weights).
 const SAMPLE_GAMES = [
-  { name: 'Spirit Island', difficulty: 4.07 },
-  { name: 'Cascadia', difficulty: 1.85 },
-  { name: 'Too Many Bones', difficulty: 3.87 },
-  { name: 'Under Falling Skies', difficulty: 2.08 },
-  { name: 'Dungeon Pages: Underboss' },
-  { name: 'Everdell', difficulty: 2.82 },
-  { name: 'Gloomhaven: Jaws of the Lion', difficulty: 3.6 },
-  { name: 'Brass: Birmingham', difficulty: 3.87 },
+  {
+    name: 'Spirit Island',
+    minPlayers: 1,
+    maxPlayers: 4,
+    difficulty: 4.07,
+  },
+  {
+    name: 'Cascadia',
+    minPlayers: 1,
+    maxPlayers: 4,
+    difficulty: 1.85,
+  },
+  {
+    name: 'Too Many Bones',
+    minPlayers: 1,
+    maxPlayers: 4,
+    difficulty: 3.87,
+  },
+  {
+    name: 'Under Falling Skies',
+    minPlayers: 1,
+    maxPlayers: 1,
+    difficulty: 2.08,
+  },
+  { name: 'Dungeon Pages: Underboss', minPlayers: 1, maxPlayers: 1 },
+  {
+    name: 'Everdell',
+    minPlayers: 1,
+    maxPlayers: 4,
+    difficulty: 2.82,
+  },
+  {
+    name: 'Gloomhaven: Jaws of the Lion',
+    minPlayers: 1,
+    maxPlayers: 4,
+    difficulty: 3.6,
+  },
+  {
+    name: 'Brass: Birmingham',
+    minPlayers: 2,
+    maxPlayers: 4,
+    difficulty: 3.87,
+  },
   { name: 'Arkham Horror: The Card Game', difficulty: 3.47 },
-  { name: 'Sprawlopolis', difficulty: 1.59 },
-  { name: 'Sky team', difficulty: 2.0 },
-  { name: 'Ark Nova', difficulty: 3.77 },
-  { name: '7 Wonders Duel', difficulty: 2.22 },
-  { name: 'Hanabi', difficulty: 1.7 },
+  {
+    name: 'Sprawlopolis',
+    minPlayers: 1,
+    maxPlayers: 4,
+    difficulty: 1.59,
+  },
+  {
+    name: 'Sky team',
+    minPlayers: 2,
+    maxPlayers: 2,
+    difficulty: 2.0,
+  },
+  {
+    name: 'Ark Nova',
+    minPlayers: 1,
+    maxPlayers: 4,
+    difficulty: 3.77,
+  },
+  {
+    name: '7 Wonders Duel',
+    minPlayers: 2,
+    maxPlayers: 2,
+    difficulty: 2.22,
+  },
+  {
+    name: 'Hanabi',
+    minPlayers: 2,
+    maxPlayers: 5,
+    difficulty: 1.7,
+  },
   { name: 'Mage Knight: Ultimate Edition — with every expansion in the box' },
-  { name: 'Patchwork', difficulty: 1.6 },
+  {
+    name: 'Patchwork',
+    minPlayers: 2,
+    maxPlayers: 2,
+    difficulty: 1.6,
+  },
 ]
 
 refuseOptions('seed-local-db', process.argv.slice(2))
