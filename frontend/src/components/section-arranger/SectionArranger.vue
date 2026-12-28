@@ -16,11 +16,12 @@ const props = defineProps<Props>()
 
 const emit = defineEmits<{
   close: []
+  edit: [sectionId: number]
 }>()
 
 const { mutateAsync: orderSections } = useOrderSectionsMutation()
 
-const savedIds = props.game.sections.map(({ id }) => id)
+let savedIds = props.game.sections.map(({ id }) => id)
 const sections = ref<Section[]>([...props.game.sections])
 const draggedId = ref<number>()
 const announcement = ref('')
@@ -87,30 +88,43 @@ async function move(section: Section, step: -1 | 1, handle: HTMLElement): Promis
   handle.focus()
 }
 
-function leave(): void {
+function discard(): void {
   allowLeaving()
   emit('close')
 }
 
-async function onSubmit(): Promise<void> {
+async function saveOrder(): Promise<boolean> {
   saveFailed.value = false
-  if (hasNewOrder()) {
-    saving.value = true
-    try {
-      await orderSections({
-        gameId: props.game.id,
-        sectionIds: sections.value.map(({ id }) => id),
-      })
-    }
-    catch {
-      saveFailed.value = true
-      return
-    }
-    finally {
-      saving.value = false
-    }
+  if (!hasNewOrder())
+    return true
+  const sectionIds = sections.value.map(({ id }) => id)
+  saving.value = true
+  try {
+    await orderSections({ gameId: props.game.id, sectionIds })
+    savedIds = sectionIds
+    return true
   }
-  leave()
+  catch {
+    saveFailed.value = true
+    return false
+  }
+  finally {
+    saving.value = false
+  }
+}
+
+let lastAction = onSubmit
+
+async function onSubmit(): Promise<void> {
+  lastAction = onSubmit
+  if (await saveOrder())
+    emit('close')
+}
+
+async function onEdit(sectionId: number): Promise<void> {
+  lastAction = () => onEdit(sectionId)
+  if (await saveOrder())
+    emit('edit', sectionId)
 }
 </script>
 
@@ -128,6 +142,7 @@ async function onSubmit(): Promise<void> {
         <SaveFailedBanner
           v-if="saveFailed"
           class="mx-4 my-4"
+          @retry.prevent="lastAction()"
         >
           <strong class="font-bold">Couldn't save the order.</strong>
         </SaveFailedBanner>
@@ -161,6 +176,7 @@ async function onSubmit(): Promise<void> {
             :expansion="expansionOf(game, section)"
             :dragged="section.id === draggedId"
             @move="(step, handle) => move(section, step, handle)"
+            @edit="onEdit(section.id)"
           />
         </ul>
       </div>
@@ -177,6 +193,6 @@ async function onSubmit(): Promise<void> {
     :open="asking"
     description="Your new order will be lost."
     @stay="stay"
-    @discard="leave"
+    @discard="discard"
   />
 </template>

@@ -1,3 +1,9 @@
+<script setup lang="ts">
+const emit = defineEmits<{
+  retry: [event: MouseEvent]
+}>()
+</script>
+
 <template>
   <div
     role="alert"
@@ -14,6 +20,7 @@
       type="submit"
       label="Try again"
       color="stamp"
+      @click="emit('retry', $event)"
     />
   </div>
 </template>
