@@ -1,6 +1,6 @@
 # Condensed rules
 
-Each Game has a page for its Condensed rules. A user starts them with four empty Sections or by writing the first one, writes each Section on its own edit screen, and jumps between Sections with the chips on top.
+Each Game has a page for its Condensed rules. A user starts them with four empty Sections or by writing the first one, writes each Section on its own edit screen, jumps between Sections with the chips on top, and puts them in another order on the arrange screen.
 
 ## Sub-features
 
@@ -14,13 +14,15 @@ Each Game has a page for its Condensed rules. A user starts them with four empty
 - `rules-save-failed` keeps the text on the edit screen when saving fails.
 - `rules-leave` asks before leaving the edit screen with unsaved changes.
 - `rules-jump` scrolls to a Section from its chip, and marks the chip of the Section in view.
+- `rules-arrange` puts the Sections in another order, by dragging or with the arrow keys.
 
 ## How to get to it (user POV)
 
 - The card at the top of the Game page: `No condensed rules yet` before starting, `Condensed rules` after.
 - The address `/games/<id>/condensed-rules`.
 - The edit screen: the pencil (its accessible name is `Edit <heading>`) or `Add text` on a Section, `Add section` in the header, or `Start empty` before starting.
-- The addresses `/games/<id>/condensed-rules/new` and `/games/<id>/condensed-rules/<section id>`.
+- The arrange screen: the sort icon in the header (`Arrange sections`), once there's a Section.
+- The addresses `/games/<id>/condensed-rules/arrange`, `/games/<id>/condensed-rules/new` and `/games/<id>/condensed-rules/<section id>`.
 
 ## Driving it with verify
 
@@ -31,7 +33,7 @@ Preconditions: the baseline.
 - **Start.** `verify proof rules-before`, then `verify pw click "getByRole('button', { name: 'Start with sections' })"`. `verify pw --raw find "still empty"` shows `4 sections · 4 still empty`, and the navigation `Sections` has the chips Setup, A turn, Scoring and End.
 - **Jump.** `verify pw click "getByRole('navigation', { name: 'Sections' }).getByRole('button', { name: 'Scoring' })"`. `verify pw --raw eval "() => document.querySelector('nav[aria-label=Sections] [aria-current=true]')?.textContent"` prints `"Scoring"`.
 - **Count on the Game page.** `verify proof rules-jump`, then `verify pw click "getByRole('button', { name: 'Back' })"`. The path is `/games/2`, and the card's name is `Condensed rules 4 sections`.
-- **Proof.** `verify db "SELECT s.heading, s.text FROM sections s JOIN games g ON g.id = s.game_id WHERE g.name = 'Cascadia' ORDER BY s.id"` returns the four headings in order, each with an empty text.
+- **Proof.** `verify db "SELECT s.heading, s.text FROM sections s JOIN games g ON g.id = s.game_id WHERE g.name = 'Cascadia' ORDER BY s.position, s.id"` returns the four headings in order, each with an empty text.
 - **Write.** `verify pw goto /games/2/condensed-rules`, then `verify pw click "getByRole('link', { name: 'Add text to Setup' })"`. `verify pw click "getByRole('textbox', { name: 'Text' })"`, `verify pw click "getByRole('button', { name: 'Bold' })"`, `verify pw type "Deal tiles"`.
 - **Leaving asks first.** `verify pw click "getByRole('button', { name: 'Cancel' })"` shows `Leave without saving?`. `verify pw click "getByRole('button', { name: 'Keep editing' })"`.
 - **Failing to save.** `verify pw route "**/api/games/*/sections/*" --status=500`, then `verify pw click "getByRole('button', { name: 'Save' })"`. `Couldn't save. Your text is still here.` shows; look for it with `verify pw --raw find "Your text is still here"`. `verify pw unroute`, then `verify pw click "getByRole('button', { name: 'Try again' })"`. The path is `/games/2/condensed-rules`, with `Deal tiles` in bold under Setup.
@@ -42,6 +44,9 @@ Preconditions: the baseline.
 - **Discard.** `verify pw click "getByRole('link', { name: 'Edit Your turn' })"`, fill the heading with `Nope`, click `Cancel`, then `verify pw click "getByRole('button', { name: 'Discard changes' })"`. The path is `/games/2/condensed-rules`, and the second chip is still `Your turn`.
 - **Proof of writing.** `verify pw reload`, `verify proof rules-write`, then the query above: Setup has the text `**Deal tiles**`, Your turn has `*Draft*`, an empty line and `- Pick a tile`, and Habitats comes last.
 - **Tag with an Expansion.** Add the Expansion `Landmarks` on the Game page (`expansions.md`) first: without any, the edit screen has no choice. `verify pw goto /games/2/condensed-rules`, `verify pw click "getByRole('link', { name: 'Edit Habitats' })"`, `verify pw click "getByRole('group', { name: 'Expansion' }).getByRole('button', { name: 'Landmarks' })"`, then `Save`. `Landmarks` shows beside the heading, also after `verify pw reload`.
+- **Arrange.** `verify pw goto /games/2/condensed-rules`, `verify pw click "getByRole('link', { name: 'Arrange sections' })"`, then `verify pw click "getByRole('button', { name: 'Move Setup' })"` and `verify pw press ArrowDown`. `verify pw --raw find "moved to position"` shows `Setup moved to position 2 of 5`. To drag instead of pressing the arrow key: `verify pw run-code "async page => { const from = await page.getByRole('button', { name: 'Move Setup' }).boundingBox(); const to = await page.getByRole('button', { name: 'Move Your turn' }).boundingBox(); await page.mouse.move(from.x + 20, from.y + 30); await page.mouse.down(); await page.mouse.move(to.x + 20, to.y + 30, { steps: 10 }); await page.waitForTimeout(300) }"`. `verify proof rules-dragging` shows the lifted row with `Moving to position 2`. Let go with `verify pw run-code "async page => { await page.mouse.up() }"`.
+- **Failing to save the order.** `verify pw route "**/condensed-rules/order" --status=500`, then `verify pw click "getByRole('button', { name: 'Done' })"`. `Couldn't save the order.` shows. `verify pw click "getByRole('button', { name: 'Cancel' })"` asks `Leave without saving?`; click `Keep editing`. `verify pw unroute`, then click `Try again`. The path is `/games/2/condensed-rules`, and the first chips are Your turn and Setup.
+- **Proof of arranging.** `verify pw reload`, `verify proof rules-arrange`, then the query above returns the headings in the new order.
 - **Start empty.** `verify pw goto /games/4/condensed-rules`, then `verify pw click "getByRole('link', { name: 'Start empty' })"`. The path is `/games/4/condensed-rules/new`, and nothing is added until it's saved.
 - **Open by address.** `verify pw goto /games/3/condensed-rules`. The page says `Nothing written yet`.
 - **Not found.** `verify pw goto /games/2/condensed-rules/999`. The page says `Section not found`.

@@ -33,4 +33,4 @@ An H1 and one paragraph on what the user can do, then four H2s in this order: `S
 - [Find a Game](find-game.md): the Library, filtering by Tag, searching, and the last opened Game.
 - [Edit or delete a Game](edit-delete-game.md): the quick actions sheet and the edit page.
 - [Expansions](expansions.md): adding, switching, renaming and deleting them on the Game page.
-- [Condensed rules](condensed-rules.md): starting them, writing Sections and jumping between them.
+- [Condensed rules](condensed-rules.md): starting them, writing Sections, jumping between them and arranging them.
