@@ -43,17 +43,14 @@ defineProps<Props>()
       :markdown="section.text"
       class="mt-2"
     />
-    <UButton
+    <BaseDashedButton
       v-else
       :to="editPath"
       :aria-label="`Add text to ${section.heading}`"
       icon="i-lucide-plus"
-      size="xl"
-      color="neutral"
-      variant="ghost"
-      class="mt-2 rounded-2xl border-2 border-dashed border-raised px-5 py-3 text-base font-semibold text-muted hover:bg-card"
+      class="mt-2 py-3 text-muted"
     >
       Add text
-    </UButton>
+    </BaseDashedButton>
   </section>
 </template>
