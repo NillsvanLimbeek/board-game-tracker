@@ -72,6 +72,8 @@ declare module 'vue' {
     SearchField: typeof import('./src/components/search-field/SearchField.vue')['default']
     SearchNoMatch: typeof import('./src/components/search-no-match/SearchNoMatch.vue')['default']
     SearchResults: typeof import('./src/components/search-results/SearchResults.vue')['default']
+    SectionArranger: typeof import('./src/components/section-arranger/SectionArranger.vue')['default']
+    SectionArrangerRow: typeof import('./src/components/section-arranger-row/SectionArrangerRow.vue')['default']
     SectionChip: typeof import('./src/components/section-chip/SectionChip.vue')['default']
     SectionChips: typeof import('./src/components/section-chips/SectionChips.vue')['default']
     SectionEditor: typeof import('./src/components/section-editor/SectionEditor.vue')['default']

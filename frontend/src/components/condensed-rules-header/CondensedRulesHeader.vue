@@ -62,6 +62,12 @@ const subtitle = computed(() => {
       color="game"
       class="ml-auto"
     />
+    <BaseIconButton
+      v-if="game.sections.length > 0"
+      :to="`/games/${game.id}/condensed-rules/arrange`"
+      aria-label="Arrange sections"
+      icon="i-lucide-list-chevrons-up-down"
+    />
   </div>
   <header class="px-5 pt-1 pb-4">
     <p class="label text-muted">
