@@ -111,6 +111,35 @@ describe('game page', () => {
     expect(card.classes()).not.toContain('bg-game')
   })
 
+  it.each([
+    [2, '2 apply right now'],
+    [1, '1 applies right now'],
+    [0, 'None apply right now'],
+  ])('counts only the House rules that apply on the card, such as %i', async (applyingCount, label) => {
+    stubGamesApi(fetchMock, [
+      {
+        name: 'Wingspan',
+        expansions: [
+          { name: 'Oceania', active: false },
+        ],
+        sections: [
+          { heading: 'Setup', text: '' },
+          { heading: 'Nectar', text: '', expansion: 'Oceania' },
+        ],
+        houseRules: [
+          { text: 'No snacks.', active: applyingCount > 0 },
+          { text: 'Deal six cards.', active: applyingCount > 1, section: 'Setup' },
+          { text: 'Skip nectar.', active: true, section: 'Nectar' },
+          { text: 'Play twice.', active: false },
+        ],
+      },
+    ])
+    const wrapper = await mountPages('/games/1')
+    await waitForTitle(wrapper, 'Wingspan')
+
+    expect(wrapper.get('a[href="/games/1/house-rules"]').text()).toBe(`House rules${label}`)
+  })
+
   it('goes back to the Library when the page was opened directly', async () => {
     stubGamesApi(fetchMock, ['Brass'])
     const wrapper = await mountPages('/games/1')
