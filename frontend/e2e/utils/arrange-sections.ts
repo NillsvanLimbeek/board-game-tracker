@@ -1,4 +1,5 @@
 import type { Locator, Page, Request } from '@playwright/test'
+import { expect } from '@playwright/test'
 
 interface Point {
   x: number
@@ -30,6 +31,24 @@ export function arrangedRow(page: Page, heading: string): Locator {
 export function editButton(page: Page, heading: string): Locator {
   return page.getByRole('button', { name: `Edit ${heading}`, exact: true })
 }
+
+export function deleteQuestion(page: Page, heading: string): Locator {
+  return page.getByRole('dialog', { name: `Delete ${heading}?`, exact: true })
+}
+
+export async function askToDeleteSection(page: Page, heading: string): Promise<void> {
+  await page.getByRole('button', { name: `Delete ${heading}`, exact: true }).click()
+  await expect(deleteQuestion(page, heading)).toBeVisible()
+}
+
+export async function confirmDeletingSection(page: Page): Promise<void> {
+  await page.getByRole('button', { name: 'Delete section' }).click()
+}
+
+export const CANCEL_DELETING: [string, (page: Page) => Promise<unknown>] = [
+  'Cancel',
+  page => page.getByRole('dialog').getByRole('button', { name: 'Cancel' }).click(),
+]
 
 export function doneButton(page: Page): Locator {
   return page.getByRole('button', { name: 'Done' })

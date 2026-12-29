@@ -1,9 +1,10 @@
-import { arrangedHeadings, arrangedRow, centerOf, doneButton, drag, editButton, failOrdering, liftedRow, numberedHeadings, recordOrderRequests, sectionContents, sectionHandle, swipeWithoutClick, touch } from './utils/arrange-sections'
+import { arrangedHeadings, arrangedRow, askToDeleteSection, CANCEL_DELETING, centerOf, confirmDeletingSection, deleteQuestion, doneButton, drag, editButton, failOrdering, liftedRow, numberedHeadings, recordOrderRequests, sectionContents, sectionHandle, swipeWithoutClick, touch } from './utils/arrange-sections'
 import { pageScrollTop } from './utils/column'
 import { createSection, scrollToSection, sectionChips, sectionsOf, startCondensedRules } from './utils/condensed-rules'
 import { createExpansion, expansionSwitch, switchExpansionOff } from './utils/expansions'
 import { holdRequests } from './utils/hold-requests'
-import { headingField, leaveQuestion, saveButton } from './utils/section-editor'
+import { WAYS_TO_CLOSE_SHEET } from './utils/quick-actions'
+import { failSaving, headingField, leaveQuestion, saveButton } from './utils/section-editor'
 import { expect, test } from './utils/test'
 
 test.use({
@@ -407,5 +408,149 @@ test.describe('with Expansions', () => {
     expect(orderRequests).toHaveLength(1)
     await doneButton(page).click()
     await expect(page).toHaveURL('/games/1/condensed-rules')
+  })
+})
+
+test.describe('deleting a Section', () => {
+  test.beforeEach(async ({ page, request }) => {
+    await startCondensedRules(request, 1, ['Setup', 'Dice', 'End'])
+    await page.goto('/games/1/condensed-rules')
+    await page.getByRole('link', { name: 'Arrange sections' }).click()
+  })
+
+  test('asks first, and it\'s gone everywhere once confirmed', async ({ page, request }) => {
+    await askToDeleteSection(page, 'Dice')
+    await expect(deleteQuestion(page, 'Dice')).toContainText('This can\'t be undone.')
+    expect(await sectionsOf(request, 1)).toHaveLength(3)
+    await confirmDeletingSection(page)
+
+    await expect(deleteQuestion(page, 'Dice')).toBeHidden()
+    await expect(page).toHaveURL('/games/1/condensed-rules/arrange')
+    await expect(arrangedHeadings(page)).toHaveText(['Setup', 'End'])
+    await page.getByRole('button', { name: 'Cancel' }).click()
+    await expect(page).toHaveURL('/games/1/condensed-rules')
+    await expect(sectionChips(page)).toHaveText(['Setup', 'End'])
+    await page.reload()
+    await expect(sectionChips(page)).toHaveText(['Setup', 'End'])
+    await expect(page.getByRole('heading', { level: 2 })).toHaveText(['Setup', 'End'])
+  })
+
+  for (const [description, close] of [CANCEL_DELETING, ...WAYS_TO_CLOSE_SHEET]) {
+    test(`leaves it when closed with ${description}, staying on the arrange screen`, async ({ page, request }) => {
+      await askToDeleteSection(page, 'Dice')
+      await close(page)
+
+      await expect(deleteQuestion(page, 'Dice')).toBeHidden()
+      await expect(page).toHaveURL('/games/1/condensed-rules/arrange')
+      await expect(arrangedHeadings(page)).toHaveText(['Setup', 'Dice', 'End'])
+      expect(await sectionsOf(request, 1)).toHaveLength(3)
+    })
+  }
+
+  test('keeps an unsaved order, which can still be saved', async ({ page }) => {
+    const orderRequests = recordOrderRequests(page)
+    await sectionHandle(page, 'End').focus()
+    await page.keyboard.press('ArrowUp')
+    await page.keyboard.press('ArrowUp')
+    await expect(arrangedHeadings(page)).toHaveText(['End', 'Setup', 'Dice'])
+
+    await askToDeleteSection(page, 'Dice')
+    await confirmDeletingSection(page)
+
+    await expect(arrangedHeadings(page)).toHaveText(['End', 'Setup'])
+    expect(orderRequests).toHaveLength(0)
+    await doneButton(page).click()
+    await expect(sectionChips(page)).toHaveText(['End', 'Setup'])
+    await page.reload()
+    await expect(sectionChips(page)).toHaveText(['End', 'Setup'])
+  })
+
+  test('has nothing to save when the others are in their old order', async ({ page }) => {
+    const orderRequests = recordOrderRequests(page)
+
+    await askToDeleteSection(page, 'Setup')
+    await confirmDeletingSection(page)
+    await expect(arrangedHeadings(page)).toHaveText(['Dice', 'End'])
+    await doneButton(page).click()
+
+    await expect(sectionChips(page)).toHaveText(['Dice', 'End'])
+    expect(orderRequests).toHaveLength(0)
+  })
+
+  test('doesn\'t offer to try editing it again once it\'s deleted', async ({ page }) => {
+    await sectionHandle(page, 'Setup').focus()
+    await page.keyboard.press('ArrowDown')
+    await failOrdering(page)
+    await editButton(page, 'Dice').click()
+    await expect(page.getByRole('alert')).toContainText('Couldn\'t save the order.')
+
+    await askToDeleteSection(page, 'Dice')
+    await confirmDeletingSection(page)
+
+    await expect(arrangedHeadings(page)).toHaveText(['Setup', 'End'])
+    await expect(page.getByRole('alert')).toBeHidden()
+  })
+
+  test('shows an error when it fails, until trying again works', async ({ page, request }) => {
+    await failSaving(page)
+    await askToDeleteSection(page, 'Dice')
+    await confirmDeletingSection(page)
+
+    await expect(page.getByRole('alert')).toHaveText('Couldn\'t delete the Section. Try again.')
+    await expect(deleteQuestion(page, 'Dice')).toBeVisible()
+    expect(await sectionsOf(request, 1)).toHaveLength(3)
+
+    await page.unrouteAll()
+    await confirmDeletingSection(page)
+    await expect(deleteQuestion(page, 'Dice')).toBeHidden()
+    await expect(arrangedHeadings(page)).toHaveText(['Setup', 'End'])
+  })
+
+  test('counts as done when it was already deleted elsewhere', async ({ page, request }) => {
+    const [, dice] = (await sectionsOf(request, 1))!
+    await request.delete(`/api/games/1/sections/${dice!.id}`)
+
+    await askToDeleteSection(page, 'Dice')
+    await confirmDeletingSection(page)
+
+    await expect(deleteQuestion(page, 'Dice')).toBeHidden()
+    await expect(arrangedHeadings(page)).toHaveText(['Setup', 'End'])
+  })
+})
+
+test.describe('deleting the last Section', () => {
+  test.beforeEach(async ({ request }) => {
+    await startCondensedRules(request, 1, ['Setup'])
+  })
+
+  test('brings back the start, from where going back leads to the Game page', async ({ page }) => {
+    await page.goto('/')
+    await page.getByRole('link', { name: 'Wingspan' }).click()
+    await page.getByRole('link', { name: 'Condensed rules' }).click()
+    await page.getByRole('link', { name: 'Arrange sections' }).click()
+
+    await askToDeleteSection(page, 'Setup')
+    await confirmDeletingSection(page)
+
+    await expect(page).toHaveURL('/games/1/condensed-rules')
+    await expect(page.getByRole('button', { name: 'Start with sections' })).toBeVisible()
+    await page.goBack()
+    await expect(page).toHaveURL('/games/1')
+    await expect(page.getByRole('link', { name: 'No condensed rules yet' })).toBeVisible()
+    await page.goBack()
+    await expect(page.getByTestId('hero-card').getByRole('link')).toHaveText('Open game')
+  })
+
+  test('leads there too when the arrange screen was opened directly', async ({ page }) => {
+    await page.goto('/games/1/condensed-rules/arrange')
+
+    await askToDeleteSection(page, 'Setup')
+    await confirmDeletingSection(page)
+
+    await expect(page).toHaveURL('/games/1/condensed-rules')
+    await page.getByRole('button', { name: 'Start with sections' }).click()
+    await expect(sectionChips(page)).toHaveCount(4)
+    await page.getByRole('button', { name: 'Back' }).click()
+    await expect(page).toHaveURL('/games/1')
   })
 })
