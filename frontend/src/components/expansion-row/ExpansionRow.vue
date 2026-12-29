@@ -63,11 +63,10 @@ function switchTo(active: boolean): void {
       v-if="!listsSections"
       class="shrink-0 text-sm text-muted"
     >{{ ruleCountLabel(sections.length) }}</span>
-    <USwitch
+    <BaseSwitch
+      kind="expansion"
       :model-value="active"
       :aria-label="expansion.name"
-      size="xl"
-      :ui="{ base: 'data-[state=checked]:bg-expansion data-[state=unchecked]:bg-text/20', thumb: 'bg-text' }"
       @update:model-value="switchTo"
     />
     <BaseQuickActionsButton
