@@ -1,0 +1,361 @@
+import { CANCEL_DELETING, confirmDeletingSection } from './utils/arrange-sections'
+import { createSection, orderSections } from './utils/condensed-rules'
+import { createExpansion, switchExpansionOff } from './utils/expansions'
+import { holdRequests } from './utils/hold-requests'
+import { askToDeleteHouseRule, confirmDeletingHouseRule, createHouseRule, deleteButton, deleteQuestion, failHouseRuleRequests, houseRulesCard, houseRulesOf, houseRuleTexts, listedHouseRules, ruleField, sectionChoice, sectionChoiceChip, writingSummary } from './utils/house-rules'
+import { openQuickActions, WAYS_TO_CLOSE_SHEET } from './utils/quick-actions'
+import { formattingButton, leaveQuestion, openKeyboard, saveButton, shownText } from './utils/section-editor'
+import { expect, test } from './utils/test'
+
+test.use({
+  library: ['Too Many Bones'],
+})
+
+test('writes the first House rule from the Game page, without Condensed rules', async ({ page }) => {
+  await page.goto('/games/1')
+  await expect(houseRulesCard(page)).toContainText('None yet · Add one')
+  await houseRulesCard(page).click()
+  await expect(page.getByRole('heading', { name: 'No house rules yet' })).toBeVisible()
+  await expect(page.getByText('No rules yet', { exact: true })).toBeVisible()
+  await expect(page.getByText('Link one to a section and it shows up in yellow, right under that section.')).toBeVisible()
+
+  await page.getByRole('link', { name: 'Add your first rule' }).click()
+  await expect(page.getByRole('heading', { name: 'New house rule' })).toBeVisible()
+  await expect(ruleField(page)).toBeFocused()
+  await expect(sectionChoice(page)).toBeHidden()
+  await expect(deleteButton(page)).toBeHidden()
+  await page.keyboard.type('Skip flavour text.')
+  await saveButton(page).click()
+
+  await expect(page).toHaveURL('/games/1/house-rules')
+  await expect(houseRuleTexts(page)).toHaveText(['Skip flavour text.'])
+  await expect(page.getByText('1 rule', { exact: true })).toBeVisible()
+  await page.reload()
+  await expect(houseRuleTexts(page)).toHaveText(['Skip flavour text.'])
+  await page.getByRole('button', { name: 'Back' }).click()
+  await expect(houseRulesCard(page)).toContainText('1 rule')
+})
+
+test('lists the whole game\'s House rules first, then those per Section, the oldest first', async ({ page, request }) => {
+  const { id: expansionId } = await createExpansion(request, 1, '40 Days in Daelore')
+  await createSection(request, 1, { heading: 'Setup' })
+  const end = await createSection(request, 1, { heading: 'End' })
+  const daelore = await createSection(request, 1, { heading: 'Daelore setup', expansionId })
+  await orderSections(request, 1, [daelore.id, end.id])
+  await switchExpansionOff(request, 1, expansionId)
+  await createHouseRule(request, 1, { text: 'Count twice.', sectionId: end.id })
+  await createHouseRule(request, 1, { text: 'Skip flavour text.' })
+  await createHouseRule(request, 1, { text: 'Shuffle **two** cards.', sectionId: daelore.id })
+  await createHouseRule(request, 1, { text: 'No snacks.' })
+
+  await page.goto('/games/1')
+  await expect(houseRulesCard(page)).toContainText('4 rules')
+  await houseRulesCard(page).click()
+
+  await expect(page.getByRole('heading', { level: 2 })).toHaveText(['Whole game', 'Daelore setup', 'End'])
+  expect(await listedHouseRules(page)).toEqual({
+    'Whole game': ['Skip flavour text.', 'No snacks.'],
+    'Daelore setup': ['Shuffle two cards.'],
+    'End': ['Count twice.'],
+  })
+  expect(await shownText(houseRuleTexts(page).nth(2))).toBe('<p>Shuffle <strong>two</strong> cards.</p>')
+})
+
+test('changes a House rule, with bold, italic and lists', async ({ page, request }) => {
+  await createHouseRule(request, 1, { text: 'Skip flavour text.' })
+  await page.goto('/games/1/house-rules')
+  await page.getByRole('link', { name: 'Skip flavour text.' }).click()
+  await expect(page.getByRole('heading', { name: 'Edit house rule' })).toBeVisible()
+  await expect(ruleField(page)).toHaveText('Skip flavour text.')
+
+  await ruleField(page).click()
+  await ruleField(page).selectText()
+  await formattingButton(page, 'Bold').click()
+  await page.keyboard.type('Loot')
+  await formattingButton(page, 'Bold').click()
+  await formattingButton(page, 'Italic').click()
+  await page.keyboard.type(' first')
+  await formattingButton(page, 'Italic').click()
+  await page.keyboard.press('Enter')
+  await formattingButton(page, 'Bulleted list').click()
+  await page.keyboard.type('Reveal it')
+  await saveButton(page).click()
+
+  await expect(page).toHaveURL('/games/1/house-rules')
+  await expect(houseRuleTexts(page)).toContainText(['Reveal it'])
+  expect(await houseRulesOf(request, 1)).toMatchObject([
+    { text: '**Loot** *first*\n\n- Reveal it' },
+  ])
+  expect(await shownText(houseRuleTexts(page))).toBe('<p><strong>Loot</strong> <em>first</em></p><ul><li>Reveal it</li></ul>')
+})
+
+test('gives a House rule a Section, also a hidden one, then another, then none again', async ({ page, request }) => {
+  const { id: expansionId } = await createExpansion(request, 1, '40 Days in Daelore')
+  await createSection(request, 1, { heading: 'Setup' })
+  await createSection(request, 1, { heading: 'Daelore setup', expansionId })
+  await switchExpansionOff(request, 1, expansionId)
+  await page.goto('/games/1/house-rules')
+  await page.getByRole('link', { name: 'Add your first rule' }).click()
+  await expect(sectionChoice(page).getByRole('button')).toHaveText(['Whole game', 'Setup', 'Daelore setup'])
+  await expect(sectionChoiceChip(page, 'Whole game')).toHaveAttribute('aria-pressed', 'true')
+
+  await expect(ruleField(page)).toBeFocused()
+  await page.keyboard.type('Shuffle two cards.')
+  await sectionChoiceChip(page, 'Daelore setup').click()
+  await saveButton(page).click()
+
+  const headings = page.getByRole('heading', { level: 2 })
+  await expect(headings).toHaveText(['Daelore setup'])
+  for (const name of ['Setup', 'Whole game']) {
+    await houseRuleTexts(page).click()
+    await sectionChoiceChip(page, name).click()
+    await expect(sectionChoiceChip(page, name)).toHaveAttribute('aria-pressed', 'true')
+    await saveButton(page).click()
+    await expect(headings).toHaveText([name])
+  }
+  await page.reload()
+  await expect(headings).toHaveText(['Whole game'])
+})
+
+test('scrolls the row to the chosen Section when the screen opens', async ({ page, request }) => {
+  for (const heading of [
+    'Setup',
+    'Encounters',
+    'Battle round',
+    'Recovery',
+    'Loot and training',
+  ])
+    await createSection(request, 1, { heading })
+  const end = await createSection(request, 1, { heading: 'End of the day' })
+  await createHouseRule(request, 1, { text: 'Count twice.', sectionId: end.id })
+
+  await page.goto('/games/1/house-rules/1')
+
+  await expect(sectionChoiceChip(page, 'End of the day')).toBeInViewport({ ratio: 0.99 })
+  await expect(sectionChoiceChip(page, 'Whole game')).not.toBeInViewport()
+})
+
+test('needs a text', async ({ page, request }) => {
+  await createSection(request, 1, { heading: 'Setup' })
+  await page.goto('/games/1/house-rules/new')
+  await sectionChoiceChip(page, 'Setup').click()
+  await expect(page.getByText('Write your rule first.')).toBeHidden()
+
+  await saveButton(page).click()
+
+  await expect(page.getByText('Write your rule first.')).toBeVisible()
+  await expect(ruleField(page)).toBeFocused()
+  await expect(ruleField(page)).toHaveAccessibleDescription('Write your rule first.')
+  expect(await houseRulesOf(request, 1)).toEqual([])
+
+  await page.keyboard.type('No snacks.')
+  await expect(page.getByText('Write your rule first.')).toBeHidden()
+  await saveButton(page).click()
+  await expect(houseRuleTexts(page)).toHaveText(['No snacks.'])
+})
+
+test('says so when the House rule doesn\'t exist', async ({ page }) => {
+  await page.goto('/games/1/house-rules/99')
+
+  await expect(page.getByRole('heading', { name: 'House rule not found' })).toBeVisible()
+})
+
+test.describe('while the keyboard is open', () => {
+  test('a summary replaces the Sections and Delete, until "Change" hides the keyboard', async ({ page, request }) => {
+    const setup = await createSection(request, 1, { heading: 'Daelore setup' })
+    await createHouseRule(request, 1, { text: 'Shuffle two cards.', sectionId: setup.id })
+    await page.goto('/games/1/house-rules/1')
+    await ruleField(page).click()
+    await expect(sectionChoice(page)).toBeVisible()
+
+    await openKeyboard(page, 300)
+
+    await expect(writingSummary(page)).toContainText('For Daelore setup')
+    await expect(sectionChoice(page)).toBeHidden()
+    await expect(deleteButton(page)).toBeHidden()
+    const change = page.getByRole('button', { name: 'Change' })
+    await change.click()
+    await expect(ruleField(page)).not.toBeFocused()
+    await expect(writingSummary(page)).toBeHidden()
+    await expect(deleteButton(page)).toBeVisible()
+
+    await sectionChoiceChip(page, 'Whole game').click()
+    await ruleField(page).click()
+    await expect(writingSummary(page)).toContainText('For Whole game')
+  })
+
+  test('a Game without Sections has no summary', async ({ page, request }) => {
+    await createHouseRule(request, 1, { text: 'No snacks.' })
+    await page.goto('/games/1/house-rules/1')
+    await ruleField(page).click()
+
+    await openKeyboard(page, 300)
+
+    await expect(deleteButton(page)).toBeHidden()
+    await expect(writingSummary(page)).toBeHidden()
+    await page.getByRole('button', { name: 'Hide keyboard' }).click()
+    await expect(deleteButton(page)).toBeVisible()
+  })
+})
+
+test('keeps the text when saving fails, until trying again works', async ({ page }) => {
+  await page.goto('/games/1/house-rules/new')
+  await expect(ruleField(page)).toBeFocused()
+  await page.keyboard.type('No snacks.')
+  await failHouseRuleRequests(page)
+
+  await saveButton(page).click()
+
+  await expect(page.getByRole('alert')).toContainText('Couldn\'t save. Your text is still here.')
+  await expect(ruleField(page)).toHaveText('No snacks.')
+  await page.unrouteAll()
+  await page.getByRole('button', { name: 'Try again' }).click()
+  await expect(houseRuleTexts(page)).toHaveText(['No snacks.'])
+})
+
+test('asks before leaving with unsaved changes, also when only the Section changed', async ({ page, request }) => {
+  await createSection(request, 1, { heading: 'Setup' })
+  const houseRule = await createHouseRule(request, 1, { text: 'No snacks.' })
+  await page.goto('/games/1/house-rules')
+  await houseRuleTexts(page).click()
+  await page.getByRole('button', { name: 'Cancel' }).click()
+  await expect(page).toHaveURL('/games/1/house-rules')
+
+  await houseRuleTexts(page).click()
+  await sectionChoiceChip(page, 'Setup').click()
+  await page.getByRole('button', { name: 'Cancel' }).click()
+  await expect(leaveQuestion(page)).toContainText('Your changes to this house rule will be lost.')
+  await page.getByRole('button', { name: 'Keep editing' }).click()
+  await expect(sectionChoiceChip(page, 'Setup')).toHaveAttribute('aria-pressed', 'true')
+
+  await page.getByRole('button', { name: 'Cancel' }).click()
+  await page.getByRole('button', { name: 'Discard changes' }).click()
+  await expect(page).toHaveURL('/games/1/house-rules')
+  expect(await houseRulesOf(request, 1)).toEqual([houseRule])
+})
+
+test.describe('deleting a House rule', () => {
+  test.beforeEach(async ({ page, request }) => {
+    await createHouseRule(request, 1, { text: 'Skip flavour text.' })
+    await createHouseRule(request, 1, { text: 'No snacks.' })
+    await page.goto('/games/1')
+    await houseRulesCard(page).click()
+    await page.getByRole('link', { name: 'No snacks.' }).click()
+  })
+
+  test('asks first, then leads back to the list without asking about changes', async ({ page, request }) => {
+    await ruleField(page).click()
+    await page.keyboard.type('Really. ')
+    await askToDeleteHouseRule(page)
+    await expect(deleteQuestion(page)).toContainText('This can\'t be undone.')
+    expect(await houseRulesOf(request, 1)).toHaveLength(2)
+
+    await confirmDeletingHouseRule(page)
+
+    await expect(page).toHaveURL('/games/1/house-rules')
+    await expect(leaveQuestion(page)).toBeHidden()
+    await expect(houseRuleTexts(page)).toHaveText(['Skip flavour text.'])
+    expect(await houseRulesOf(request, 1)).toHaveLength(1)
+    await page.goBack()
+    await expect(page).toHaveURL('/games/1')
+  })
+
+  for (const [description, close] of [CANCEL_DELETING, ...WAYS_TO_CLOSE_SHEET]) {
+    test(`keeps it, and what was typed, when closed with ${description}`, async ({ page, request }) => {
+      await ruleField(page).click()
+      await ruleField(page).selectText()
+      await page.keyboard.type('Snacks!')
+      await askToDeleteHouseRule(page)
+      await close(page)
+
+      await expect(deleteQuestion(page)).toBeHidden()
+      await expect(ruleField(page)).toHaveText('Snacks!')
+      expect(await houseRulesOf(request, 1)).toHaveLength(2)
+    })
+  }
+
+  test('shows an error when it fails, until trying again works', async ({ page, request }) => {
+    await failHouseRuleRequests(page)
+    await askToDeleteHouseRule(page)
+    await confirmDeletingHouseRule(page)
+
+    await expect(page.getByRole('alert')).toHaveText('Couldn\'t delete the House rule. Try again.')
+    await expect(deleteQuestion(page)).toBeVisible()
+    expect(await houseRulesOf(request, 1)).toHaveLength(2)
+
+    await page.unrouteAll()
+    await confirmDeletingHouseRule(page)
+    await expect(page).toHaveURL('/games/1/house-rules')
+    await expect(houseRuleTexts(page)).toHaveText(['Skip flavour text.'])
+  })
+
+  test('leads to the list too when the edit screen was opened directly, and to the empty screen after the last', async ({ page, request }) => {
+    await request.delete('/api/games/1/house-rules/1')
+    await page.goto('/games/1/house-rules/2')
+
+    await askToDeleteHouseRule(page)
+    await confirmDeletingHouseRule(page)
+
+    await expect(page).toHaveURL('/games/1/house-rules')
+    await expect(page.getByRole('heading', { name: 'No house rules yet' })).toBeVisible()
+  })
+})
+
+test('keeps a House rule for the whole game when its Section is deleted', async ({ page, request }) => {
+  const setup = await createSection(request, 1, { heading: 'Setup' })
+  await createHouseRule(request, 1, { text: 'No snacks.', sectionId: setup.id })
+  await page.goto('/games/1/house-rules')
+  await expect(page.getByRole('heading', { level: 2 })).toHaveText(['Setup'])
+  await page.getByRole('button', { name: 'Back' }).click()
+  await page.getByRole('link', { name: 'Condensed rules' }).click()
+  await page.getByRole('link', { name: 'Arrange sections' }).click()
+  await page.getByRole('button', { name: 'Delete Setup' }).click()
+  // Only the cached Games can show it while the refetch waits.
+  const answer = await holdRequests(page, '/api/games')
+  await confirmDeletingSection(page)
+  await expect(page.getByRole('button', { name: 'Start with sections' })).toBeVisible()
+  await page.getByRole('button', { name: 'Back' }).click()
+  await houseRulesCard(page).click()
+
+  await expect(page.getByRole('heading', { level: 2 })).toHaveText(['Whole game'])
+  await expect(houseRuleTexts(page)).toHaveText(['No snacks.'])
+  answer()
+})
+
+test('keeps a House rule for the whole game when its Section goes along with an Expansion', async ({ page, request }) => {
+  const { id: expansionId } = await createExpansion(request, 1, 'Undertow')
+  const reef = await createSection(request, 1, { heading: 'Reef encounters', expansionId })
+  await createHouseRule(request, 1, { text: 'Skip the tide track.', sectionId: reef.id })
+  await page.goto('/games/1')
+  await openQuickActions(page, 'Undertow')
+  await page.getByRole('button', { name: 'Delete expansion' }).click()
+  // Only the cached Games can show it while the refetch waits.
+  const answer = await holdRequests(page, '/api/games')
+  await page.getByRole('button', { name: 'Delete expansion' }).click()
+  await expect(page.getByRole('dialog')).toBeHidden()
+  await houseRulesCard(page).click()
+
+  await expect(page.getByRole('heading', { level: 2 })).toHaveText(['Whole game'])
+  answer()
+})
+
+test('can still be saved, for the whole game, when its Section was deleted elsewhere', async ({ page, request }) => {
+  const setup = await createSection(request, 1, { heading: 'Setup' })
+  await createSection(request, 1, { heading: 'End' })
+  await createHouseRule(request, 1, { text: 'No snacks.', sectionId: setup.id })
+  await page.goto('/games/1/house-rules/1')
+  await ruleField(page).click()
+  await ruleField(page).selectText()
+  await page.keyboard.type('Snacks!')
+  await request.delete(`/api/games/1/sections/${setup.id}`)
+
+  await saveButton(page).click()
+  await expect(page.getByRole('alert')).toContainText('Couldn\'t save. Your text is still here.')
+  await expect(sectionChoice(page).getByRole('button')).toHaveText(['Whole game', 'End'])
+  await expect(sectionChoiceChip(page, 'Whole game')).toHaveAttribute('aria-pressed', 'true')
+  await expect(ruleField(page)).toHaveText('Snacks!')
+  await page.getByRole('button', { name: 'Try again' }).click()
+
+  await expect(houseRuleTexts(page)).toHaveText(['Snacks!'])
+  await expect(page.getByRole('heading', { level: 2 })).toHaveText(['Whole game'])
+})

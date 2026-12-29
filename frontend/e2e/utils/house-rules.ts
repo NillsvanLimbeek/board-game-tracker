@@ -1,6 +1,7 @@
-import type { APIRequestContext } from '@playwright/test'
+import type { APIRequestContext, Locator, Page } from '@playwright/test'
 import type { HouseRule, HouseRuleRequest, ListGamesResponse } from 'contracts'
 import { expect } from '@playwright/test'
+import { waitForOpenSheet } from './quick-actions'
 
 export const INVALID_HOUSE_RULES = [
   { sectionId: null },
@@ -20,4 +21,61 @@ export async function createHouseRule(request: APIRequestContext, gameId: number
 export async function houseRulesOf(request: APIRequestContext, gameId: number): Promise<HouseRule[] | undefined> {
   const games: ListGamesResponse = await (await request.get('/api/games')).json()
   return games.find(({ id }) => id === gameId)?.houseRules
+}
+
+export function houseRulesCard(page: Page): Locator {
+  return page.getByRole('link', { name: 'House rules' })
+}
+
+export async function listedHouseRules(page: Page): Promise<Record<string, string[]>> {
+  const groups = await page.getByRole('main').getByRole('region').all()
+  return Object.fromEntries(await Promise.all(groups.map(async group => [
+    await group.getByRole('heading').textContent(),
+    (await group.getByTestId('house-rule-text').allTextContents()).map(text => text.trim()),
+  ])))
+}
+
+export function houseRuleTexts(page: Page): Locator {
+  return page.getByTestId('house-rule-text')
+}
+
+export function ruleField(page: Page): Locator {
+  return page.getByRole('textbox', { name: 'Rule' })
+}
+
+export function sectionChoice(page: Page): Locator {
+  return page.getByRole('group', { name: 'Section' })
+}
+
+export function sectionChoiceChip(page: Page, name: string): Locator {
+  return sectionChoice(page).getByRole('button', { name, exact: true })
+}
+
+export function writingSummary(page: Page): Locator {
+  return page.getByTestId('writing-summary')
+}
+
+export function deleteButton(page: Page): Locator {
+  return page.getByRole('button', { name: 'Delete house rule' })
+}
+
+export function deleteQuestion(page: Page): Locator {
+  return page.getByRole('dialog', { name: 'Delete this house rule?' })
+}
+
+export async function askToDeleteHouseRule(page: Page): Promise<void> {
+  await deleteButton(page).click()
+  await waitForOpenSheet(page)
+  await expect(deleteQuestion(page)).toBeVisible()
+}
+
+export async function confirmDeletingHouseRule(page: Page): Promise<void> {
+  await deleteQuestion(page).getByRole('button', { name: 'Delete house rule' }).click()
+}
+
+export async function failHouseRuleRequests(page: Page): Promise<void> {
+  await page.route('/api/games/*/house-rules{,/*}', route => route.fulfill({
+    status: 500,
+    json: { error: 'Nope' },
+  }))
 }
