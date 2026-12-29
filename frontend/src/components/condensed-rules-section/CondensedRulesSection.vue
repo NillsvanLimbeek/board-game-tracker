@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { Expansion, Section } from 'contracts'
-import { SECTION_TEXT_CLASSES } from '@/lib/constants/condensed-rules'
+import { MUTED_ITALICS_CLASS } from '@/lib/constants/markdown'
 import { hasText } from '@/lib/utils/sections'
 
 interface Props {
@@ -44,7 +44,7 @@ defineProps<Props>()
       data-testid="section-text"
       :markdown="section.text"
       class="mt-2"
-      :class="SECTION_TEXT_CLASSES"
+      :class="MUTED_ITALICS_CLASS"
     />
     <BaseDashedButton
       v-else
