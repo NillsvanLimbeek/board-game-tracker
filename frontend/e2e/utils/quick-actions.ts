@@ -6,11 +6,15 @@ export function quickActionsSheet(page: Page): Locator {
   return page.getByRole('dialog')
 }
 
-export async function openQuickActions(page: Page, name: string): Promise<void> {
-  await page.getByRole('button', { name: `Quick actions for ${name}` }).click()
+export async function waitForOpenSheet(page: Page): Promise<void> {
   await expect(quickActionsSheet(page)).toBeVisible()
   await quickActionsSheet(page).evaluate(sheet =>
     Promise.all(sheet.getAnimations().map(animation => animation.finished)))
+}
+
+export async function openQuickActions(page: Page, name: string): Promise<void> {
+  await page.getByRole('button', { name: `Quick actions for ${name}` }).click()
+  await waitForOpenSheet(page)
 }
 
 export async function holdSheetAtEndOfSlide(page: Page): Promise<void> {
