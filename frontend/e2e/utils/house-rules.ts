@@ -18,6 +18,13 @@ export async function createHouseRule(request: APIRequestContext, gameId: number
   return response.json()
 }
 
+export async function switchHouseRuleOff(request: APIRequestContext, gameId: number, id: number): Promise<void> {
+  const response = await request.patch(`/api/games/${gameId}/house-rules/${id}`, {
+    data: { active: false },
+  })
+  expect(response.status()).toBe(200)
+}
+
 export async function houseRulesOf(request: APIRequestContext, gameId: number): Promise<HouseRule[] | undefined> {
   const games: ListGamesResponse = await (await request.get('/api/games')).json()
   return games.find(({ id }) => id === gameId)?.houseRules

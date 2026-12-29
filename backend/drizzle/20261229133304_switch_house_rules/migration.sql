@@ -1,0 +1,1 @@
+ALTER TABLE `house_rules` ADD `active` integer DEFAULT true NOT NULL;
