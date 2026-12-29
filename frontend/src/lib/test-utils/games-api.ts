@@ -1,10 +1,11 @@
-import type { CreateGameRequest, Expansion, Game, Section, Tag, UpdateGameRequest } from 'contracts'
+import type { CreateGameRequest, Expansion, Game, HouseRule, Section, Tag, UpdateGameRequest } from 'contracts'
 import type { Mock } from 'vitest'
 import { jsonResponse } from './fetch'
 
 export interface LibraryGame extends CreateGameRequest {
   expansions?: (string | Pick<Expansion, 'name' | 'active'>)[]
   sections?: (Pick<Section, 'heading' | 'text'> & { expansion?: string })[]
+  houseRules?: (Pick<HouseRule, 'text' | 'active'> & { section?: string })[]
 }
 
 function isTaken(games: Game[], name: string): boolean {
@@ -27,6 +28,7 @@ export function stubGamesApi(fetchMock: Mock<typeof fetch>, library: (string | L
   let lastTagId = 0
   let lastExpansionId = 0
   let lastSectionId = 0
+  let lastHouseRuleId = 0
   let updateFails = false
   let updatesHeld: Promise<void> | undefined
   let deleteFails = false
@@ -39,13 +41,18 @@ export function stubGamesApi(fetchMock: Mock<typeof fetch>, library: (string | L
       ?? { id: ++lastTagId, name }
   }
 
-  function add({ name, minPlayers = null, maxPlayers = null, difficulty = null, tags = [], expansions = [], sections = [] }: LibraryGame): Game {
+  function add({ name, minPlayers = null, maxPlayers = null, difficulty = null, tags = [], expansions = [], sections = [], houseRules = [] }: LibraryGame): Game {
     const addedExpansions = expansions.map((expansion) => {
       if (typeof expansion === 'string')
         return { id: ++lastExpansionId, name: expansion, active: true }
 
       return { id: ++lastExpansionId, ...expansion }
     })
+    const addedSections = sections.map(({ expansion, ...section }) => ({
+      id: ++lastSectionId,
+      ...section,
+      expansionId: addedExpansions.find(({ name }) => name === expansion)?.id ?? null,
+    }))
     const game = {
       id: ++lastId,
       name,
@@ -54,12 +61,12 @@ export function stubGamesApi(fetchMock: Mock<typeof fetch>, library: (string | L
       difficulty,
       tags: tags.map(tagNamed),
       expansions: addedExpansions,
-      sections: sections.map(({ expansion, ...section }) => ({
-        id: ++lastSectionId,
-        ...section,
-        expansionId: addedExpansions.find(({ name }) => name === expansion)?.id ?? null,
+      sections: addedSections,
+      houseRules: houseRules.map(({ section, ...houseRule }) => ({
+        id: ++lastHouseRuleId,
+        ...houseRule,
+        sectionId: addedSections.find(({ heading }) => heading === section)?.id ?? null,
       })),
-      houseRules: [],
     }
     games.push(game)
     return game

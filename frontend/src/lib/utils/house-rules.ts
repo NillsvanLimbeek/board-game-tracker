@@ -1,10 +1,26 @@
-import type { Game } from 'contracts'
+import type { Game, HouseRule } from 'contracts'
 import type { HouseRuleGroup } from '@/lib/types/house-rules'
 import { WHOLE_GAME_LABEL } from '@/lib/constants/house-rules'
 import { countLabel } from './counts'
+import { visibleSections } from './sections'
 
 export function houseRuleCount(game: Game): string {
   return countLabel(game.houseRules.length, 'rule')
+}
+
+function applyingHouseRules(game: Game): HouseRule[] {
+  const visibleIds = visibleSections(game).map(({ id }) => id)
+  return game.houseRules.filter(({ active, sectionId }) => active && (sectionId === null || visibleIds.includes(sectionId)))
+}
+
+export function applyingLabel(game: Game): string {
+  const count = applyingHouseRules(game).length
+  if (count === 0)
+    return 'None apply right now'
+  if (count === 1)
+    return '1 applies right now'
+
+  return `${count} apply right now`
 }
 
 export function houseRuleGroups(game: Game): HouseRuleGroup[] {

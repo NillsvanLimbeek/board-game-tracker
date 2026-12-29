@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { Game } from 'contracts'
 import { computed } from 'vue'
-import { houseRuleCount } from '@/lib/utils/house-rules'
+import { applyingLabel, houseRuleCount } from '@/lib/utils/house-rules'
 
 interface Props {
   game: Game
@@ -17,7 +17,7 @@ const subtitle = computed(() => {
   if (props.game.houseRules.length === 0)
     return 'No rules yet'
 
-  return houseRuleCount(props.game)
+  return `${houseRuleCount(props.game)} · ${applyingLabel(props.game).toLowerCase()}`
 })
 </script>
 
