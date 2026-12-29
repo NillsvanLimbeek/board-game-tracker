@@ -2,7 +2,7 @@ import { CANCEL_DELETING, confirmDeletingSection } from './utils/arrange-section
 import { createSection, orderSections } from './utils/condensed-rules'
 import { createExpansion, switchExpansionOff } from './utils/expansions'
 import { holdRequests } from './utils/hold-requests'
-import { askToDeleteHouseRule, confirmDeletingHouseRule, createHouseRule, deleteButton, deleteQuestion, failHouseRuleRequests, houseRulesCard, houseRulesOf, houseRuleTexts, listedHouseRules, ruleField, sectionChoice, sectionChoiceChip, writingSummary } from './utils/house-rules'
+import { askToDeleteHouseRule, confirmDeletingHouseRule, createHouseRule, deleteButton, deleteQuestion, failHouseRuleRequests, houseRuleCard, houseRulesCard, houseRulesOf, houseRuleSwitch, houseRuleTexts, listedHouseRules, ruleField, sectionChoice, sectionChoiceChip, switchHouseRuleOff, writingSummary } from './utils/house-rules'
 import { openQuickActions, WAYS_TO_CLOSE_SHEET } from './utils/quick-actions'
 import { formattingButton, leaveQuestion, openKeyboard, saveButton, shownText, textField } from './utils/section-editor'
 import { expect, test } from './utils/test'
@@ -30,11 +30,12 @@ test('writes the first House rule from the Game page, without Condensed rules', 
 
   await expect(page).toHaveURL('/games/1/house-rules')
   await expect(houseRuleTexts(page)).toHaveText(['Skip flavour text.'])
-  await expect(page.getByText('1 rule', { exact: true })).toBeVisible()
+  await expect(page.getByText('1 rule · 1 applies right now', { exact: true })).toBeVisible()
+  await expect(houseRuleSwitch(page, 'Skip flavour text.')).toBeChecked()
   await page.reload()
   await expect(houseRuleTexts(page)).toHaveText(['Skip flavour text.'])
   await page.getByRole('button', { name: 'Back' }).click()
-  await expect(houseRulesCard(page)).toContainText('1 rule')
+  await expect(houseRulesCard(page)).toContainText('1 applies right now')
 })
 
 test('lists the whole game\'s House rules first, then those per Section, the oldest first', async ({ page, request }) => {
@@ -50,8 +51,9 @@ test('lists the whole game\'s House rules first, then those per Section, the old
   await createHouseRule(request, 1, { text: 'No snacks.' })
 
   await page.goto('/games/1')
-  await expect(houseRulesCard(page)).toContainText('4 rules')
+  await expect(houseRulesCard(page)).toContainText('3 apply right now')
   await houseRulesCard(page).click()
+  await expect(page.getByText('4 rules · 3 apply right now', { exact: true })).toBeVisible()
 
   await expect(page.getByRole('heading', { level: 2 })).toHaveText(['Whole game', 'Daelore setup', 'End'])
   expect(await listedHouseRules(page)).toEqual({
@@ -316,6 +318,79 @@ test.describe('deleting a House rule', () => {
 
     await expect(page).toHaveURL('/games/1/house-rules')
     await expect(page.getByRole('heading', { name: 'No house rules yet' })).toBeVisible()
+  })
+})
+
+test.describe('switching a House rule', () => {
+  test.beforeEach(async ({ request }) => {
+    await createHouseRule(request, 1, { text: 'Skip **flavour** text.' })
+    await createHouseRule(request, 1, { text: 'No snacks.' })
+  })
+
+  test('off and on again, staying in its place and that way after reloading', async ({ page }) => {
+    const card = houseRuleCard(page, 'Skip flavour text.')
+    const toggle = houseRuleSwitch(page, 'Skip flavour text.')
+    await page.goto('/games/1/house-rules')
+    await expect(toggle).toBeChecked()
+    await expect(card).not.toContainText('Off · not used')
+
+    await toggle.click()
+    await expect(page.getByText('2 rules · 1 applies right now', { exact: true })).toBeVisible()
+    await page.reload()
+
+    await expect(toggle).not.toBeChecked()
+    await expect(card).toContainText('Off · not used')
+    await expect(houseRuleTexts(page).first()).toHaveCSS('text-decoration-line', 'line-through')
+    await expect(houseRuleTexts(page).last()).toHaveCSS('text-decoration-line', 'none')
+    await expect(houseRuleTexts(page)).toHaveText(['Skip flavour text.', 'No snacks.'])
+
+    await toggle.click()
+    await expect(page.getByText('2 rules · 2 apply right now', { exact: true })).toBeVisible()
+    await page.reload()
+    await expect(toggle).toBeChecked()
+    await expect(card).not.toContainText('Off · not used')
+  })
+
+  test('says so when none apply, in the list and on the Game page', async ({ page, request }) => {
+    await switchHouseRuleOff(request, 1, 1)
+    await page.goto('/games/1/house-rules')
+
+    await houseRuleSwitch(page, 'No snacks.').click()
+
+    await expect(page.getByText('2 rules · none apply right now', { exact: true })).toBeVisible()
+    await page.getByRole('button', { name: 'Back' }).click()
+    await expect(houseRulesCard(page)).toContainText('None apply right now')
+  })
+
+  test('goes back with an error when it can\'t be saved', async ({ page }) => {
+    await page.goto('/games/1/house-rules')
+    await failHouseRuleRequests(page)
+    const answer = await holdRequests(page, '/api/games/*/house-rules/*')
+
+    await houseRuleSwitch(page, 'No snacks.').click()
+    await expect(houseRuleSwitch(page, 'No snacks.')).not.toBeChecked()
+    await expect(houseRuleCard(page, 'No snacks.')).toContainText('Off · not used')
+    answer()
+
+    await expect(page.getByRole('alert')).toHaveText('Couldn\'t save the switch. Try again.')
+    await expect(houseRuleSwitch(page, 'No snacks.')).toBeChecked()
+    await expect(houseRuleCard(page, 'No snacks.')).not.toContainText('Off · not used')
+  })
+
+  test('off keeps it off when it\'s edited, on a screen without the switch', async ({ page, request }) => {
+    await switchHouseRuleOff(request, 1, 2)
+    await page.goto('/games/1/house-rules')
+    await houseRuleCard(page, 'No snacks.').click()
+    await expect(ruleField(page)).toHaveText('No snacks.')
+    await expect(page.getByRole('switch')).toHaveCount(0)
+
+    await ruleField(page).click()
+    await ruleField(page).selectText()
+    await page.keyboard.type('Snacks!')
+    await saveButton(page).click()
+
+    await expect(houseRuleSwitch(page, 'Snacks!')).not.toBeChecked()
+    await expect(houseRuleCard(page, 'Snacks!')).toContainText('Off · not used')
   })
 })
 
