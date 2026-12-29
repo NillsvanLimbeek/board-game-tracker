@@ -43,6 +43,7 @@ declare module 'vue' {
     BaseRulesCard: typeof import('./src/components/base-rules-card/BaseRulesCard.vue')['default']
     BaseRulesHeader: typeof import('./src/components/base-rules-header/BaseRulesHeader.vue')['default']
     BaseSheet: typeof import('./src/components/base-sheet/BaseSheet.vue')['default']
+    BaseSwitch: typeof import('./src/components/base-switch/BaseSwitch.vue')['default']
     BottomBar: typeof import('./src/components/bottom-bar/BottomBar.vue')['default']
     CondensedRules: typeof import('./src/components/condensed-rules/CondensedRules.vue')['default']
     CondensedRulesCard: typeof import('./src/components/condensed-rules-card/CondensedRulesCard.vue')['default']
