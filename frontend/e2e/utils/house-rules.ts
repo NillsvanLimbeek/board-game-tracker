@@ -46,6 +46,14 @@ export function houseRuleTexts(page: Page): Locator {
   return page.getByTestId('house-rule-text')
 }
 
+export function houseRuleSwitch(page: Page, text: string): Locator {
+  return page.getByRole('switch', { name: text, exact: true })
+}
+
+export function houseRuleCard(page: Page, text: string): Locator {
+  return page.getByRole('link', { name: text })
+}
+
 export function ruleField(page: Page): Locator {
   return page.getByRole('textbox', { name: 'Rule' })
 }
