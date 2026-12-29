@@ -41,3 +41,18 @@ export function visibleSectionsLabel(game: Game): string {
 
   return sectionCount(visible)
 }
+
+// Matches what deleting a Section does in the database (`onDelete` in backend/src/db/schema.ts).
+export function withoutSections(game: Game, isRemoved: (section: Section) => boolean): Game {
+  const removedIds = game.sections.filter(isRemoved).map(({ id }) => id)
+  return {
+    ...game,
+    sections: game.sections.filter(({ id }) => !removedIds.includes(id)),
+    houseRules: game.houseRules.map((houseRule) => {
+      if (houseRule.sectionId !== null && removedIds.includes(houseRule.sectionId))
+        return { ...houseRule, sectionId: null }
+
+      return houseRule
+    }),
+  }
+}

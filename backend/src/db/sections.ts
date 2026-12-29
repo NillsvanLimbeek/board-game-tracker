@@ -20,6 +20,13 @@ export async function sectionsOfGame(db: DrizzleD1Database, gameId: number): Pro
     .orderBy(...SECTION_ORDER)
 }
 
+export async function hasSection(db: DrizzleD1Database, gameId: number, id: number): Promise<boolean> {
+  const found = await db.select({ id: sections.id })
+    .from(sections)
+    .where(isSectionOfGame(gameId, id))
+  return found.length > 0
+}
+
 export function isSectionOfGame(gameId: number, id: number): SQL | undefined {
   return and(eq(sections.id, id), eq(sections.gameId, gameId))
 }

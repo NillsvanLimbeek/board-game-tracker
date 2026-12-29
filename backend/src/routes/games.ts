@@ -5,8 +5,9 @@ import { eq } from 'drizzle-orm'
 import { createApp } from '../app'
 import { createDb } from '../db'
 import { EXPANSION_COLUMNS, expansionsOfGame } from '../db/expansions'
+import { HOUSE_RULE_COLUMNS, houseRulesOfGame } from '../db/house-rules'
 import { isGameNameTaken, lower } from '../db/names'
-import { expansions, games, gameTags, sections, tags } from '../db/schema'
+import { expansions, games, gameTags, houseRules, sections, tags } from '../db/schema'
 import { SECTION_COLUMNS, SECTION_ORDER, sectionsOfGame } from '../db/sections'
 import { attachTags, deleteUnusedTags, TAG_COLUMNS, tagsOfGame } from '../db/tags'
 
@@ -17,13 +18,13 @@ const GAME_COLUMNS = {
   minPlayers: games.minPlayers,
   maxPlayers: games.maxPlayers,
   difficulty: games.difficulty,
-} satisfies Record<keyof Omit<Game, 'tags' | 'expansions' | 'sections'>, unknown>
+} satisfies Record<keyof Omit<Game, 'tags' | 'expansions' | 'sections' | 'houseRules'>, unknown>
 
 export const gamesRoute = createApp()
 
 gamesRoute.get('/', async (c) => {
   const db = createDb(c.env.DB)
-  const [gameRows, carriedTags, ownedExpansions, writtenSections] = await db.batch([
+  const [gameRows, carriedTags, ownedExpansions, writtenSections, writtenHouseRules] = await db.batch([
     db.select(GAME_COLUMNS).from(games),
     db.select({ gameId: gameTags.gameId, tag: TAG_COLUMNS })
       .from(gameTags)
@@ -35,15 +36,20 @@ gamesRoute.get('/', async (c) => {
     db.select({ gameId: sections.gameId, section: SECTION_COLUMNS })
       .from(sections)
       .orderBy(...SECTION_ORDER),
+    db.select({ gameId: houseRules.gameId, houseRule: HOUSE_RULE_COLUMNS })
+      .from(houseRules)
+      .orderBy(houseRules.id),
   ])
   const tagsByGame = Map.groupBy(carriedTags, ({ gameId }) => gameId)
   const expansionsByGame = Map.groupBy(ownedExpansions, ({ gameId }) => gameId)
   const sectionsByGame = Map.groupBy(writtenSections, ({ gameId }) => gameId)
+  const houseRulesByGame = Map.groupBy(writtenHouseRules, ({ gameId }) => gameId)
   const body: ListGamesResponse = gameRows.map(game => ({
     ...game,
     tags: tagsByGame.get(game.id)?.map(({ tag }) => tag) ?? [],
     expansions: expansionsByGame.get(game.id)?.map(({ expansion }) => expansion) ?? [],
     sections: sectionsByGame.get(game.id)?.map(({ section }) => section) ?? [],
+    houseRules: houseRulesByGame.get(game.id)?.map(({ houseRule }) => houseRule) ?? [],
   }))
   return c.json(body)
 })
@@ -78,6 +84,7 @@ gamesRoute.post(
         tags: await tagsOfGame(db, created!.id),
         expansions: [],
         sections: [],
+        houseRules: [],
       }
       return c.json(body, 201)
     }
@@ -124,6 +131,7 @@ gamesRoute.put(
         tags: await tagsOfGame(db, id),
         expansions: await expansionsOfGame(db, id),
         sections: await sectionsOfGame(db, id),
+        houseRules: await houseRulesOfGame(db, id),
       }
       return c.json(body)
     }
@@ -137,7 +145,7 @@ gamesRoute.put(
 
 gamesRoute.delete('/:id{[0-9]+}', async (c) => {
   const db = createDb(c.env.DB)
-  // Deleting the Game takes its Expansions, Sections and `game_tags` rows along, which may leave Tags nobody carries.
+  // Deleting the Game takes its Expansions, Sections, House rules and `game_tags` rows along, which may leave Tags nobody carries.
   const [[deleted]] = await db.batch([
     db.delete(games)
       .where(eq(games.id, Number(c.req.param('id'))))

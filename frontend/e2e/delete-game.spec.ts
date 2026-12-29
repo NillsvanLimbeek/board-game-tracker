@@ -22,6 +22,7 @@ test.describe('DELETE /api/games/:id', () => {
         tags: [],
         expansions: [],
         sections: [],
+        houseRules: [],
       },
     ])
   })

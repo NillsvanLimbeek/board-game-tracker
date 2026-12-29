@@ -51,3 +51,13 @@ export const sections = sqliteTable('sections', {
   index('sections_game_id').on(table.gameId),
   index('sections_expansion_id').on(table.expansionId),
 ])
+
+export const houseRules = sqliteTable('house_rules', {
+  id: int().primaryKey({ autoIncrement: true }),
+  gameId: int('game_id').notNull().references(() => games.id, { onDelete: 'cascade' }),
+  text: text().notNull(),
+  sectionId: int('section_id').references(() => sections.id, { onDelete: 'set null' }),
+}, table => [
+  index('house_rules_game_id').on(table.gameId),
+  index('house_rules_section_id').on(table.sectionId),
+])

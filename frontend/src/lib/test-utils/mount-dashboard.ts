@@ -20,6 +20,7 @@ export function gamesNamed(...names: string[]): ListGamesResponse {
     tags: [],
     expansions: [],
     sections: [],
+    houseRules: [],
   }))
 }
 

@@ -1,4 +1,4 @@
-import type { OrderSectionsRequest, OrderSectionsResponse, UpdateGameRequest, UpdateGameResponse, UpdateSectionRequest, UpdateSectionResponse } from 'contracts'
+import type { OrderSectionsRequest, OrderSectionsResponse, UpdateGameRequest, UpdateGameResponse, UpdateHouseRuleRequest, UpdateHouseRuleResponse, UpdateSectionRequest, UpdateSectionResponse } from 'contracts'
 
 export interface ApiPutRoutes {
   [route: `/api/games/${number}`]: {
@@ -12,5 +12,9 @@ export interface ApiPutRoutes {
   [route: `/api/games/${number}/sections/${number}`]: {
     body: UpdateSectionRequest
     response: UpdateSectionResponse
+  }
+  [route: `/api/games/${number}/house-rules/${number}`]: {
+    body: UpdateHouseRuleRequest
+    response: UpdateHouseRuleResponse
   }
 }

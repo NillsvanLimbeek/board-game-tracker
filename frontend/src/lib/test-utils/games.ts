@@ -10,6 +10,7 @@ export function gameWith(details: Partial<Game> = {}): Game {
     tags: [],
     expansions: [],
     sections: [],
+    houseRules: [],
     ...details,
   }
 }

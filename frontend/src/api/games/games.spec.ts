@@ -30,6 +30,7 @@ describe('games query', () => {
         ],
         expansions: [],
         sections: [],
+        houseRules: [],
       },
       {
         id: 2,
@@ -40,6 +41,7 @@ describe('games query', () => {
         tags: [],
         expansions: [],
         sections: [],
+        houseRules: [],
       },
     ]
     fetchMock.mockResolvedValueOnce(jsonResponse(games))
