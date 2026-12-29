@@ -68,6 +68,10 @@ export function sectionChoiceChip(page: Page, name: string): Locator {
   return sectionChoice(page).getByRole('button', { name, exact: true })
 }
 
+export function filledInLine(page: Page): Locator {
+  return page.getByText('Filled in from the section. Tap to change.')
+}
+
 export function writingSummary(page: Page): Locator {
   return page.getByTestId('writing-summary')
 }

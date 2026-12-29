@@ -34,4 +34,4 @@ An H1 and one paragraph on what the user can do, then four H2s in this order: `S
 - [Edit or delete a Game](edit-delete-game.md): the quick actions sheet and the edit page.
 - [Expansions](expansions.md): adding, switching, renaming and deleting them on the Game page.
 - [Condensed rules](condensed-rules.md): starting them, writing Sections, jumping between them and arranging them.
-- [House rules](house-rules.md): writing them, giving them a Section, switching them on and off, and deleting them.
+- [House rules](house-rules.md): writing them, giving them a Section and an Expansion, switching them on and off, and deleting them.

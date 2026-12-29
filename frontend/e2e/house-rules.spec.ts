@@ -1,10 +1,10 @@
 import { CANCEL_DELETING, confirmDeletingSection } from './utils/arrange-sections'
 import { createSection, orderSections } from './utils/condensed-rules'
-import { createExpansion, switchExpansionOff } from './utils/expansions'
+import { createExpansion, expansionSwitch, switchExpansionOff } from './utils/expansions'
 import { holdRequests } from './utils/hold-requests'
-import { askToDeleteHouseRule, confirmDeletingHouseRule, createHouseRule, deleteButton, deleteQuestion, failHouseRuleRequests, houseRuleCard, houseRulesCard, houseRulesOf, houseRuleSwitch, houseRuleTexts, listedHouseRules, ruleField, sectionChoice, sectionChoiceChip, switchHouseRuleOff, writingSummary } from './utils/house-rules'
+import { askToDeleteHouseRule, confirmDeletingHouseRule, createHouseRule, deleteButton, deleteQuestion, failHouseRuleRequests, filledInLine, houseRuleCard, houseRulesCard, houseRulesOf, houseRuleSwitch, houseRuleTexts, listedHouseRules, ruleField, sectionChoice, sectionChoiceChip, switchHouseRuleOff, writingSummary } from './utils/house-rules'
 import { openQuickActions, WAYS_TO_CLOSE_SHEET } from './utils/quick-actions'
-import { formattingButton, leaveQuestion, openKeyboard, saveButton, shownText, textField } from './utils/section-editor'
+import { expansionChip, expansionChoice, formattingButton, leaveQuestion, openKeyboard, saveButton, shownText, textField } from './utils/section-editor'
 import { expect, test } from './utils/test'
 import { ERROR_RING, textColors } from './utils/text-colors'
 
@@ -204,7 +204,24 @@ test.describe('while the keyboard is open', () => {
     await expect(writingSummary(page)).toContainText('For Whole game')
   })
 
-  test('a Game without Sections has no summary', async ({ page, request }) => {
+  test('the summary shows the Expansion too, also without Sections', async ({ page, request }) => {
+    const { id: expansionId } = await createExpansion(request, 1, 'Undertow')
+    await createHouseRule(request, 1, { text: 'No snacks.', expansionId })
+    await page.goto('/games/1/house-rules/1')
+    await ruleField(page).click()
+    await openKeyboard(page, 300)
+
+    await expect(writingSummary(page)).toContainText('For Whole game')
+    await expect(writingSummary(page).getByTestId('pill')).toHaveText('Undertow')
+    await expect(expansionChoice(page)).toBeHidden()
+    await page.getByRole('button', { name: 'Change' }).click()
+    await expansionChip(page, 'Base game').click()
+    await ruleField(page).click()
+    await expect(writingSummary(page)).toContainText('For Whole game')
+    await expect(writingSummary(page).getByTestId('pill')).toBeHidden()
+  })
+
+  test('a Game without Sections and Expansions has no summary', async ({ page, request }) => {
     await createHouseRule(request, 1, { text: 'No snacks.' })
     await page.goto('/games/1/house-rules/1')
     await ruleField(page).click()
@@ -391,6 +408,228 @@ test.describe('switching a House rule', () => {
 
     await expect(houseRuleSwitch(page, 'Snacks!')).not.toBeChecked()
     await expect(houseRuleCard(page, 'Snacks!')).toContainText('Off · not used')
+  })
+})
+
+test.describe('a House rule\'s Expansion', () => {
+  test('is left out for a Game without Expansions', async ({ page, request }) => {
+    await createSection(request, 1, { heading: 'Setup' })
+    await page.goto('/games/1/house-rules/new')
+
+    await expect(sectionChoice(page)).toBeVisible()
+    await expect(expansionChoice(page)).toBeHidden()
+  })
+
+  test('can be chosen, changed and taken off again, and is on the card', async ({ page, request }) => {
+    await createExpansion(request, 1, '40 Days in Daelore')
+    await createExpansion(request, 1, 'Undertow')
+    await page.goto('/games/1/house-rules/new')
+    await expect(expansionChoice(page).getByRole('button')).toHaveText(['Base game', '40 Days in Daelore', 'Undertow'])
+    await expect(expansionChip(page, 'Base game')).toHaveAttribute('aria-pressed', 'true')
+    await expect(ruleField(page)).toBeFocused()
+    await page.keyboard.type('No snacks.')
+
+    const card = houseRuleCard(page, 'No snacks.')
+    for (const name of ['40 Days in Daelore', 'Undertow']) {
+      await expansionChip(page, name).click()
+      await expect(filledInLine(page)).toBeHidden()
+      await saveButton(page).click()
+      await expect(card.getByTestId('pill')).toHaveText(name)
+      await page.reload()
+      await expect(card.getByTestId('pill')).toHaveText(name)
+      await card.click()
+      await expect(expansionChip(page, name)).toHaveAttribute('aria-pressed', 'true')
+    }
+
+    await expansionChip(page, 'Base game').click()
+    await saveButton(page).click()
+    await expect(page).toHaveURL('/games/1/house-rules')
+    await expect(card).toBeVisible()
+    await expect(card.getByTestId('pill')).toBeHidden()
+    expect(await houseRulesOf(request, 1)).toMatchObject([
+      { expansionId: null },
+    ])
+  })
+
+  test('is filled in from each chosen Section, until you choose one yourself', async ({ page, request }) => {
+    const daelore = await createExpansion(request, 1, '40 Days in Daelore')
+    const undertow = await createExpansion(request, 1, 'Undertow')
+    await createSection(request, 1, { heading: 'Setup' })
+    await createSection(request, 1, { heading: 'Daelore setup', expansionId: daelore.id })
+    await createSection(request, 1, { heading: 'Reef encounters', expansionId: undertow.id })
+    await page.goto('/games/1/house-rules/new')
+    await expect(filledInLine(page)).toBeHidden()
+
+    await sectionChoiceChip(page, 'Daelore setup').click()
+    await expect(expansionChip(page, '40 Days in Daelore')).toHaveAttribute('aria-pressed', 'true')
+    await expect(filledInLine(page)).toBeVisible()
+    await sectionChoiceChip(page, 'Reef encounters').click()
+    await expect(expansionChip(page, 'Undertow')).toHaveAttribute('aria-pressed', 'true')
+    await expect(filledInLine(page)).toBeVisible()
+    for (const name of ['Setup', 'Whole game']) {
+      await sectionChoiceChip(page, 'Reef encounters').click()
+      await sectionChoiceChip(page, name).click()
+      await expect(expansionChip(page, 'Base game')).toHaveAttribute('aria-pressed', 'true')
+      await expect(filledInLine(page)).toBeHidden()
+    }
+
+    await sectionChoiceChip(page, 'Reef encounters').click()
+    await expansionChip(page, '40 Days in Daelore').click()
+    await expect(filledInLine(page)).toBeHidden()
+    await sectionChoiceChip(page, 'Setup').click()
+    await expect(expansionChip(page, '40 Days in Daelore')).toHaveAttribute('aria-pressed', 'true')
+    await expect(filledInLine(page)).toBeHidden()
+  })
+
+  test('counts as chosen when you tap the one that\'s already chosen', async ({ page, request }) => {
+    const { id: expansionId } = await createExpansion(request, 1, 'Undertow')
+    await createSection(request, 1, { heading: 'Reef encounters', expansionId })
+    await page.goto('/games/1/house-rules/new')
+
+    await expansionChip(page, 'Base game').click()
+    await sectionChoiceChip(page, 'Reef encounters').click()
+
+    await expect(sectionChoiceChip(page, 'Reef encounters')).toHaveAttribute('aria-pressed', 'true')
+    await expect(expansionChip(page, 'Base game')).toHaveAttribute('aria-pressed', 'true')
+  })
+
+  test('stays as saved when the edit screen opens, until you choose another Section', async ({ page, request }) => {
+    const daelore = await createExpansion(request, 1, '40 Days in Daelore')
+    const undertow = await createExpansion(request, 1, 'Undertow')
+    await createSection(request, 1, { heading: 'Daelore setup', expansionId: daelore.id })
+    const reef = await createSection(request, 1, { heading: 'Reef encounters', expansionId: undertow.id })
+    await createHouseRule(request, 1, { text: 'No snacks.', sectionId: reef.id, expansionId: daelore.id })
+    await page.goto('/games/1/house-rules')
+    await houseRuleCard(page, 'No snacks.').click()
+
+    await sectionChoiceChip(page, 'Reef encounters').click()
+    await expect(expansionChip(page, '40 Days in Daelore')).toHaveAttribute('aria-pressed', 'true')
+    await expect(filledInLine(page)).toBeHidden()
+    await page.getByRole('button', { name: 'Cancel' }).click()
+    await expect(page).toHaveURL('/games/1/house-rules')
+
+    await houseRuleCard(page, 'No snacks.').click()
+    await sectionChoiceChip(page, 'Whole game').click()
+    await expect(expansionChip(page, '40 Days in Daelore')).toHaveAttribute('aria-pressed', 'true')
+    await sectionChoiceChip(page, 'Reef encounters').click()
+    await expect(expansionChip(page, 'Undertow')).toHaveAttribute('aria-pressed', 'true')
+    await expect(filledInLine(page)).toBeVisible()
+  })
+
+  test('scrolls into view when it\'s filled in', async ({ page, request }) => {
+    for (const name of ['40 Days in Daelore', 'Splice and Dice', 'Age of Tyranny'])
+      await createExpansion(request, 1, name)
+    const { id: expansionId } = await createExpansion(request, 1, 'Undertow')
+    await createSection(request, 1, { heading: 'Reef', expansionId })
+    await page.goto('/games/1/house-rules/new')
+    await expect(expansionChip(page, 'Undertow')).not.toBeInViewport()
+
+    await sectionChoiceChip(page, 'Reef').click()
+
+    await expect(expansionChip(page, 'Undertow')).toBeInViewport({ ratio: 0.99 })
+  })
+
+  test('is taken off when it was deleted elsewhere, so the rest can still be saved', async ({ page, request }) => {
+    const { id } = await createExpansion(request, 1, 'Undertow')
+    await createExpansion(request, 1, '40 Days in Daelore')
+    await createHouseRule(request, 1, { text: 'No snacks.' })
+    await page.goto('/games/1/house-rules/1')
+    await expansionChip(page, 'Undertow').click()
+    await request.delete(`/api/games/1/expansions/${id}`)
+
+    await saveButton(page).click()
+    await expect(page.getByRole('alert')).toContainText('Couldn\'t save.')
+    await expect(expansionChip(page, 'Base game')).toHaveAttribute('aria-pressed', 'true')
+    await expansionChip(page, '40 Days in Daelore').click()
+    await page.getByRole('button', { name: 'Try again' }).click()
+
+    await expect(houseRuleCard(page, 'No snacks.').getByTestId('pill')).toHaveText('40 Days in Daelore')
+  })
+})
+
+test.describe('a hidden House rule', () => {
+  test('says which Expansions are off, on its card and on its edit screen', async ({ page, request }) => {
+    const undertow = await createExpansion(request, 1, 'Undertow')
+    const daelore = await createExpansion(request, 1, '40 Days in Daelore')
+    const extras = await createExpansion(request, 1, 'Extras')
+    const setup = await createSection(request, 1, { heading: 'Daelore setup', expansionId: daelore.id })
+    await createHouseRule(request, 1, { text: 'Own.', expansionId: undertow.id })
+    await createHouseRule(request, 1, { text: 'Section.', sectionId: setup.id })
+    await createHouseRule(request, 1, { text: 'Both.', sectionId: setup.id, expansionId: undertow.id })
+    await createHouseRule(request, 1, { text: 'Same.', sectionId: setup.id, expansionId: daelore.id })
+    await createHouseRule(request, 1, { text: 'One of two.', sectionId: setup.id, expansionId: extras.id })
+    await createHouseRule(request, 1, { text: 'Applies.', expansionId: extras.id })
+    await switchExpansionOff(request, 1, undertow.id)
+    await switchExpansionOff(request, 1, daelore.id)
+    await page.goto('/games/1/house-rules')
+
+    await expect(page.getByText('6 rules · 1 applies right now', { exact: true })).toBeVisible()
+    await expect(houseRuleCard(page, 'Applies.')).not.toContainText('Hidden')
+    await expect(houseRuleCard(page, 'Applies.')).not.toHaveCSS('border-style', 'dashed')
+    for (const [text, reason] of [
+      ['Own.', 'Undertow is off'],
+      ['Section.', '40 Days in Daelore is off'],
+      ['Both.', 'Undertow and 40 Days in Daelore are off'],
+      ['Same.', '40 Days in Daelore is off'],
+      ['One of two.', '40 Days in Daelore is off'],
+    ] as const) {
+      await expect(houseRuleCard(page, text)).toContainText(`Hidden · ${reason}`)
+      await expect(houseRuleCard(page, text)).toHaveCSS('border-style', 'dashed')
+      await houseRuleCard(page, text).click()
+      await expect(expansionChoice(page).getByRole('status')).toHaveText(`${reason}, so this rule is hidden for now.`)
+      await page.getByRole('button', { name: 'Cancel' }).click()
+    }
+
+    await page.goto('/games/1')
+    await expect(houseRulesCard(page)).toContainText('1 applies right now')
+  })
+
+  test('only looks off when it\'s switched off too', async ({ page, request }) => {
+    const { id: expansionId } = await createExpansion(request, 1, 'Undertow')
+    await createHouseRule(request, 1, { text: 'No snacks.', expansionId })
+    await switchExpansionOff(request, 1, expansionId)
+    await page.goto('/games/1/house-rules')
+    const card = houseRuleCard(page, 'No snacks.')
+    await expect(card).toContainText('Hidden · Undertow is off')
+
+    await houseRuleSwitch(page, 'No snacks.').click()
+
+    await expect(card).toContainText('Off · not used')
+    await expect(card).not.toContainText('Hidden')
+    await expect(card).not.toHaveCSS('border-style', 'dashed')
+  })
+
+  test('is announced on the edit screen as soon as a choice hides it, instead of the "Filled in" line', async ({ page, request }) => {
+    const undertow = await createExpansion(request, 1, 'Undertow')
+    await createSection(request, 1, { heading: 'Setup' })
+    await createSection(request, 1, { heading: 'Reef encounters', expansionId: undertow.id })
+    await switchExpansionOff(request, 1, undertow.id)
+    await page.goto('/games/1/house-rules/new')
+    const status = expansionChoice(page).getByRole('status')
+    await expect(status).toBeEmpty()
+
+    await sectionChoiceChip(page, 'Reef encounters').click()
+    await expect(status).toHaveText('Undertow is off, so this rule is hidden for now.')
+    await expansionChip(page, 'Base game').click()
+    await expect(status).toHaveText('Undertow is off, so this rule is hidden for now.')
+    await sectionChoiceChip(page, 'Setup').click()
+    await expect(status).toBeEmpty()
+  })
+
+  test('hides and comes back along with its Expansion', async ({ page, request }) => {
+    const { id: expansionId } = await createExpansion(request, 1, 'Undertow')
+    await createHouseRule(request, 1, { text: 'No snacks.', expansionId })
+    await page.goto('/games/1')
+    await expect(houseRulesCard(page)).toContainText('1 applies right now')
+
+    await expansionSwitch(page, 'Undertow').click()
+    await expect(houseRulesCard(page)).toContainText('None apply right now')
+    await houseRulesCard(page).click()
+    await expect(houseRuleCard(page, 'No snacks.')).toContainText('Hidden · Undertow is off')
+    await page.getByRole('button', { name: 'Back' }).click()
+    await expansionSwitch(page, 'Undertow').click()
+
+    await expect(houseRulesCard(page)).toContainText('1 applies right now')
   })
 })
 

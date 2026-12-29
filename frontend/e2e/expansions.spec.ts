@@ -1,6 +1,7 @@
 import { createSection, sectionChips, sectionsOf } from './utils/condensed-rules'
 import { addExpansion, createExpansion, expansionRow, expansionsOf, expansionSwitch, failExpansionRequests, nameField, recordSavedStates, rowNames } from './utils/expansions'
 import { holdRequests } from './utils/hold-requests'
+import { createHouseRule, houseRulesCard, houseRulesOf, listedHouseRules, switchHouseRuleOff } from './utils/house-rules'
 import { openQuickActions, quickActionsSheet } from './utils/quick-actions'
 import { settledBackground, YOURS_COLOR } from './utils/settled-background'
 import { expect, test } from './utils/test'
@@ -278,19 +279,23 @@ test.describe('deleting', () => {
   })
 })
 
-test('shows how many Sections an Expansion has, whether it\'s on or off', async ({ page, request }) => {
+test('shows how many Sections and House rules an Expansion has, whether they\'re on or off', async ({ page, request }) => {
   const landmarks = await createExpansion(request, 1, 'Landmarks')
   const rivers = await createExpansion(request, 1, 'Rivers')
   await createExpansion(request, 1, 'Trails')
   await createSection(request, 1, { heading: 'Setup' })
   await createSection(request, 1, { heading: 'Landmark setup', expansionId: landmarks.id })
   await createSection(request, 1, { heading: 'Landmark scoring', expansionId: landmarks.id })
-  await createSection(request, 1, { heading: 'River setup', expansionId: rivers.id })
+  const riverSetup = await createSection(request, 1, { heading: 'River setup', expansionId: rivers.id })
+  await createHouseRule(request, 1, { text: 'Fish first.', expansionId: rivers.id })
+  const { id: switchedOffId } = await createHouseRule(request, 1, { text: 'No boats.', expansionId: rivers.id })
+  await switchHouseRuleOff(request, 1, switchedOffId)
+  await createHouseRule(request, 1, { text: 'No snacks.', sectionId: riverSetup.id })
 
   await page.goto('/games/1')
 
   await expect(expansionRow(page, 'Landmarks')).toContainText('+2 rules')
-  await expect(expansionRow(page, 'Rivers')).toContainText('+1 rule')
+  await expect(expansionRow(page, 'Rivers')).toContainText('+3 rules')
   await expect(expansionRow(page, 'Trails')).toContainText('No rules yet')
   await expansionSwitch(page, 'Landmarks').click()
   await expect(expansionSwitch(page, 'Landmarks')).not.toBeChecked()
@@ -330,6 +335,58 @@ test.describe('deleting an Expansion with Sections', () => {
     await page.getByRole('link', { name: 'No condensed rules yet' }).click()
     await expect(page.getByRole('button', { name: 'Start with sections' })).toBeVisible()
     answer()
+  })
+})
+
+test.describe('deleting an Expansion with House rules', () => {
+  test('says how many go with it and how many stay for the whole game', async ({ page, request }) => {
+    const { id: expansionId } = await createExpansion(request, 1, 'Landmarks')
+    const setup = await createSection(request, 1, { heading: 'Landmark setup', expansionId })
+    await createHouseRule(request, 1, { text: 'Deal two.', sectionId: setup.id, expansionId })
+    await createHouseRule(request, 1, { text: 'No snacks.', expansionId })
+    await createHouseRule(request, 1, { text: 'Read aloud.', sectionId: setup.id })
+    await createHouseRule(request, 1, { text: 'Unrelated.' })
+    await page.goto('/games/1')
+    await openQuickActions(page, 'Landmarks')
+    // Only the cached Games can show the result while the refetch waits.
+    const answer = await holdRequests(page, '/api/games')
+
+    await page.getByRole('button', { name: 'Delete expansion' }).click()
+    await expect(quickActionsSheet(page)).toContainText('Its 1 section and 2 house rules will be deleted too. 1 other house rule in its sections stays, for the whole game. This can\'t be undone.')
+    expect(await houseRulesOf(request, 1)).toHaveLength(4)
+    await page.getByRole('button', { name: 'Delete expansion' }).click()
+
+    await expect(rowNames(page)).toHaveText(['Base game'])
+    await houseRulesCard(page).click()
+    await expect(page.getByRole('heading', { level: 2 })).toHaveText(['Whole game'])
+    expect(await listedHouseRules(page)).toEqual({
+      'Whole game': ['Read aloud.', 'Unrelated.'],
+    })
+    answer()
+    expect(await houseRulesOf(request, 1)).toMatchObject([
+      { text: 'Read aloud.', sectionId: null },
+      { text: 'Unrelated.', sectionId: null },
+    ])
+  })
+
+  test('says so when only House rules go with it, or only stay', async ({ page, request }) => {
+    const landmarks = await createExpansion(request, 1, 'Landmarks')
+    const rivers = await createExpansion(request, 1, 'Rivers')
+    const setup = await createSection(request, 1, { heading: 'River setup', expansionId: rivers.id })
+    await createHouseRule(request, 1, { text: 'No snacks.', expansionId: landmarks.id })
+    await createHouseRule(request, 1, { text: 'Read aloud.', sectionId: setup.id })
+    await createHouseRule(request, 1, { text: 'Deal two.', sectionId: setup.id })
+    await page.goto('/games/1')
+
+    await openQuickActions(page, 'Landmarks')
+    await page.getByRole('button', { name: 'Delete expansion' }).click()
+    await expect(quickActionsSheet(page)).toContainText('Its 1 house rule will be deleted too. This can\'t be undone.')
+    await page.keyboard.press('Escape')
+    await expect(quickActionsSheet(page)).toBeHidden()
+
+    await openQuickActions(page, 'Rivers')
+    await page.getByRole('button', { name: 'Delete expansion' }).click()
+    await expect(quickActionsSheet(page)).toContainText('Its 1 section will be deleted too. 2 house rules in its sections stay, for the whole game. This can\'t be undone.')
   })
 })
 
