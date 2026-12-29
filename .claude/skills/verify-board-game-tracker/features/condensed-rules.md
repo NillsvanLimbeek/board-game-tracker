@@ -1,6 +1,6 @@
 # Condensed rules
 
-Each Game has a page for its Condensed rules. A user starts them with four empty Sections or by writing the first one, writes each Section on its own edit screen, jumps between Sections with the chips on top, and puts them in another order or deletes them on the arrange screen.
+Each Game has a page for its Condensed rules. A user starts them with four empty Sections or by writing the first one, writes or deletes each Section on its own edit screen, jumps between Sections with the chips on top, and puts them in another order or deletes them on the arrange screen.
 
 ## Sub-features
 
@@ -18,7 +18,7 @@ Each Game has a page for its Condensed rules. A user starts them with four empty
 - `rules-arrange` puts the Sections in another order, by dragging or with the arrow keys.
 - `rules-arrange-expansions` labels Sections with their Expansion on the arrange screen, and dims the hidden ones with the reason.
 - `rules-arrange-edit` opens a Section's edit screen from the arrange screen, after saving the new order.
-- `rules-delete` deletes a Section from the arrange screen, after asking. Deleting the last one brings the start back.
+- `rules-delete` deletes a Section from its edit screen or the arrange screen, after asking. Deleting the last one brings the start back.
 
 ## How to get to it (user POV)
 
@@ -57,7 +57,8 @@ Preconditions: the baseline.
 - **Expansions while arranging.** Give a Section the Expansion `Landmarks` and switch it off on the Game page. On the arrange screen its row is dimmed, with `Hidden · Landmarks is off`. Switched on, the row has the label `Landmarks`.
 - **Edit while arranging.** On the arrange screen, `verify pw click "getByRole('button', { name: 'Edit Setup' })"`. A new order is saved first, or `Couldn't save the order.` shows, where `Try again` opens the edit screen too. `Save` and `Cancel` on the edit screen lead back to the arrange screen.
 - **Delete while arranging.** On the arrange screen, `verify pw click "getByRole('button', { name: 'Delete Scoring' })"` asks `Delete Scoring?`. `verify pw route "**/api/games/*/sections/*" --status=500`, then `verify pw click "getByRole('button', { name: 'Delete section' })"`. `Couldn't delete the Section. Try again.` shows. `verify pw unroute`, then click `Delete section` again. The row is gone, and the path is still `/games/2/condensed-rules/arrange`. `verify proof rules-delete`, then the query above no longer returns `Scoring`.
-- **Delete the last one.** On a Game with a single Section, deleting it leads to `/games/<id>/condensed-rules`, which says `Nothing written yet`. `Back` there leads to the Game page, with the card `No condensed rules yet`.
+- **Delete while editing.** On a Section's edit screen, `verify pw click "getByRole('button', { name: 'Delete section' })"` asks about its saved heading, such as `Delete End?`. `verify pw route "**/api/games/*/sections/*" --status=500`, then `verify pw click "getByRole('dialog').getByRole('button', { name: 'Delete section' })"`. `Couldn't delete it. Try again.` shows. `verify pw unroute`, then click it again. It leads back to the Condensed rules or the arrange screen, wherever the edit screen was opened from, without asking about unsaved changes.
+- **Delete the last one.** On a Game with a single Section, deleting it on the arrange screen or its edit screen leads to `/games/<id>/condensed-rules`, which says `Nothing written yet`. `Back` there leads to the Game page, with the card `No condensed rules yet`.
 - **Start empty.** `verify pw goto /games/4/condensed-rules`, then `verify pw click "getByRole('link', { name: 'Start empty' })"`. The path is `/games/4/condensed-rules/new`, and nothing is added until it's saved.
 - **Open by address.** `verify pw goto /games/3/condensed-rules`. The page says `Nothing written yet`.
 - **Not found.** `verify pw goto /games/2/condensed-rules/999`. The page says `Section not found`.

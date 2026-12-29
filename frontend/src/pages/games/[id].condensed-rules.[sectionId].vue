@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useRoute } from 'vue-router'
-import { useBack } from '@/composables/use-back'
+import { useBackFromSection } from '@/composables/use-back-from-section'
 import { useFirstDefined } from '@/composables/use-first-defined'
 import { useGame } from '@/composables/use-game'
 
@@ -10,7 +10,7 @@ const opened = useFirstDefined(() => {
   const section = game.value?.sections.find(({ id }) => String(id) === route.params.sectionId)
   return game.value && section && { game: game.value, section }
 })
-const backToRules = useBack(() => `/games/${route.params.id}/condensed-rules`)
+const goBack = useBackFromSection(() => String(route.params.id), game)
 </script>
 
 <template>
@@ -18,7 +18,7 @@ const backToRules = useBack(() => `/games/${route.params.id}/condensed-rules`)
     v-if="opened"
     :game="opened.game"
     :section="opened.section"
-    @close="backToRules"
+    @close="goBack"
   />
   <GameFormSkeleton v-else-if="mayStillLoad" />
   <GameLoadError
