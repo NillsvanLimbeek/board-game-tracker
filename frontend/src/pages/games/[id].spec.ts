@@ -130,6 +130,7 @@ describe('game page', () => {
           { text: 'No snacks.', active: applyingCount > 0 },
           { text: 'Deal six cards.', active: applyingCount > 1, section: 'Setup' },
           { text: 'Skip nectar.', active: true, section: 'Nectar' },
+          { text: 'Lay an egg.', active: true, expansion: 'Oceania' },
           { text: 'Play twice.', active: false },
         ],
       },

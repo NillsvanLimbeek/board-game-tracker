@@ -1,10 +1,11 @@
 <script setup lang="ts">
+import type { Game } from 'contracts'
 import type { HouseRuleGroup } from '@/lib/types/house-rules'
 import { useId } from 'vue'
 
 interface Props {
   group: HouseRuleGroup
-  gameId: number
+  game: Game
 }
 
 defineProps<Props>()
@@ -27,7 +28,7 @@ const headingId = useId()
         v-for="houseRule in group.houseRules"
         :key="houseRule.id"
         :house-rule="houseRule"
-        :game-id="gameId"
+        :game="game"
       />
     </ul>
   </section>

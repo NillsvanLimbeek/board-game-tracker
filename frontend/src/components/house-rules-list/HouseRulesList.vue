@@ -18,7 +18,7 @@ const groups = computed(() => houseRuleGroups(props.game))
       v-for="group in groups"
       :key="group.sectionId ?? 'whole-game'"
       :group="group"
-      :game-id="game.id"
+      :game="game"
     />
   </div>
 </template>
