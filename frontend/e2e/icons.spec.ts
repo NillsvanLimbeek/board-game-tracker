@@ -1,5 +1,6 @@
 import { createSection, startCondensedRules } from './utils/condensed-rules'
 import { createExpansion, switchExpansionOff } from './utils/expansions'
+import { createHouseRule } from './utils/house-rules'
 import { blockIconifyApi, iconIn } from './utils/icons'
 import { confirmDelete, openQuickActions } from './utils/quick-actions'
 import { enterTag } from './utils/tags'
@@ -99,6 +100,25 @@ test.describe('without the Iconify API', () => {
     await page.getByRole('link', { name: 'Arrange sections' }).click()
 
     await expect(iconIn(page.getByRole('main'))).toHaveCount(7)
+    expect(requested).toEqual([])
+  })
+
+  test('shows the icons of the House rules, from the Game page\'s card to deleting one', async ({ page, request }) => {
+    const requested = await blockIconifyApi(page)
+    await page.goto('/games/1')
+    const card = page.getByRole('link', { name: 'House rules' })
+    await expect(iconIn(card)).toBeVisible()
+    await card.click()
+    await expect(iconIn(page.getByRole('link', { name: 'Add your first rule' }))).toBeVisible()
+
+    await createHouseRule(request, 1, { text: 'No snacks.' })
+    await page.goto('/games/1')
+    await expect(iconIn(card)).toHaveCount(2)
+    await card.click()
+    await expect(iconIn(page.getByRole('main'))).toHaveCount(4)
+    await page.getByRole('link', { name: 'No snacks.' }).click()
+    await expect(iconIn(page.getByRole('banner'))).toBeVisible()
+    await expect(iconIn(page.getByRole('button', { name: 'Delete house rule' }))).toBeVisible()
     expect(requested).toEqual([])
   })
 
