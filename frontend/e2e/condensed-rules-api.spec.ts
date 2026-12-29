@@ -203,6 +203,28 @@ test.describe('PUT /api/games/:gameId/sections/:id', () => {
   })
 })
 
+test.describe('DELETE /api/games/:gameId/sections/:id', () => {
+  test('deletes the Section with 204, leaving the others', async ({ request }) => {
+    const [setup, turn, end] = await startCondensedRules(request, 2, ['Setup', 'A turn', 'End'])
+
+    const response = await request.delete(`/api/games/2/sections/${turn!.id}`)
+
+    expect(response.status()).toBe(204)
+    expect(await sectionsOf(request, 2)).toEqual([setup, end])
+  })
+
+  test('answers 404 for an unknown Section, also when it\'s another Game\'s', async ({ request }) => {
+    const sections = await startCondensedRules(request, 2, ['Setup'])
+
+    for (const path of ['2/sections/999', `1/sections/${sections[0]!.id}`]) {
+      const response = await request.delete(`/api/games/${path}`)
+      expect(response.status()).toBe(404)
+      expect(await response.json()).toEqual({ error: 'This Section does not exist' })
+    }
+    expect(await sectionsOf(request, 2)).toEqual(sections)
+  })
+})
+
 test.describe('a Section\'s Expansion', () => {
   test('is set when adding a Section, and can be changed or removed', async ({ request }) => {
     const landmarks = await createExpansion(request, 2, 'Landmarks')

@@ -80,3 +80,13 @@ sectionsRoute.put(
     }
   },
 )
+
+sectionsRoute.delete('/:gameId{[0-9]+}/sections/:id{[0-9]+}', async (c) => {
+  const [deleted] = await createDb(c.env.DB)
+    .delete(sections)
+    .where(isSectionOfGame(Number(c.req.param('gameId')), Number(c.req.param('id'))))
+    .returning({ id: sections.id })
+  if (!deleted)
+    return c.json<ApiErrorResponse>({ error: 'This Section does not exist' }, 404)
+  return c.body(null, 204)
+})
