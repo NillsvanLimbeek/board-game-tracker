@@ -21,32 +21,12 @@ const chosenExpansion = computed(() => expansionOf(props, { expansionId: expansi
 </script>
 
 <template>
-  <div
-    role="group"
-    aria-labelledby="section-expansion-label"
+  <BaseChipField
+    v-model="expansionId"
+    label="Expansion"
+    :choices="choices"
+    :chosen-class="`${EXPANSION_LOOK_CLASSES} hover:bg-expansion/25`"
   >
-    <p class="mb-1 text-muted">
-      <span
-        id="section-expansion-label"
-        class="label"
-      >Expansion</span>
-      <span class="text-sm"> · optional</span>
-    </p>
-    <BaseChipRow class="-mx-5">
-      <BaseChip
-        v-for="{ id, name } in choices"
-        :key="id ?? 'base-game'"
-        :aria-pressed="id === expansionId"
-        :class="{
-          [EXPANSION_LOOK_CLASSES]: id === expansionId,
-          'hover:bg-expansion/25': id === expansionId,
-          'bg-card text-text hover:bg-raised': id !== expansionId,
-        }"
-        @click="expansionId = id"
-      >
-        {{ name }}
-      </BaseChip>
-    </BaseChipRow>
     <p
       role="status"
       class="text-sm text-muted"
@@ -56,5 +36,5 @@ const chosenExpansion = computed(() => expansionOf(props, { expansionId: expansi
         class="mt-2 block"
       >{{ chosenExpansion.name }} is off, so this section is hidden for now.</span>
     </p>
-  </div>
+  </BaseChipField>
 </template>

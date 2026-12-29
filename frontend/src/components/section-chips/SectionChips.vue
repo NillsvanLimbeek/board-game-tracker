@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { Section } from 'contracts'
 import { useTemplateRef, watch } from 'vue'
+import { centerInRow } from '@/lib/utils/scroll'
 
 interface Props {
   sections: Section[]
@@ -15,15 +16,10 @@ const emit = defineEmits<{
 
 const nav = useTemplateRef<HTMLElement>('nav')
 
-// Not with the chip's `scrollIntoView()`, which can also scroll the page.
 watch(() => props.currentSectionId, () => {
   const chip = nav.value?.querySelector('[aria-current]')
-  const row = chip?.parentElement
-  if (!chip || !row)
-    return
-  const chipBox = chip.getBoundingClientRect()
-  const rowBox = row.getBoundingClientRect()
-  row.scrollLeft += chipBox.left + chipBox.width / 2 - rowBox.left - rowBox.width / 2
+  if (chip)
+    centerInRow(chip)
 }, { flush: 'post' })
 </script>
 
