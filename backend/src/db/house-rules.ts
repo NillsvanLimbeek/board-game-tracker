@@ -8,6 +8,7 @@ export const HOUSE_RULE_COLUMNS = {
   id: houseRules.id,
   text: houseRules.text,
   sectionId: houseRules.sectionId,
+  expansionId: houseRules.expansionId,
   active: houseRules.active,
 } satisfies Record<keyof HouseRule, unknown>
 
