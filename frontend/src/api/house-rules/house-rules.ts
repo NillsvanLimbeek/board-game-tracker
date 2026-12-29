@@ -1,6 +1,6 @@
-import type { CreateHouseRuleRequest, CreateHouseRuleResponse, Game, HouseRule, UpdateHouseRuleRequest, UpdateHouseRuleResponse } from 'contracts'
+import type { CreateHouseRuleRequest, CreateHouseRuleResponse, Game, HouseRule, SwitchHouseRuleResponse, UpdateHouseRuleRequest, UpdateHouseRuleResponse } from 'contracts'
 import type { LibraryMutation } from '@/lib/types/library-mutation'
-import { del, post, put } from '@/api/client'
+import { del, patch, post, put } from '@/api/client'
 import { useLibraryMutation } from '@/api/use-library-mutation'
 import { changeGame } from '@/lib/utils/games'
 import { ignoreNotFound } from '@/lib/utils/ignore-not-found'
@@ -9,6 +9,15 @@ function changeHouseRules(games: Game[], gameId: number, change: (houseRules: Ho
   return changeGame(games, gameId, game => ({
     ...game,
     houseRules: change(game.houseRules),
+  }))
+}
+
+function replaceHouseRule(games: Game[], gameId: number, changed: HouseRule): Game[] {
+  return changeHouseRules(games, gameId, houseRules => houseRules.map((houseRule) => {
+    if (houseRule.id === changed.id)
+      return changed
+
+    return houseRule
   }))
 }
 
@@ -25,12 +34,16 @@ export function useCreateHouseRuleMutation(): LibraryMutation<CreateHouseRuleRes
 export function useUpdateHouseRuleMutation(): LibraryMutation<UpdateHouseRuleResponse, { gameId: number, id: number, fields: UpdateHouseRuleRequest }> {
   return useLibraryMutation({
     mutationFn: ({ gameId, id, fields }) => put(`/api/games/${gameId}/house-rules/${id}`, fields),
-    updateGames: (games, updated, { gameId }) => changeHouseRules(games, gameId, houseRules => houseRules.map((houseRule) => {
-      if (houseRule.id === updated.id)
-        return updated
+    updateGames: (games, updated, { gameId }) => replaceHouseRule(games, gameId, updated),
+  })
+}
 
-      return houseRule
-    })),
+export function useSwitchHouseRuleMutation(): LibraryMutation<SwitchHouseRuleResponse, { gameId: number, id: number, active: boolean }> {
+  return useLibraryMutation({
+    mutationFn: ({ gameId, id, active }) => patch(`/api/games/${gameId}/house-rules/${id}`, { active }),
+    // One at a time, so quick taps on a switch reach the server in the order they were made.
+    scope: { id: 'switch-house-rule' },
+    updateGames: (games, switched, { gameId }) => replaceHouseRule(games, gameId, switched),
   })
 }
 

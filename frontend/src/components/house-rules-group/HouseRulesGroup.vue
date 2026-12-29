@@ -23,15 +23,12 @@ const headingId = useId()
       </h2>
     </div>
     <ul class="flex flex-col gap-2">
-      <li
+      <HouseRuleRow
         v-for="houseRule in group.houseRules"
         :key="houseRule.id"
-      >
-        <HouseRuleCard
-          :house-rule="houseRule"
-          :edit-path="`/games/${gameId}/house-rules/${houseRule.id}`"
-        />
-      </li>
+        :house-rule="houseRule"
+        :game-id="gameId"
+      />
     </ul>
   </section>
 </template>
