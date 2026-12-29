@@ -1,4 +1,5 @@
 import type { Locator, Page } from '@playwright/test'
+import { waitForOpenSheet } from './quick-actions'
 
 export function headingField(page: Page): Locator {
   return page.getByRole('textbox', { name: 'Heading' })
@@ -22,6 +23,15 @@ export function formattingButton(page: Page, name: string): Locator {
 
 export function saveButton(page: Page): Locator {
   return page.getByRole('button', { name: 'Save' })
+}
+
+export function deleteButton(page: Page): Locator {
+  return page.getByRole('button', { name: 'Delete section' })
+}
+
+export async function askToDeleteOpenSection(page: Page): Promise<void> {
+  await deleteButton(page).click()
+  await waitForOpenSheet(page)
 }
 
 export function leaveQuestion(page: Page): Locator {

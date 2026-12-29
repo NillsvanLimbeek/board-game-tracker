@@ -44,7 +44,7 @@ export async function askToDeleteSection(page: Page, heading: string): Promise<v
 }
 
 export async function confirmDeletingSection(page: Page): Promise<void> {
-  await page.getByRole('button', { name: 'Delete section' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Delete section' }).click()
 }
 
 export const CANCEL_DELETING: [string, (page: Page) => Promise<unknown>] = [
