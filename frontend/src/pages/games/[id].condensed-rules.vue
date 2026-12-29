@@ -32,7 +32,10 @@ const backToGame = useBack(() => `/games/${route.params.id}`)
       :game="game"
     />
   </main>
-  <CondensedRulesSkeleton v-else-if="mayStillLoad" />
+  <RulesSkeleton
+    v-else-if="mayStillLoad"
+    label="Loading the Condensed rules"
+  />
   <GameLoadError
     v-else-if="loadFailed"
     @retry="retry"
