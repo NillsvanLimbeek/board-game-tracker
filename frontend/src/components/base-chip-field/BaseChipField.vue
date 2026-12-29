@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { useId } from 'vue'
+import { onMounted, useId, useTemplateRef, watch } from 'vue'
+import { centerInRow } from '@/lib/utils/scroll'
 
 interface Props {
   label: string
@@ -12,10 +13,33 @@ defineProps<Props>()
 const chosenId = defineModel<number | null>({ required: true })
 
 const labelId = useId()
+
+const field = useTemplateRef<HTMLElement>('field')
+
+function showChosenChip(): void {
+  const chosenChip = field.value?.querySelector('[aria-pressed="true"]')
+  if (chosenChip)
+    centerInRow(chosenChip)
+}
+onMounted(showChosenChip)
+
+// A tapped chip stays under the finger. One chosen from outside can be out of view.
+let tapped = false
+watch(chosenId, () => {
+  if (!tapped)
+    showChosenChip()
+  tapped = false
+}, { flush: 'post' })
+
+function choose(id: number | null): void {
+  tapped = id !== chosenId.value
+  chosenId.value = id
+}
 </script>
 
 <template>
   <div
+    ref="field"
     role="group"
     :aria-labelledby="labelId"
   >
@@ -35,7 +59,7 @@ const labelId = useId()
           [chosenClass]: id === chosenId,
           'bg-card text-text hover:bg-raised': id !== chosenId,
         }"
-        @click="chosenId = id"
+        @click="choose(id)"
       >
         {{ name }}
       </BaseChip>
