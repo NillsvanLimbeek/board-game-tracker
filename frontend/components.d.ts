@@ -18,6 +18,7 @@ declare module 'vue' {
     BaseActionsSheet: typeof import('./src/components/base-actions-sheet/BaseActionsSheet.vue')['default']
     BaseBanner: typeof import('./src/components/base-banner/BaseBanner.vue')['default']
     BaseChip: typeof import('./src/components/base-chip/BaseChip.vue')['default']
+    BaseChipField: typeof import('./src/components/base-chip-field/BaseChipField.vue')['default']
     BaseChipRow: typeof import('./src/components/base-chip-row/BaseChipRow.vue')['default']
     BaseChoiceCard: typeof import('./src/components/base-choice-card/BaseChoiceCard.vue')['default']
     BaseCompactButton: typeof import('./src/components/base-compact-button/BaseCompactButton.vue')['default']
