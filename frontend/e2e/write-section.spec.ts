@@ -1,7 +1,9 @@
+import { arrangedHeadings, CANCEL_DELETING, confirmDeletingSection, deleteQuestion, editButton } from './utils/arrange-sections'
 import { createSection, expansionLabels, scrollToSection, sectionChips, sectionsOf, startCondensedRules } from './utils/condensed-rules'
 import { createExpansion } from './utils/expansions'
 import { holdRequests } from './utils/hold-requests'
-import { caretAboveToolbar, expansionChip, expansionChoice, failSaving, formattingButton, headingField, leaveQuestion, openKeyboard, saveButton, shownText, textField } from './utils/section-editor'
+import { WAYS_TO_CLOSE_SHEET } from './utils/quick-actions'
+import { askToDeleteOpenSection, caretAboveToolbar, deleteButton, expansionChip, expansionChoice, failSaving, formattingButton, headingField, leaveQuestion, openKeyboard, saveButton, shownText, textField } from './utils/section-editor'
 import { HOUSE_COLOR, pressAndReadBackground, settledBackground, YOURS_COLOR } from './utils/settled-background'
 import { expect, test } from './utils/test'
 
@@ -338,6 +340,164 @@ test.describe('leaving', () => {
 
     answer()
     await expect(sectionChips(page)).toHaveText(['Getting ready'])
+  })
+})
+
+test.describe('deleting a Section', () => {
+  test.beforeEach(async ({ page, request }) => {
+    await startCondensedRules(request, 1, ['Setup', 'Birds'])
+    await page.goto('/games/1')
+    await page.getByRole('link', { name: 'Condensed rules' }).click()
+  })
+
+  test('asks first, then leads back to the Condensed rules', async ({ page, request }) => {
+    await page.getByRole('link', { name: 'Edit Birds' }).click()
+    await askToDeleteOpenSection(page)
+    await expect(deleteQuestion(page, 'Birds')).toContainText('This can\'t be undone.')
+    expect(await sectionsOf(request, 1)).toHaveLength(2)
+
+    await confirmDeletingSection(page)
+
+    await expect(page).toHaveURL('/games/1/condensed-rules')
+    await expect(sectionChips(page)).toHaveText(['Setup'])
+    expect(await sectionsOf(request, 1)).toMatchObject([
+      { heading: 'Setup' },
+    ])
+    await page.goBack()
+    await expect(page).toHaveURL('/games/1')
+  })
+
+  test('leads back to the arrange screen when it was opened from there', async ({ page }) => {
+    await page.getByRole('link', { name: 'Arrange sections' }).click()
+    await editButton(page, 'Birds').click()
+
+    await askToDeleteOpenSection(page)
+    await confirmDeletingSection(page)
+
+    await expect(page).toHaveURL('/games/1/condensed-rules/arrange')
+    await expect(arrangedHeadings(page)).toHaveText(['Setup'])
+  })
+
+  test('isn\'t offered for a new Section', async ({ page }) => {
+    await page.getByRole('link', { name: 'Add section' }).click()
+
+    await expect(textField(page)).toBeVisible()
+    await expect(deleteButton(page)).toBeHidden()
+  })
+
+  test('isn\'t offered while the keyboard is open', async ({ page }) => {
+    await page.getByRole('link', { name: 'Edit Birds' }).click()
+    await textField(page).click()
+    await expect(deleteButton(page)).toBeVisible()
+
+    await openKeyboard(page, 300)
+    await expect(deleteButton(page)).toBeHidden()
+
+    await page.getByRole('button', { name: 'Hide keyboard' }).click()
+    await expect(deleteButton(page)).toBeVisible()
+  })
+
+  test('asks about the saved heading, and not about unsaved changes', async ({ page, request }) => {
+    await page.getByRole('link', { name: 'Edit Birds' }).click()
+    await headingField(page).fill('Fish')
+    await askToDeleteOpenSection(page)
+    await expect(deleteQuestion(page, 'Birds')).toBeVisible()
+
+    await confirmDeletingSection(page)
+
+    await expect(page).toHaveURL('/games/1/condensed-rules')
+    await expect(leaveQuestion(page)).toBeHidden()
+    expect(await sectionsOf(request, 1)).toHaveLength(1)
+  })
+
+  for (const [description, close] of [CANCEL_DELETING, ...WAYS_TO_CLOSE_SHEET]) {
+    test(`keeps it, and what was typed, when closed with ${description}`, async ({ page, request }) => {
+      await page.getByRole('link', { name: 'Edit Birds' }).click()
+      await headingField(page).fill('Fish')
+      await textField(page).click()
+      await page.keyboard.type('Swim.')
+      await askToDeleteOpenSection(page)
+      await close(page)
+
+      await expect(deleteQuestion(page, 'Birds')).toBeHidden()
+      await expect(headingField(page)).toHaveValue('Fish')
+      await expect(textField(page)).toHaveText('Swim.')
+      expect(await sectionsOf(request, 1)).toHaveLength(2)
+    })
+  }
+
+  test('shows an error when it fails, until trying again works', async ({ page, request }) => {
+    await page.getByRole('link', { name: 'Edit Birds' }).click()
+    await failSaving(page)
+    await askToDeleteOpenSection(page)
+    await confirmDeletingSection(page)
+
+    await expect(page.getByRole('alert')).toHaveText('Couldn\'t delete it. Try again.')
+    await expect(deleteQuestion(page, 'Birds')).toBeVisible()
+    expect(await sectionsOf(request, 1)).toHaveLength(2)
+
+    await page.unrouteAll()
+    await confirmDeletingSection(page)
+    await expect(page).toHaveURL('/games/1/condensed-rules')
+    await expect(sectionChips(page)).toHaveText(['Setup'])
+  })
+})
+
+test.describe('deleting the last Section', () => {
+  test.beforeEach(async ({ request }) => {
+    await startCondensedRules(request, 1, ['Setup'])
+  })
+
+  test('brings back the start, from where going back leads to the Game page', async ({ page }) => {
+    await page.goto('/games/1')
+    await page.getByRole('link', { name: 'Condensed rules' }).click()
+    await page.getByRole('link', { name: 'Edit Setup' }).click()
+
+    await askToDeleteOpenSection(page)
+    await confirmDeletingSection(page)
+
+    await expect(page).toHaveURL('/games/1/condensed-rules')
+    await expect(page.getByRole('button', { name: 'Start with sections' })).toBeVisible()
+    await page.goBack()
+    await expect(page).toHaveURL('/games/1')
+  })
+
+  test('skips the arrange screen when it was opened from there', async ({ page }) => {
+    await page.goto('/games/1')
+    await page.getByRole('link', { name: 'Condensed rules' }).click()
+    await page.getByRole('link', { name: 'Arrange sections' }).click()
+    await editButton(page, 'Setup').click()
+
+    await askToDeleteOpenSection(page)
+    await confirmDeletingSection(page)
+
+    await expect(page).toHaveURL('/games/1/condensed-rules')
+    await expect(page.getByRole('button', { name: 'Start with sections' })).toBeVisible()
+    await page.goBack()
+    await expect(page).toHaveURL('/games/1')
+  })
+
+  test('skips the arrange screen too when that was opened directly', async ({ page }) => {
+    await page.goto('/games/1/condensed-rules/arrange')
+    await editButton(page, 'Setup').click()
+
+    await askToDeleteOpenSection(page)
+    await confirmDeletingSection(page)
+
+    await expect(page).toHaveURL('/games/1/condensed-rules')
+    await expect(page.getByRole('button', { name: 'Start with sections' })).toBeVisible()
+    await page.getByRole('button', { name: 'Back' }).click()
+    await expect(page).toHaveURL('/games/1')
+  })
+
+  test('leads to the start when the edit screen was opened directly', async ({ page }) => {
+    await page.goto('/games/1/condensed-rules/1')
+
+    await askToDeleteOpenSection(page)
+    await confirmDeletingSection(page)
+
+    await expect(page).toHaveURL('/games/1/condensed-rules')
+    await expect(page.getByRole('button', { name: 'Start with sections' })).toBeVisible()
   })
 })
 
