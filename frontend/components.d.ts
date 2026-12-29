@@ -50,6 +50,7 @@ declare module 'vue' {
     CondensedRulesHidden: typeof import('./src/components/condensed-rules-hidden/CondensedRulesHidden.vue')['default']
     CondensedRulesSection: typeof import('./src/components/condensed-rules-section/CondensedRulesSection.vue')['default']
     CondensedRulesStart: typeof import('./src/components/condensed-rules-start/CondensedRulesStart.vue')['default']
+    DeleteFromEditor: typeof import('./src/components/delete-from-editor/DeleteFromEditor.vue')['default']
     EditGameForm: typeof import('./src/components/edit-game-form/EditGameForm.vue')['default']
     ExpansionActionsSheet: typeof import('./src/components/expansion-actions-sheet/ExpansionActionsSheet.vue')['default']
     ExpansionList: typeof import('./src/components/expansion-list/ExpansionList.vue')['default']

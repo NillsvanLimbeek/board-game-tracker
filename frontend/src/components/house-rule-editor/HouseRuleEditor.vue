@@ -4,7 +4,6 @@ import type { Game, HouseRule, HouseRuleRequest } from 'contracts'
 import { HouseRuleRequestSchema } from 'contracts'
 import { computed, reactive, ref, useTemplateRef, watch } from 'vue'
 import { useCreateHouseRuleMutation, useDeleteHouseRuleMutation, useUpdateHouseRuleMutation } from '@/api/house-rules'
-import { useQuickActions } from '@/composables/use-quick-actions'
 import { WHOLE_GAME_LABEL } from '@/lib/constants/house-rules'
 import { hideKeyboard } from '@/lib/utils/keyboard'
 
@@ -62,29 +61,6 @@ async function save(fields: HouseRuleRequest): Promise<void> {
   else
     await createHouseRule({ gameId: props.game.id, fields })
 }
-
-const DELETED_NAME = 'this house rule'
-const deletable = computed(() => {
-  if (!props.houseRule)
-    return []
-
-  return [
-    { id: props.houseRule.id, name: DELETED_NAME },
-  ]
-})
-const { item: itemToDelete, isOpenInUrl: deleteSheetIsInUrl, open: askToDelete, close: closeDeleteSheet } = useQuickActions(deletable)
-const deleted = ref(false)
-
-async function onDelete(id: number): Promise<void> {
-  await deleteHouseRule({ gameId: props.game.id, id })
-  deleted.value = true
-}
-
-// Leaving goes back in the history, so the sheet's own entry has to be gone first.
-watch(() => deleted.value && !deleteSheetIsInUrl.value, (mayLeave) => {
-  if (mayLeave)
-    editor.value?.leave()
-})
 </script>
 
 <template>
@@ -131,30 +107,22 @@ watch(() => deleted.value && !deleteSheetIsInUrl.value, (mayLeave) => {
       </div>
     </template>
 
-    <template #below="{ writing }">
+    <template #below="{ writing, leave }">
       <HouseRuleSectionField
         v-if="game.sections.length > 0 && !writing"
         v-model="state.sectionId"
         :sections="game.sections"
       />
-      <BaseActionButton
+      <DeleteFromEditor
         v-if="houseRule"
         v-show="!writing"
-        kind="danger"
-        icon="i-lucide-trash-2"
-        class="mt-2 justify-center gap-3"
-        @click="askToDelete({ id: houseRule.id, name: DELETED_NAME })"
-      >
-        Delete house rule
-      </BaseActionButton>
+        :id="houseRule.id"
+        name="this house rule"
+        label="Delete house rule"
+        :delete-item="id => deleteHouseRule({ gameId: game.id, id })"
+        class="mt-2"
+        @deleted="leave"
+      />
     </template>
   </BaseMarkdownEditor>
-
-  <BaseActionsSheet
-    :item="itemToDelete"
-    delete-label="Delete house rule"
-    delete-failed-message="Couldn't delete the House rule. Try again."
-    :delete-item="({ id }) => onDelete(id)"
-    @close="closeDeleteSheet"
-  />
 </template>
