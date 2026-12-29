@@ -54,6 +54,10 @@ _Avoid_: Rule section, chapter, paragraph
 A table-specific change to a **Game**'s rules, switched on or off, optionally anchored to a **Section** and optionally tagged with one **Expansion**. It only applies while it is switched on, its **Expansion** is active and its **Section** isn't hidden. Always shown visually distinct from the **Condensed rules** and **Rulebooks**.
 _Avoid_: Variant, custom rule, override
 
+**Whole game**:
+What a **House rule** without a **Section** is about. It can still be tagged with an **Expansion**, so it isn't the same as the base game, which is everything that belongs to no **Expansion**.
+_Avoid_: Base game, general, unanchored
+
 ## Plugins
 
 **Game plugin**:
