@@ -3,7 +3,7 @@ import type { Game, Section, SectionRequest } from 'contracts'
 import { SectionRequestSchema } from 'contracts'
 import { computed, reactive, useTemplateRef } from 'vue'
 import { useCreateSectionMutation, useDeleteSectionMutation, useUpdateSectionMutation } from '@/api/condensed-rules'
-import { expansionOf } from '@/lib/utils/expansions'
+import { expansionOf, offExpansions } from '@/lib/utils/expansions'
 
 interface Props {
   game: Game
@@ -36,6 +36,7 @@ function headingIsCompact(writing: boolean): boolean {
 }
 
 const chosenExpansion = computed(() => expansionOf(props.game, state))
+const hiddenBy = computed(() => offExpansions(props.game, [state]))
 
 async function save(fields: SectionRequest): Promise<void> {
   if (props.section)
@@ -82,11 +83,13 @@ async function save(fields: SectionRequest): Promise<void> {
         v-model="state.heading"
         :autofocus="!section"
       />
-      <SectionExpansionField
+      <ExpansionField
         v-if="game.expansions.length > 0"
         v-show="!headingIsCompact(writing)"
         v-model="state.expansionId"
         :expansions="game.expansions"
+        hidden-item="section"
+        :hidden-by="hiddenBy"
       />
     </template>
 

@@ -2,10 +2,12 @@
 import type { Expansion, Section } from 'contracts'
 import { computed } from 'vue'
 import { EXPANSION_LOOK_CLASSES } from '@/lib/constants/expansions'
-import { expansionOf } from '@/lib/utils/expansions'
+import { expansionsOffLabel } from '@/lib/utils/expansions'
 
 interface Props {
   expansions: Expansion[]
+  hiddenItem: 'section' | 'rule'
+  hiddenBy: Expansion[]
 }
 
 const props = defineProps<Props>()
@@ -16,8 +18,6 @@ const choices = computed(() => [
   { id: null, name: 'Base game' },
   ...props.expansions,
 ])
-
-const chosenExpansion = computed(() => expansionOf(props, { expansionId: expansionId.value }))
 </script>
 
 <template>
@@ -27,14 +27,14 @@ const chosenExpansion = computed(() => expansionOf(props, { expansionId: expansi
     :choices="choices"
     :chosen-class="`${EXPANSION_LOOK_CLASSES} hover:bg-expansion/25`"
   >
-    <p
-      role="status"
-      class="text-sm text-muted"
-    >
-      <span
-        v-if="chosenExpansion?.active === false"
-        class="mt-2 block"
-      >{{ chosenExpansion.name }} is off, so this section is hidden for now.</span>
-    </p>
+    <div role="status">
+      <BaseIconLine
+        v-if="hiddenBy.length > 0"
+        icon="i-lucide-eye-off"
+        class="mt-2 rounded-xl border-2 border-expansion/70 bg-expansion/15 px-4 py-3"
+      >
+        <strong class="font-semibold">{{ expansionsOffLabel(hiddenBy) }}</strong>, so this {{ hiddenItem }} is hidden for now.
+      </BaseIconLine>
+    </div>
   </BaseChipField>
 </template>

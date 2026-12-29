@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { Expansion, Section } from 'contracts'
 import { computed } from 'vue'
+import { expansionsOffLabel } from '@/lib/utils/expansions'
 import { sectionContentsLabel } from '@/lib/utils/sections'
 
 interface Props {
@@ -20,8 +21,8 @@ const emit = defineEmits<{
 const hidden = computed(() => props.expansion?.active === false)
 
 const contents = computed(() => {
-  if (hidden.value)
-    return `Hidden · ${props.expansion?.name} is off`
+  if (props.expansion && hidden.value)
+    return `Hidden · ${expansionsOffLabel([props.expansion])}`
 
   return sectionContentsLabel(props.section)
 })
