@@ -1,11 +1,13 @@
 <script setup lang="ts">
-import type { HouseRule } from 'contracts'
+import type { Game, HouseRule } from 'contracts'
 import { computed, useId } from 'vue'
 import { useSwitchHouseRuleMutation } from '@/api/house-rules'
+import { expansionOf } from '@/lib/utils/expansions'
+import { expansionsHiding } from '@/lib/utils/house-rules'
 
 interface Props {
   houseRule: HouseRule
-  gameId: number
+  game: Game
 }
 
 const props = defineProps<Props>()
@@ -23,7 +25,7 @@ const active = computed(() => {
 const textId = useId()
 
 function switchTo(active: boolean): void {
-  switchHouseRule({ gameId: props.gameId, id: props.houseRule.id, active })
+  switchHouseRule({ gameId: props.game.id, id: props.houseRule.id, active })
 }
 </script>
 
@@ -32,9 +34,11 @@ function switchTo(active: boolean): void {
     <div class="flex items-start gap-3">
       <HouseRuleCard
         :house-rule="houseRule"
-        :edit-path="`/games/${gameId}/house-rules/${houseRule.id}`"
+        :edit-path="`/games/${game.id}/house-rules/${houseRule.id}`"
         :text-id="textId"
         :off="!active"
+        :expansion="expansionOf(game, houseRule)"
+        :hidden-by="expansionsHiding(game, houseRule)"
         class="min-w-0 flex-1"
       />
       <BaseSwitch
