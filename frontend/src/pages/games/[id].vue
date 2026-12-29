@@ -23,7 +23,10 @@ watch(() => game.value?.id, (id) => {
         @back="backToLibrary"
       />
       <div class="flex flex-col gap-8 px-5 pt-6 pb-8">
-        <CondensedRulesCard :game="game" />
+        <div class="flex flex-col gap-3">
+          <CondensedRulesCard :game="game" />
+          <HouseRulesCard :game="game" />
+        </div>
         <ExpansionList :game="game" />
       </div>
     </template>
