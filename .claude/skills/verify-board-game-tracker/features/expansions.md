@@ -9,8 +9,8 @@ On the Game page, a user lists the Expansions they own, switches each on or off 
 - `expansion-switch` turns one on or off, and remembers it.
 - `expansion-rename` renames one in its row.
 - `expansion-delete` deletes one after a second tap.
-- `expansion-count` shows how many Sections each one has.
-- `expansion-delete-sections` deletes its Sections too, and says how many first.
+- `expansion-count` shows how many Sections and House rules each one has.
+- `expansion-delete-sections` deletes its Sections and House rules too, and says how many first. Other House rules in those Sections stay, for the whole game, and it says so.
 - `expansion-failed` shows an error when saving or deleting fails, keeping the typed name or the open question, and moving a switch back.
 
 ## How to get to it (user POV)
@@ -36,6 +36,7 @@ Preconditions: the baseline. **The rows** are read with `verify pw --raw eval "(
 - **Delete.** `verify pw click "getByRole('button', { name: 'Quick actions for Rivers' })"`, then `verify pw click "getByRole('button', { name: 'Delete expansion' })"` twice. In between, the dialog is called `Delete Rivers?`. The rows are `Base game` and `Lakes`.
 - **Proof.** `verify proof expansion-delete`, and `verify db "SELECT name, active FROM expansions"` returns only `Lakes`, with `active` 1.
 - **Count and delete with Sections.** Tag a Section of this Game with `Lakes` (_Tag with an Expansion_ in `condensed-rules.md`), then go back to the Game page. `verify pw --raw find "rule"` shows `+1 rule` in the row of `Lakes`. Delete `Lakes` as above. In between, the dialog says `Its 1 section will be deleted too. This can't be undone.` `verify db "SELECT heading FROM sections WHERE expansion_id IS NOT NULL"` returns nothing.
+- **Delete with House rules.** Give one House rule the Expansion `Lakes`, and another one only a Section of `Lakes` (`house-rules.md`). Before deleting, the dialog says `Its 1 section and 1 house rule will be deleted too. 1 other house rule in its sections stays, for the whole game. This can't be undone.` Afterwards only the second one is left, under `Whole game`.
 
 ## Gotchas
 
