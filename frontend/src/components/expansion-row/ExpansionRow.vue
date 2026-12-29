@@ -2,7 +2,7 @@
 import type { Expansion, Game } from 'contracts'
 import { computed } from 'vue'
 import { useUpdateExpansionMutation } from '@/api/expansions'
-import { ruleCountLabel, sectionsOfExpansion } from '@/lib/utils/expansions'
+import { houseRulesOfExpansion, ruleCountLabel, sectionsOfExpansion } from '@/lib/utils/expansions'
 import { sectionCount } from '@/lib/utils/sections'
 
 interface Props {
@@ -30,6 +30,8 @@ const active = computed(() => {
 })
 
 const sections = computed(() => sectionsOfExpansion(props.game, props.expansion.id))
+
+const ruleCount = computed(() => sections.value.length + houseRulesOfExpansion(props.game, props.expansion.id).length)
 
 const description = computed(() => {
   if (!props.listsSections)
@@ -62,7 +64,7 @@ function switchTo(active: boolean): void {
     <span
       v-if="!listsSections"
       class="shrink-0 text-sm text-muted"
-    >{{ ruleCountLabel(sections.length) }}</span>
+    >{{ ruleCountLabel(ruleCount) }}</span>
     <BaseSwitch
       kind="expansion"
       :model-value="active"

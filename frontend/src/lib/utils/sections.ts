@@ -50,3 +50,13 @@ export function withoutSections(game: Game, isRemoved: (section: Section) => boo
     }),
   }
 }
+
+// Like `withoutSections`, matches the database.
+export function withoutExpansion(game: Game, expansionId: number): Game {
+  const { houseRules, ...rest } = withoutSections(game, section => section.expansionId === expansionId)
+  return {
+    ...rest,
+    expansions: game.expansions.filter(({ id }) => id !== expansionId),
+    houseRules: houseRules.filter(houseRule => houseRule.expansionId !== expansionId),
+  }
+}
