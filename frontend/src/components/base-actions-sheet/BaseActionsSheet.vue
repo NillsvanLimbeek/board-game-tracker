@@ -18,12 +18,13 @@ const emit = defineEmits<{
   closeAutoFocus: [event: Event]
 }>()
 
-defineSlots<{
-  highlighted: (props: { item: T }) => unknown
-  actions: (props: { item: T }) => unknown
+// Without actions, the sheet is only the confirmation.
+const slots = defineSlots<{
+  highlighted?: (props: { item: T }) => unknown
+  actions?: (props: { item: T }) => unknown
 }>()
 
-const confirmingDelete = ref(false)
+const confirmingDelete = ref(!slots.actions)
 const deleting = ref(false)
 const deleteFailed = ref(false)
 
@@ -34,10 +35,9 @@ watch(() => props.item, (item) => {
     shownItem.value = item
 })
 
-// Start from the actions each time the sheet opens.
 watch(() => props.item?.id, (id) => {
   if (id !== undefined)
-    showActions()
+    showFirstView()
 })
 
 const title = computed(() => {
@@ -66,9 +66,16 @@ watch(confirmingDelete, () => {
   views.value?.closest<HTMLElement>('[role="dialog"]')?.focus({ preventScroll: true })
 }, { flush: 'post' })
 
-function showActions(): void {
-  confirmingDelete.value = false
+function showFirstView(): void {
+  confirmingDelete.value = !slots.actions
   deleteFailed.value = false
+}
+
+function cancelDelete(): void {
+  if (slots.actions)
+    showFirstView()
+  else
+    emit('close')
 }
 
 async function confirmDelete(item: T): Promise<void> {
@@ -120,7 +127,10 @@ function ignoreClickAfterSwipe(event: MouseEvent): void {
       @pointerdown.capture="onPress"
       @click.capture="ignoreClickAfterSwipe"
     >
-      <div class="absolute inset-x-3 bottom-full mb-5">
+      <div
+        v-if="$slots.highlighted"
+        class="absolute inset-x-3 bottom-full mb-5"
+      >
         <slot
           name="highlighted"
           :item="shownItem"
@@ -131,6 +141,7 @@ function ignoreClickAfterSwipe(event: MouseEvent): void {
         class="grid grid-cols-1 items-start *:[grid-area:1/1]"
       >
         <div
+          v-if="$slots.actions"
           class="flex flex-col gap-3"
           :class="{ invisible: confirmingDelete }"
         >
@@ -156,7 +167,7 @@ function ignoreClickAfterSwipe(event: MouseEvent): void {
           :failed="deleteFailed"
           :class="{ invisible: !confirmingDelete }"
           @confirm="confirmDelete(shownItem)"
-          @cancel="showActions"
+          @cancel="cancelDelete"
         />
       </div>
     </div>
