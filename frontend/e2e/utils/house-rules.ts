@@ -4,15 +4,17 @@ import { expect } from '@playwright/test'
 import { waitForOpenSheet } from './quick-actions'
 
 export const INVALID_HOUSE_RULES = [
-  { sectionId: null },
-  { text: ' \n ', sectionId: null },
-  { text: 'Skip flavour text.' },
-  { text: 'Skip flavour text.', sectionId: '1' },
+  { sectionId: null, expansionId: null },
+  { text: ' \n ', sectionId: null, expansionId: null },
+  { text: 'Skip flavour text.', expansionId: null },
+  { text: 'Skip flavour text.', sectionId: '1', expansionId: null },
+  { text: 'Skip flavour text.', sectionId: null },
+  { text: 'Skip flavour text.', sectionId: null, expansionId: '1' },
 ]
 
 export async function createHouseRule(request: APIRequestContext, gameId: number, houseRule: Pick<HouseRuleRequest, 'text'> & Partial<HouseRuleRequest>): Promise<HouseRule> {
   const response = await request.post(`/api/games/${gameId}/house-rules`, {
-    data: { sectionId: null, ...houseRule },
+    data: { sectionId: null, expansionId: null, ...houseRule },
   })
   expect(response.status()).toBe(201)
   return response.json()

@@ -6,6 +6,8 @@ export const HouseRuleSchema = v.object({
   text: v.string(),
   /** Null for the whole game. */
   sectionId: v.nullable(v.number()),
+  /** Its own, whatever its Section has. Null for the base game. */
+  expansionId: v.nullable(v.number()),
   active: v.boolean(),
 })
 
@@ -18,6 +20,7 @@ export const HouseRuleRequestSchema = v.object({
     v.nonEmpty('Write your rule first.'),
   ),
   sectionId: v.nullable(v.number()),
+  expansionId: v.nullable(v.number()),
 })
 
 export type HouseRuleRequest = v.InferInput<typeof HouseRuleRequestSchema>

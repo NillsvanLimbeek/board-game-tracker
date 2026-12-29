@@ -5,7 +5,7 @@ import { jsonResponse } from './fetch'
 export interface LibraryGame extends CreateGameRequest {
   expansions?: (string | Pick<Expansion, 'name' | 'active'>)[]
   sections?: (Pick<Section, 'heading' | 'text'> & { expansion?: string })[]
-  houseRules?: (Pick<HouseRule, 'text' | 'active'> & { section?: string })[]
+  houseRules?: (Pick<HouseRule, 'text' | 'active'> & { section?: string, expansion?: string })[]
 }
 
 function isTaken(games: Game[], name: string): boolean {
@@ -62,10 +62,11 @@ export function stubGamesApi(fetchMock: Mock<typeof fetch>, library: (string | L
       tags: tags.map(tagNamed),
       expansions: addedExpansions,
       sections: addedSections,
-      houseRules: houseRules.map(({ section, ...houseRule }) => ({
+      houseRules: houseRules.map(({ section, expansion, ...houseRule }) => ({
         id: ++lastHouseRuleId,
         ...houseRule,
         sectionId: addedSections.find(({ heading }) => heading === section)?.id ?? null,
+        expansionId: addedExpansions.find(({ name }) => name === expansion)?.id ?? null,
       })),
     }
     games.push(game)

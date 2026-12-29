@@ -25,6 +25,7 @@ const { mutateAsync: deleteHouseRule } = useDeleteHouseRuleMutation()
 const saved: HouseRuleRequest = {
   text: props.houseRule?.text ?? '',
   sectionId: props.houseRule?.sectionId ?? null,
+  expansionId: props.houseRule?.expansionId ?? null,
 }
 const state = reactive<HouseRuleRequest>({ ...saved })
 
