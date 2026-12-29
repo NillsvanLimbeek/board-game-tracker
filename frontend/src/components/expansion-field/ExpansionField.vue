@@ -8,9 +8,14 @@ interface Props {
   expansions: Expansion[]
   hiddenItem: 'section' | 'rule'
   hiddenBy: Expansion[]
+  filledIn?: boolean
 }
 
 const props = defineProps<Props>()
+
+const emit = defineEmits<{
+  choose: []
+}>()
 
 const expansionId = defineModel<Section['expansionId']>({ required: true })
 
@@ -26,6 +31,7 @@ const choices = computed(() => [
     label="Expansion"
     :choices="choices"
     :chosen-class="`${EXPANSION_LOOK_CLASSES} hover:bg-expansion/25`"
+    @choose="emit('choose')"
   >
     <div role="status">
       <BaseIconLine
@@ -34,6 +40,13 @@ const choices = computed(() => [
         class="mt-2 rounded-xl border-2 border-expansion/70 bg-expansion/15 px-4 py-3"
       >
         <strong class="font-semibold">{{ expansionsOffLabel(hiddenBy) }}</strong>, so this {{ hiddenItem }} is hidden for now.
+      </BaseIconLine>
+      <BaseIconLine
+        v-else-if="filledIn"
+        icon="i-lucide-check"
+        class="mt-2 text-muted"
+      >
+        Filled in from the section. Tap to change.
       </BaseIconLine>
     </div>
   </BaseChipField>
