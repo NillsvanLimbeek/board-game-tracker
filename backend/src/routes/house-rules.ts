@@ -1,6 +1,6 @@
-import type { ApiErrorResponse, CreateHouseRuleResponse, UpdateHouseRuleResponse } from 'contracts'
+import type { ApiErrorResponse, CreateHouseRuleResponse, SwitchHouseRuleResponse, UpdateHouseRuleResponse } from 'contracts'
 import { vValidator } from '@hono/valibot-validator'
-import { CreateHouseRuleRequestSchema, UpdateHouseRuleRequestSchema } from 'contracts'
+import { CreateHouseRuleRequestSchema, SwitchHouseRuleRequestSchema, UpdateHouseRuleRequestSchema } from 'contracts'
 import { createApp } from '../app'
 import { createDb } from '../db'
 import { isReferenceMissing } from '../db/errors'
@@ -72,6 +72,26 @@ houseRulesRoute.put(
         return c.json<ApiErrorResponse>({ error: 'This Section does not exist' }, 404)
       throw error
     }
+  },
+)
+
+houseRulesRoute.patch(
+  '/:gameId{[0-9]+}/house-rules/:id{[0-9]+}',
+  vValidator('json', SwitchHouseRuleRequestSchema, (result, c) => {
+    if (!result.success)
+      return c.json<ApiErrorResponse>({ error: result.issues[0].message }, 400)
+  }),
+  async (c) => {
+    const { active } = c.req.valid('json')
+    const [switched] = await createDb(c.env.DB)
+      .update(houseRules)
+      .set({ active })
+      .where(isHouseRuleOfGame(Number(c.req.param('gameId')), Number(c.req.param('id'))))
+      .returning(HOUSE_RULE_COLUMNS)
+    if (!switched)
+      return c.json<ApiErrorResponse>({ error: 'This House rule does not exist' }, 404)
+    const body: SwitchHouseRuleResponse = switched
+    return c.json(body)
   },
 )
 

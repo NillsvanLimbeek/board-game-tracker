@@ -57,6 +57,7 @@ export const houseRules = sqliteTable('house_rules', {
   gameId: int('game_id').notNull().references(() => games.id, { onDelete: 'cascade' }),
   text: text().notNull(),
   sectionId: int('section_id').references(() => sections.id, { onDelete: 'set null' }),
+  active: int({ mode: 'boolean' }).notNull().default(true),
 }, table => [
   index('house_rules_game_id').on(table.gameId),
   index('house_rules_section_id').on(table.sectionId),

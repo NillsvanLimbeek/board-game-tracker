@@ -1,6 +1,6 @@
 import { createSection } from './utils/condensed-rules'
 import { createExpansion } from './utils/expansions'
-import { createHouseRule, houseRulesOf, INVALID_HOUSE_RULES } from './utils/house-rules'
+import { createHouseRule, houseRulesOf, INVALID_HOUSE_RULES, switchHouseRuleOff } from './utils/house-rules'
 import { expect, test } from './utils/test'
 
 test.use({
@@ -16,6 +16,7 @@ test.describe('POST /api/games/:id/house-rules', () => {
       id: expect.any(Number),
       text: 'Skip **flavour** text.',
       sectionId: null,
+      active: true,
     })
     expect(await houseRulesOf(request, 2)).toEqual([first, second])
     expect(await houseRulesOf(request, 1)).toEqual([])
@@ -54,7 +55,7 @@ test.describe('PUT /api/games/:gameId/house-rules/:id', () => {
     })
 
     expect(response.status()).toBe(200)
-    const updated = { id: first.id, text: '- Read it once', sectionId: null }
+    const updated = { ...first, text: '- Read it once' }
     expect(await response.json()).toEqual(updated)
     expect(await houseRulesOf(request, 2)).toEqual([updated, second])
   })
@@ -71,6 +72,55 @@ test.describe('PUT /api/games/:gameId/house-rules/:id', () => {
   }
 })
 
+test.describe('PATCH /api/games/:gameId/house-rules/:id', () => {
+  test('switches a House rule off and on, keeping the rest and its place', async ({ request }) => {
+    const setup = await createSection(request, 2, { heading: 'Setup' })
+    const first = await createHouseRule(request, 2, { text: 'Skip flavour text.', sectionId: setup.id })
+    const second = await createHouseRule(request, 2, { text: 'No snacks.' })
+
+    for (const active of [false, true]) {
+      const response = await request.patch(`/api/games/2/house-rules/${first.id}`, {
+        data: { active },
+      })
+
+      expect(response.status()).toBe(200)
+      expect(await response.json()).toEqual({ ...first, active })
+      expect(await houseRulesOf(request, 2)).toEqual([
+        { ...first, active },
+        second,
+      ])
+    }
+  })
+
+  for (const data of [
+    {},
+    { active: 'false' },
+  ]) {
+    test(`answers 400 for the body ${JSON.stringify(data)}`, async ({ request }) => {
+      const houseRule = await createHouseRule(request, 2, { text: 'No snacks.' })
+
+      const response = await request.patch(`/api/games/2/house-rules/${houseRule.id}`, { data })
+
+      expect(response.status()).toBe(400)
+      expect(await houseRulesOf(request, 2)).toEqual([houseRule])
+    })
+  }
+})
+
+test('editing a House rule that\'s off keeps it off', async ({ request }) => {
+  const houseRule = await createHouseRule(request, 2, { text: 'No snacks.' })
+  await switchHouseRuleOff(request, 2, houseRule.id)
+
+  const response = await request.put(`/api/games/2/house-rules/${houseRule.id}`, {
+    data: { text: 'Snacks.', sectionId: null },
+  })
+
+  expect(await response.json()).toMatchObject({ text: 'Snacks.', active: false })
+  expect(await houseRulesOf(request, 2)).toMatchObject([
+    { text: 'Snacks.', active: false },
+  ])
+})
+
 test('deletes a House rule with 204, leaving the others', async ({ request }) => {
   const first = await createHouseRule(request, 2, { text: 'Skip flavour text.' })
   const second = await createHouseRule(request, 2, { text: 'No snacks.' })
@@ -81,16 +131,19 @@ test('deletes a House rule with 204, leaving the others', async ({ request }) =>
   expect(await houseRulesOf(request, 2)).toEqual([second])
 })
 
-test('answers 404 for changing or deleting an unknown House rule, or one of another Game', async ({ request }) => {
+test('answers 404 for changing, switching or deleting an unknown House rule, or one of another Game', async ({ request }) => {
   const houseRule = await createHouseRule(request, 2, { text: 'No snacks.' })
 
   for (const url of ['/api/games/2/house-rules/99', `/api/games/1/house-rules/${houseRule.id}`]) {
     const changed = await request.put(url, {
       data: { text: 'Snacks.', sectionId: null },
     })
+    const switched = await request.patch(url, {
+      data: { active: false },
+    })
     const deleted = await request.delete(url)
 
-    for (const response of [changed, deleted]) {
+    for (const response of [changed, switched, deleted]) {
       expect(response.status()).toBe(404)
       expect(await response.json()).toEqual({ error: 'This House rule does not exist' })
     }
