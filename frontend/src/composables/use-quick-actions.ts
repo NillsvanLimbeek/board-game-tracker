@@ -9,6 +9,7 @@ import { QUICK_ACTIONS_QUERY_PARAM } from '@/lib/constants/quick-actions'
  */
 export function useQuickActions<T extends { id: number }>(items: Readonly<Ref<T[] | undefined>>): {
   item: ComputedRef<T | undefined>
+  isOpenInUrl: ComputedRef<boolean>
   open: (item: T) => void
   close: () => void
 } {
@@ -51,5 +52,10 @@ export function useQuickActions<T extends { id: number }>(items: Readonly<Ref<T[
     }
   }
 
-  return { item, open, close }
+  return {
+    item,
+    isOpenInUrl: computed(() => openId.value !== undefined),
+    open,
+    close,
+  }
 }
