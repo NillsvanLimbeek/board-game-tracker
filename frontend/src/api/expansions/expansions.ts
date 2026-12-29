@@ -4,7 +4,7 @@ import { del, patch, post } from '@/api/client'
 import { useLibraryMutation } from '@/api/use-library-mutation'
 import { changeGame } from '@/lib/utils/games'
 import { ignoreNotFound } from '@/lib/utils/ignore-not-found'
-import { withoutSections } from '@/lib/utils/sections'
+import { withoutExpansion } from '@/lib/utils/sections'
 
 function changeExpansions(games: Game[], gameId: number, change: (expansions: Expansion[]) => Expansion[]): Game[] {
   return changeGame(games, gameId, game => ({
@@ -40,9 +40,6 @@ export function useUpdateExpansionMutation(): LibraryMutation<UpdateExpansionRes
 export function useDeleteExpansionMutation(): LibraryMutation<void, { gameId: number, id: number }> {
   return useLibraryMutation({
     mutationFn: ({ gameId, id }) => ignoreNotFound(del(`/api/games/${gameId}/expansions/${id}`)),
-    updateGames: (games, _data, { gameId, id }) => changeGame(games, gameId, game => ({
-      ...withoutSections(game, section => section.expansionId === id),
-      expansions: game.expansions.filter(expansion => expansion.id !== id),
-    })),
+    updateGames: (games, _data, { gameId, id }) => changeGame(games, gameId, game => withoutExpansion(game, id)),
   })
 }

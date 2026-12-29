@@ -2,8 +2,7 @@
 import type { Expansion, Game } from 'contracts'
 import { computed } from 'vue'
 import { useDeleteExpansionMutation } from '@/api/expansions'
-import { sectionsOfExpansion } from '@/lib/utils/expansions'
-import { sectionCount } from '@/lib/utils/sections'
+import { deleteExpansionWarning } from '@/lib/utils/delete-expansion-warning'
 
 interface Props {
   game: Game
@@ -27,17 +26,9 @@ const expansionItem = computed(() => {
 
   return {
     ...props.expansion,
-    deleteWarning: deleteWarningFor(props.expansion),
+    deleteWarning: deleteExpansionWarning(props.game, props.expansion.id),
   }
 })
-
-function deleteWarningFor({ id }: Expansion): string | undefined {
-  const sections = sectionsOfExpansion(props.game, id)
-  if (sections.length === 0)
-    return undefined
-
-  return `Its ${sectionCount(sections)} will be deleted too.`
-}
 </script>
 
 <template>
