@@ -10,6 +10,10 @@ interface Props {
 
 defineProps<Props>()
 
+const emit = defineEmits<{
+  choose: []
+}>()
+
 const chosenId = defineModel<number | null>({ required: true })
 
 const labelId = useId()
@@ -34,6 +38,7 @@ watch(chosenId, () => {
 function choose(id: number | null): void {
   tapped = id !== chosenId.value
   chosenId.value = id
+  emit('choose')
 }
 </script>
 

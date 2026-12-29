@@ -5,6 +5,8 @@ import { HouseRuleRequestSchema } from 'contracts'
 import { computed, reactive, ref, useTemplateRef, watch } from 'vue'
 import { useCreateHouseRuleMutation, useDeleteHouseRuleMutation, useUpdateHouseRuleMutation } from '@/api/house-rules'
 import { WHOLE_GAME_LABEL } from '@/lib/constants/house-rules'
+import { expansionOf } from '@/lib/utils/expansions'
+import { expansionsHiding } from '@/lib/utils/house-rules'
 import { hideKeyboard } from '@/lib/utils/keyboard'
 
 interface Props {
@@ -29,14 +31,46 @@ const saved: HouseRuleRequest = {
 }
 const state = reactive<HouseRuleRequest>({ ...saved })
 
-// Its Section can be deleted on another device meanwhile. Saving it would keep failing.
+const expansionChosenByHand = ref(false)
+const expansionFilledIn = ref(false)
+const chosenExpansion = computed(() => expansionOf(props.game, state))
+const hiddenBy = computed(() => expansionsHiding(props.game, state))
+
+// Its Section or Expansion can be deleted on another device meanwhile. Saving it would keep failing.
 watch(() => props.game.sections, (sections) => {
   if (sections.some(({ id }) => id === state.sectionId))
     return
   if (saved.sectionId === state.sectionId)
     saved.sectionId = null
   state.sectionId = null
+  expansionFilledIn.value = false
 })
+watch(() => props.game.expansions, () => {
+  if (state.expansionId === null || chosenExpansion.value)
+    return
+  if (saved.expansionId === state.expansionId)
+    saved.expansionId = null
+  state.expansionId = null
+})
+
+function chooseExpansion(): void {
+  expansionChosenByHand.value = true
+  expansionFilledIn.value = false
+}
+
+function chooseSection(sectionId: HouseRule['sectionId']): void {
+  state.sectionId = sectionId
+  if (expansionChosenByHand.value)
+    return
+
+  const section = props.game.sections.find(({ id }) => id === sectionId)
+  if (section)
+    state.expansionId = section.expansionId
+  // A saved House rule can be about the whole game and still have an Expansion.
+  else if (expansionFilledIn.value)
+    state.expansionId = null
+  expansionFilledIn.value = section !== undefined
+}
 
 const editor = useTemplateRef('editor')
 
@@ -86,7 +120,7 @@ async function save(fields: HouseRuleRequest): Promise<void> {
     @close="emit('close')"
   >
     <template
-      v-if="game.sections.length > 0"
+      v-if="game.sections.length > 0 || game.expansions.length > 0"
       #above="{ writing }"
     >
       <!-- Taking the focus on press would already bring back the chips, moving "Change" away before the click. -->
@@ -96,9 +130,15 @@ async function save(fields: HouseRuleRequest): Promise<void> {
         class="-mb-2 flex items-center gap-3 rounded-2xl bg-card py-1 pr-1 pl-4 text-base"
         @mousedown.prevent
       >
-        <p class="min-w-0 flex-1 wrap-break-word text-muted">
-          For <strong class="font-semibold text-text">{{ chosenName }}</strong>
+        <p class="flex min-w-1/3 flex-1 items-center gap-2 text-muted">
+          For <strong class="min-w-0 font-semibold wrap-break-word text-text">{{ chosenName }}</strong>
         </p>
+        <BasePill
+          v-if="chosenExpansion"
+          kind="expansion"
+          :label="chosenExpansion.name"
+          class="min-w-0"
+        />
         <BaseGhostButton
           class="text-base text-muted"
           @click="hideKeyboard"
@@ -111,8 +151,18 @@ async function save(fields: HouseRuleRequest): Promise<void> {
     <template #below="{ writing, leave }">
       <HouseRuleSectionField
         v-if="game.sections.length > 0 && !writing"
-        v-model="state.sectionId"
+        :model-value="state.sectionId"
         :sections="game.sections"
+        @update:model-value="chooseSection"
+      />
+      <ExpansionField
+        v-if="game.expansions.length > 0 && !writing"
+        v-model="state.expansionId"
+        :expansions="game.expansions"
+        hidden-item="rule"
+        :hidden-by="hiddenBy"
+        :filled-in="expansionFilledIn && state.expansionId !== null"
+        @choose="chooseExpansion"
       />
       <DeleteFromEditor
         v-if="houseRule"
