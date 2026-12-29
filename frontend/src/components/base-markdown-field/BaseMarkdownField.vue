@@ -3,17 +3,25 @@ import type { CoveredEdges } from '@/lib/types/scroll'
 import { Bold } from '@tiptap/extension-bold'
 import { Italic } from '@tiptap/extension-italic'
 import { BulletList, ListItem, ListKeymap, OrderedList } from '@tiptap/extension-list'
-import { computed, useTemplateRef } from 'vue'
-import { SECTION_EDITOR_ATTRIBUTES, SECTION_TEXT_CLASSES } from '@/lib/constants/condensed-rules'
+import { computed, useId, useTemplateRef } from 'vue'
+import { MARKDOWN_TEXT_CLASSES } from '@/lib/constants/markdown'
 import { renderMarkdown, toMarkdown } from '@/lib/utils/markdown'
 
 interface Props {
+  label: string
+  labelHidden?: boolean
+  placeholder: string
+  fieldClass: string
+  autofocus?: boolean
+  error?: string
   coveredEdges: CoveredEdges
 }
 
 defineProps<Props>()
 
 const markdown = defineModel<string>({ required: true })
+
+const id = useId()
 
 // ADR 0013
 const extensions = [
@@ -30,6 +38,7 @@ const field = useTemplateRef('field')
 
 defineExpose({
   editor: computed(() => field.value?.editor),
+  focus: () => field.value?.editor?.commands.focus(),
   scrollToCaret: () => field.value?.editor?.commands.scrollIntoView(),
 })
 </script>
@@ -37,11 +46,13 @@ defineExpose({
 <template>
   <div>
     <p
-      id="section-text-label"
+      :id="`${id}-label`"
       class="label mb-1 text-muted"
+      :class="{ 'sr-only': labelHidden }"
     >
-      Text
+      {{ label }}
     </p>
+    <!-- The editor doesn't follow later changes to its classes, so the error's ring comes from here. -->
     <UEditor
       ref="field"
       :model-value="initialHtml"
@@ -50,20 +61,40 @@ defineExpose({
       :image="false"
       :mention="false"
       :extensions="extensions"
-      :placeholder="{ placeholder: 'Write the rule as you\'d explain it at the table…', mode: 'firstLine' }"
+      :autofocus="autofocus"
+      :placeholder="{ placeholder, mode: 'firstLine' }"
       :editor-props="{
-        attributes: SECTION_EDITOR_ATTRIBUTES,
+        attributes: {
+          'role': 'textbox',
+          'aria-multiline': 'true',
+          'aria-labelledby': `${id}-label`,
+          'aria-describedby': `${id}-error`,
+          'autocapitalize': 'sentences',
+          'autocorrect': 'on',
+        },
         scrollThreshold: coveredEdges,
         scrollMargin: coveredEdges,
       }"
+      :class="{ '**:[[role=textbox]]:ring-error': error }"
       :ui="{
         base: [
-          'min-h-60 rounded-2xl bg-card p-4 ring-2 ring-transparent focus:ring-yours sm:px-4',
+          'rounded-2xl p-4 ring-2 ring-transparent focus:ring-yours sm:px-4',
           '*:my-0 [&_p]:leading-[inherit] [&_li]:my-0 [&_li]:ps-0 [&_ul]:marker:text-current [&_ol]:marker:text-current',
-          SECTION_TEXT_CLASSES,
+          MARKDOWN_TEXT_CLASSES,
+          fieldClass,
         ],
       }"
       @update:model-value="markdown = toMarkdown($event)"
     />
+    <div
+      :id="`${id}-error`"
+      class="text-error"
+    >
+      <BaseFieldError
+        v-if="error"
+        :message="error"
+        class="mt-2"
+      />
+    </div>
   </div>
 </template>

@@ -1,0 +1,184 @@
+<script setup lang="ts" generic="S extends GenericSchema<{ text: string }>">
+import type { FormErrorEvent, FormState, FormSubmitEvent } from '@nuxt/ui'
+import type { GenericSchema, InferInput, InferOutput } from 'valibot'
+import type { CoveredEdges } from '@/lib/types/scroll'
+import { computed, ref, useTemplateRef, watch } from 'vue'
+import { useKeyboardHeight } from '@/composables/use-keyboard-height'
+import { useUnsavedChanges } from '@/composables/use-unsaved-changes'
+
+interface Props {
+  overline: string
+  title: string
+  icon?: string
+  schema: S
+  saved: InferInput<S>
+  state: InferInput<S>
+  save: (fields: InferOutput<S>) => Promise<unknown>
+  textLabel: string
+  textLabelHiddenWhileWriting?: boolean
+  textPlaceholder: string
+  textClass: string
+  textError?: string
+  autofocusText?: boolean
+  leaveDescription: string
+}
+
+const props = defineProps<Props>()
+
+const emit = defineEmits<{
+  close: []
+  invalid: [event: FormErrorEvent]
+}>()
+
+defineSlots<{
+  above?: (props: { writing: boolean }) => unknown
+  below?: (props: { writing: boolean }) => unknown
+  leaveDescription?: () => unknown
+}>()
+
+const text = defineModel<string>('text', { required: true })
+
+const saving = ref(false)
+const saveFailed = ref(false)
+
+const { asking, stay, allowLeaving } = useUnsavedChanges({
+  hasChanges: () => (Object.keys(props.saved) as (keyof InferInput<S>)[]).some(key => props.state[key] !== props.saved[key]),
+  isSaving: () => saving.value,
+})
+
+const textField = useTemplateRef('textField')
+
+const keyboardHeight = useKeyboardHeight()
+const textIsFocused = ref(false)
+// The keyboard leaves little room, so what's around the text takes less while you write.
+const writing = computed(() => textIsFocused.value && keyboardHeight.value > 0)
+
+const header = useTemplateRef('header')
+const footer = useTemplateRef('footer')
+
+// Read each time the editor scrolls to the caret, as the banner and the keyboard come and go.
+const coveredEdges: CoveredEdges = {
+  get top() {
+    return header.value?.offsetHeight ?? 0
+  },
+  get bottom() {
+    return (footer.value?.offsetHeight ?? 0) + keyboardHeight.value
+  },
+  left: 0,
+  right: 0,
+}
+
+watch(keyboardHeight, () => {
+  if (textIsFocused.value)
+    textField.value?.scrollToCaret()
+}, { flush: 'post' })
+
+function leave(): void {
+  allowLeaving()
+  emit('close')
+}
+
+async function onSubmit({ data }: FormSubmitEvent<InferOutput<S>>): Promise<void> {
+  saveFailed.value = false
+  saving.value = true
+  try {
+    await props.save(data)
+  }
+  catch {
+    saveFailed.value = true
+    return
+  }
+  finally {
+    saving.value = false
+  }
+  leave()
+}
+
+defineExpose({
+  focusText: () => textField.value?.focus(),
+  leave,
+})
+</script>
+
+<template>
+  <UForm
+    :schema="schema"
+    :state="(state as FormState<S>)"
+    :validate-on="['input']"
+    :loading-auto="false"
+    class="isolate flex min-h-full flex-col"
+    :style="{ paddingBottom: `${keyboardHeight}px` }"
+    @submit="onSubmit"
+    @error="emit('invalid', $event)"
+  >
+    <div
+      ref="header"
+      class="sticky top-0 z-10 bg-bg"
+    >
+      <BaseFormHeader
+        :overline="overline"
+        :title="title"
+        :icon="icon"
+        submit-label="Save"
+        :saving="saving"
+        @cancel="emit('close')"
+      />
+      <SaveFailedBanner
+        v-if="saveFailed"
+        class="mx-4 mt-4"
+      >
+        <strong class="font-bold">Couldn't save.</strong> Your text is still here.
+      </SaveFailedBanner>
+    </div>
+
+    <div
+      class="flex flex-1 flex-col gap-5 px-5 pt-5 pb-6"
+      :inert="saving"
+    >
+      <slot
+        name="above"
+        :writing="writing"
+      />
+      <BaseMarkdownField
+        ref="textField"
+        v-model="text"
+        :label="textLabel"
+        :label-hidden="textLabelHiddenWhileWriting && writing"
+        :placeholder="textPlaceholder"
+        :field-class="textClass"
+        :error="textError"
+        :autofocus="autofocusText"
+        :covered-edges="coveredEdges"
+        @focusin="textIsFocused = true"
+        @focusout="textIsFocused = false"
+      />
+      <slot
+        name="below"
+        :writing="writing"
+      />
+    </div>
+
+    <div
+      ref="footer"
+      class="sticky px-4 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))]"
+      :style="{ bottom: `${keyboardHeight}px` }"
+    >
+      <BaseMarkdownToolbar
+        v-if="textField?.editor"
+        :editor="textField.editor"
+        :keyboard-open="keyboardHeight > 0"
+      />
+    </div>
+  </UForm>
+
+  <LeaveConfirmation
+    :open="asking"
+    :description="leaveDescription"
+    @stay="stay"
+    @discard="leave"
+  >
+    <slot name="leaveDescription">
+      {{ leaveDescription }}
+    </slot>
+  </LeaveConfirmation>
+</template>

@@ -2,6 +2,7 @@
 interface Props {
   overline: string
   title: string
+  icon?: string
   submitLabel: string
   saving: boolean
 }
@@ -26,9 +27,16 @@ const emit = defineEmits<{
       <p class="truncate text-sm text-muted">
         {{ overline }}
       </p>
-      <h1 class="truncate font-display text-xl leading-tight">
-        {{ title }}
-      </h1>
+      <div class="flex items-center justify-center gap-2">
+        <UIcon
+          v-if="icon"
+          :name="icon"
+          class="size-5 shrink-0 text-yours"
+        />
+        <h1 class="truncate font-display text-xl leading-tight">
+          {{ title }}
+        </h1>
+      </div>
     </div>
     <BaseCompactButton
       type="submit"

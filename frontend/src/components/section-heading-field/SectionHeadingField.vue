@@ -38,16 +38,10 @@ defineExpose({
       class="w-full scroll-mt-32"
     />
     <template #error="{ error }">
-      <span
+      <BaseFieldError
         v-if="error"
-        class="flex items-center gap-2"
-      >
-        <UIcon
-          name="i-lucide-circle-alert"
-          class="size-5 shrink-0"
-        />
-        {{ error }}
-      </span>
+        :message="String(error)"
+      />
     </template>
   </UFormField>
 </template>

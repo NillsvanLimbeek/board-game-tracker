@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { EditorToolbarItem, EditorToolbarProps } from '@nuxt/ui'
+import { hideKeyboard } from '@/lib/utils/keyboard'
 
 interface Props {
   editor: EditorToolbarProps['editor']
@@ -32,11 +33,6 @@ const items: EditorToolbarItem[][] = [
 // Losing the focus would close the keyboard.
 function keepFocusOnText(event: MouseEvent): void {
   event.preventDefault()
-}
-
-function hideKeyboard(): void {
-  if (document.activeElement instanceof HTMLElement)
-    document.activeElement.blur()
 }
 </script>
 
