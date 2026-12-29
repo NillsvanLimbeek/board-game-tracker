@@ -1,5 +1,6 @@
 import type { Locator, Page, Request } from '@playwright/test'
 import { expect } from '@playwright/test'
+import { waitForOpenSheet } from './quick-actions'
 
 interface Point {
   x: number
@@ -39,6 +40,7 @@ export function deleteQuestion(page: Page, heading: string): Locator {
 export async function askToDeleteSection(page: Page, heading: string): Promise<void> {
   await page.getByRole('button', { name: `Delete ${heading}`, exact: true }).click()
   await expect(deleteQuestion(page, heading)).toBeVisible()
+  await waitForOpenSheet(page)
 }
 
 export async function confirmDeletingSection(page: Page): Promise<void> {
