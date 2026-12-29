@@ -4,7 +4,7 @@ import { Bold } from '@tiptap/extension-bold'
 import { Italic } from '@tiptap/extension-italic'
 import { BulletList, ListItem, ListKeymap, OrderedList } from '@tiptap/extension-list'
 import { computed, useId, useTemplateRef } from 'vue'
-import { MARKDOWN_TEXT_CLASSES } from '@/lib/constants/markdown'
+import { MARKDOWN_TEXT_CLASSES, MUTED_ITALICS_CLASS } from '@/lib/constants/markdown'
 import { renderMarkdown, toMarkdown } from '@/lib/utils/markdown'
 
 interface Props {
@@ -78,9 +78,10 @@ defineExpose({
       :class="{ '**:[[role=textbox]]:ring-error': error }"
       :ui="{
         base: [
-          'rounded-2xl p-4 ring-2 ring-transparent focus:ring-yours sm:px-4',
+          'rounded-2xl bg-card p-4 ring-2 ring-transparent focus:ring-yours sm:px-4',
           '*:my-0 [&_p]:leading-[inherit] [&_li]:my-0 [&_li]:ps-0 [&_ul]:marker:text-current [&_ol]:marker:text-current',
           MARKDOWN_TEXT_CLASSES,
+          MUTED_ITALICS_CLASS,
           fieldClass,
         ],
       }"

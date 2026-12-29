@@ -7,3 +7,5 @@ export const SEPARATING_LETTER = '\u200B'
 export const SEPARATING_PUNCTUATION = '&#8203;'
 
 export const MARKDOWN_TEXT_CLASSES = 'wrap-break-word [&_:is(ul,ol)]:pl-6 [&_li]:mt-1 [&_ol]:list-decimal [&_strong]:font-bold [&_ul]:list-disc [&>*+*]:mt-3'
+
+export const MUTED_ITALICS_CLASS = '[&_em]:text-muted'

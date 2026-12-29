@@ -3,7 +3,6 @@ import type { Game, Section, SectionRequest } from 'contracts'
 import { SectionRequestSchema } from 'contracts'
 import { computed, reactive, useTemplateRef } from 'vue'
 import { useCreateSectionMutation, useUpdateSectionMutation } from '@/api/condensed-rules'
-import { SECTION_TEXT_CLASSES } from '@/lib/constants/condensed-rules'
 import { expansionOf } from '@/lib/utils/expansions'
 
 interface Props {
@@ -56,7 +55,7 @@ async function save(fields: SectionRequest): Promise<void> {
     :save="save"
     text-label="Text"
     text-placeholder="Write the rule as you'd explain it at the table…"
-    :text-class="`min-h-60 bg-card ${SECTION_TEXT_CLASSES}`"
+    text-class="min-h-60"
     :leave-description="`Your changes to ${currentHeading || 'this section'} will be lost.`"
     @invalid="headingField?.focus()"
     @close="emit('close')"

@@ -4,8 +4,9 @@ import { createExpansion, switchExpansionOff } from './utils/expansions'
 import { holdRequests } from './utils/hold-requests'
 import { askToDeleteHouseRule, confirmDeletingHouseRule, createHouseRule, deleteButton, deleteQuestion, failHouseRuleRequests, houseRulesCard, houseRulesOf, houseRuleTexts, listedHouseRules, ruleField, sectionChoice, sectionChoiceChip, writingSummary } from './utils/house-rules'
 import { openQuickActions, WAYS_TO_CLOSE_SHEET } from './utils/quick-actions'
-import { formattingButton, leaveQuestion, openKeyboard, saveButton, shownText } from './utils/section-editor'
+import { formattingButton, leaveQuestion, openKeyboard, saveButton, shownText, textField } from './utils/section-editor'
 import { expect, test } from './utils/test'
+import { ERROR_RING, textColors } from './utils/text-colors'
 
 test.use({
   library: ['Too Many Bones'],
@@ -146,12 +147,29 @@ test('needs a text', async ({ page, request }) => {
   await expect(page.getByText('Write your rule first.')).toBeVisible()
   await expect(ruleField(page)).toBeFocused()
   await expect(ruleField(page)).toHaveAccessibleDescription('Write your rule first.')
+  await expect(ruleField(page)).toHaveCSS('box-shadow', ERROR_RING)
   expect(await houseRulesOf(request, 1)).toEqual([])
 
   await page.keyboard.type('No snacks.')
   await expect(page.getByText('Write your rule first.')).toBeHidden()
   await saveButton(page).click()
   await expect(houseRuleTexts(page)).toHaveText(['No snacks.'])
+})
+
+test('writes in the same colours as a Section, for a new House rule and an existing one', async ({ page, request }) => {
+  await createSection(request, 1, { heading: 'Setup', text: 'Deal *five* cards.' })
+  await createHouseRule(request, 1, { text: 'Deal *six* cards.' })
+  await page.goto('/games/1/condensed-rules/1')
+  const sectionColors = await textColors(textField(page))
+
+  await page.goto('/games/1/house-rules/1')
+  expect(await textColors(ruleField(page))).toEqual(sectionColors)
+
+  await page.goto('/games/1/house-rules/new')
+  await expect(ruleField(page)).toBeFocused()
+  await formattingButton(page, 'Italic').click()
+  await page.keyboard.type('No snacks.')
+  expect(await textColors(ruleField(page))).toEqual(sectionColors)
 })
 
 test('says so when the House rule doesn\'t exist', async ({ page }) => {

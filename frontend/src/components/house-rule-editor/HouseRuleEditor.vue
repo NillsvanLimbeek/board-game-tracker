@@ -5,7 +5,7 @@ import { HouseRuleRequestSchema } from 'contracts'
 import { computed, reactive, ref, useTemplateRef, watch } from 'vue'
 import { useCreateHouseRuleMutation, useDeleteHouseRuleMutation, useUpdateHouseRuleMutation } from '@/api/house-rules'
 import { useQuickActions } from '@/composables/use-quick-actions'
-import { HOUSE_RULE_LOOK_CLASSES, WHOLE_GAME_LABEL } from '@/lib/constants/house-rules'
+import { WHOLE_GAME_LABEL } from '@/lib/constants/house-rules'
 import { hideKeyboard } from '@/lib/utils/keyboard'
 
 interface Props {
@@ -101,7 +101,7 @@ watch(() => deleted.value && !deleteSheetIsInUrl.value, (mayLeave) => {
     text-label="Rule"
     text-label-hidden-while-writing
     text-placeholder="What does your table do differently? One or two sentences is plenty."
-    :text-class="`min-h-40 ${HOUSE_RULE_LOOK_CLASSES}`"
+    text-class="min-h-40"
     :text-error="textError"
     :autofocus-text="!houseRule"
     leave-description="Your changes to this house rule will be lost."
