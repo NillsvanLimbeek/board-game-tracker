@@ -98,7 +98,7 @@ test.describe('without the Iconify API', () => {
     await expect(iconIn(page.getByRole('link', { name: 'Arrange sections' }))).toBeVisible()
     await page.getByRole('link', { name: 'Arrange sections' }).click()
 
-    await expect(iconIn(page.getByRole('main'))).toHaveCount(5)
+    await expect(iconIn(page.getByRole('main'))).toHaveCount(7)
     expect(requested).toEqual([])
   })
 
