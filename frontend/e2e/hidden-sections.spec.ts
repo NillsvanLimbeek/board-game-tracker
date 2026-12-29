@@ -102,7 +102,7 @@ test('says when the Expansion chosen for a Section is off, without switching it 
   await expansionChip(page, 'Horizons').click()
   await expect(expansionChoice(page)).not.toContainText('is off')
   await expansionChip(page, 'Jagged Earth').click()
-  await expect(expansionChoice(page)).toContainText('Jagged Earth is off, so this section is hidden for now.')
+  await expect(expansionChoice(page).getByRole('status')).toHaveText('Jagged Earth is off, so this section is hidden for now.')
   await saveButton(page).click()
 
   await expect(sectionChips(page)).toHaveText(['Setup'])
