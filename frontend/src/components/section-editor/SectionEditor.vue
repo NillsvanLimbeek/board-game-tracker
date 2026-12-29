@@ -2,7 +2,7 @@
 import type { Game, Section, SectionRequest } from 'contracts'
 import { SectionRequestSchema } from 'contracts'
 import { computed, reactive, useTemplateRef } from 'vue'
-import { useCreateSectionMutation, useUpdateSectionMutation } from '@/api/condensed-rules'
+import { useCreateSectionMutation, useDeleteSectionMutation, useUpdateSectionMutation } from '@/api/condensed-rules'
 import { expansionOf } from '@/lib/utils/expansions'
 
 interface Props {
@@ -18,6 +18,7 @@ const emit = defineEmits<{
 
 const { mutateAsync: createSection } = useCreateSectionMutation()
 const { mutateAsync: updateSection } = useUpdateSectionMutation()
+const { mutateAsync: deleteSection } = useDeleteSectionMutation()
 
 const saved: SectionRequest = {
   heading: props.section?.heading ?? '',
@@ -86,6 +87,19 @@ async function save(fields: SectionRequest): Promise<void> {
         v-show="!headingIsCompact(writing)"
         v-model="state.expansionId"
         :expansions="game.expansions"
+      />
+    </template>
+
+    <template #below="{ writing, leave }">
+      <DeleteFromEditor
+        v-if="section"
+        v-show="!writing"
+        :id="section.id"
+        :name="section.heading"
+        label="Delete section"
+        :delete-item="id => deleteSection({ gameId: game.id, id })"
+        class="mt-2"
+        @deleted="leave"
       />
     </template>
 
