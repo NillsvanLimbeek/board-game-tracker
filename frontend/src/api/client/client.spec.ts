@@ -35,6 +35,7 @@ describe('api client', () => {
       tags: [],
       expansions: [],
       sections: [],
+      houseRules: [],
     }
     const fields = {
       name: 'Harmonies',

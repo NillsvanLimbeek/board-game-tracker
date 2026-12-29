@@ -1,6 +1,7 @@
 import * as v from 'valibot'
 import { SectionSchema } from './condensed-rules'
 import { ExpansionSchema } from './expansions'
+import { HouseRuleSchema } from './house-rules'
 import { DIFFICULTY_RANGE_MESSAGE, PLAYER_COUNT_RANGE_MESSAGE } from './lib/constants/games'
 import { TagNameSchema, TagSchema } from './tags'
 
@@ -13,6 +14,7 @@ export const GameSchema = v.object({
   tags: v.array(TagSchema),
   expansions: v.array(ExpansionSchema),
   sections: v.array(SectionSchema),
+  houseRules: v.array(HouseRuleSchema),
 })
 
 export type Game = v.InferOutput<typeof GameSchema>

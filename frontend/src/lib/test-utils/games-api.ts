@@ -59,6 +59,7 @@ export function stubGamesApi(fetchMock: Mock<typeof fetch>, library: (string | L
         ...section,
         expansionId: addedExpansions.find(({ name }) => name === expansion)?.id ?? null,
       })),
+      houseRules: [],
     }
     games.push(game)
     return game

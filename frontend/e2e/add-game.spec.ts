@@ -158,6 +158,7 @@ test.describe('POST /api/games', () => {
       tags: [],
       expansions: [],
       sections: [],
+      houseRules: [],
     })
   })
 
