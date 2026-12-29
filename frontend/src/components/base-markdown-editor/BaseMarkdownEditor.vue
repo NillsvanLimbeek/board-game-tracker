@@ -32,7 +32,7 @@ const emit = defineEmits<{
 
 defineSlots<{
   above?: (props: { writing: boolean }) => unknown
-  below?: (props: { writing: boolean }) => unknown
+  below?: (props: { writing: boolean, leave: () => void }) => unknown
   leaveDescription?: () => unknown
 }>()
 
@@ -96,7 +96,6 @@ async function onSubmit({ data }: FormSubmitEvent<InferOutput<S>>): Promise<void
 
 defineExpose({
   focusText: () => textField.value?.focus(),
-  leave,
 })
 </script>
 
@@ -155,6 +154,7 @@ defineExpose({
       <slot
         name="below"
         :writing="writing"
+        :leave="leave"
       />
     </div>
 

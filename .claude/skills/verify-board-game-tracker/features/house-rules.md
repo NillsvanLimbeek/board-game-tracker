@@ -33,7 +33,7 @@ Preconditions: the baseline.
 - **Leaving asks first.** `verify pw click "getByRole('button', { name: 'Cancel' })"` shows `Leave without saving?`. `verify pw click "getByRole('button', { name: 'Keep editing' })"`, then `Save`. The House rule is under `Setup`.
 - **Proof.** `verify pw reload`, `verify proof house-section`, then `verify db "SELECT h.text, s.heading FROM house_rules h LEFT JOIN sections s ON s.id = h.section_id ORDER BY h.id"` returns `No snacks.` with `Setup`.
 - **Delete its Section.** Delete `Setup` on the arrange screen (`condensed-rules.md`). The House rule is under `Whole game`, and the query returns it without a heading.
-- **Delete.** `verify pw click "getByRole('link', { name: 'No snacks.' })"`, `verify pw route "**/api/games/*/house-rules/*" --status=500`, `verify pw click "getByRole('button', { name: 'Delete house rule' })"` asks `Delete this house rule?`. `verify pw click "getByRole('dialog').getByRole('button', { name: 'Delete house rule' })"` shows `Couldn't delete the House rule. Try again.` `verify pw unroute`, then click it again. The page says `No house rules yet`, and the query returns nothing.
+- **Delete.** `verify pw click "getByRole('link', { name: 'No snacks.' })"`, `verify pw route "**/api/games/*/house-rules/*" --status=500`, `verify pw click "getByRole('button', { name: 'Delete house rule' })"` asks `Delete this house rule?`. `verify pw click "getByRole('dialog').getByRole('button', { name: 'Delete house rule' })"` shows `Couldn't delete it. Try again.` `verify pw unroute`, then click it again. The page says `No house rules yet`, and the query returns nothing.
 - **Not found.** `verify pw goto /games/2/house-rules/999`. The page says `House rule not found`.
 
 ## Gotchas

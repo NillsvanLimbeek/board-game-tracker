@@ -297,7 +297,7 @@ test.describe('deleting a House rule', () => {
     await askToDeleteHouseRule(page)
     await confirmDeletingHouseRule(page)
 
-    await expect(page.getByRole('alert')).toHaveText('Couldn\'t delete the House rule. Try again.')
+    await expect(page.getByRole('alert')).toHaveText('Couldn\'t delete it. Try again.')
     await expect(deleteQuestion(page)).toBeVisible()
     expect(await houseRulesOf(request, 1)).toHaveLength(2)
 
