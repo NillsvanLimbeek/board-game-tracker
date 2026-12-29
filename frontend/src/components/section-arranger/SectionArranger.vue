@@ -2,8 +2,9 @@
 import type { Game, Section } from 'contracts'
 import { useSortable } from '@vueuse/integrations/useSortable'
 import Sortable from 'sortablejs'
-import { nextTick, ref, useTemplateRef } from 'vue'
-import { useOrderSectionsMutation } from '@/api/condensed-rules'
+import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
+import { useDeleteSectionMutation, useOrderSectionsMutation } from '@/api/condensed-rules'
+import { useQuickActions } from '@/composables/use-quick-actions'
 import { useUnsavedChanges } from '@/composables/use-unsaved-changes'
 import { LIFTED_ROW_CLASS } from '@/lib/constants/arrange-sections'
 import { expansionOf } from '@/lib/utils/expansions'
@@ -20,6 +21,7 @@ const emit = defineEmits<{
 }>()
 
 const { mutateAsync: orderSections } = useOrderSectionsMutation()
+const { mutateAsync: deleteSection } = useDeleteSectionMutation()
 
 let savedIds = props.game.sections.map(({ id }) => id)
 const sections = ref<Section[]>([...props.game.sections])
@@ -126,6 +128,24 @@ async function onEdit(sectionId: number): Promise<void> {
   if (await saveOrder())
     emit('edit', sectionId)
 }
+
+const { item: sectionToDelete, isOpenInUrl: deleteSheetIsInUrl, open: askToDelete, close: closeDeleteSheet } = useQuickActions(
+  computed(() => sections.value.map(({ id, heading }) => ({ id, name: heading }))),
+)
+
+async function onDelete(sectionId: number): Promise<void> {
+  await deleteSection({ gameId: props.game.id, id: sectionId })
+  savedIds = savedIds.filter(id => id !== sectionId)
+  sections.value = sections.value.filter(({ id }) => id !== sectionId)
+  // Its "Try again" may be about editing this Section.
+  saveFailed.value = false
+}
+
+// Leaving goes back in the history, so the sheet's own entry has to be gone first.
+watch(() => sections.value.length === 0 && !deleteSheetIsInUrl.value, (nothingLeft) => {
+  if (nothingLeft)
+    emit('close')
+})
 </script>
 
 <template>
@@ -177,6 +197,7 @@ async function onEdit(sectionId: number): Promise<void> {
             :dragged="section.id === draggedId"
             @move="(step, handle) => move(section, step, handle)"
             @edit="onEdit(section.id)"
+            @delete="askToDelete({ id: section.id, name: section.heading })"
           />
         </ul>
       </div>
@@ -188,6 +209,14 @@ async function onEdit(sectionId: number): Promise<void> {
       </p>
     </form>
   </main>
+
+  <BaseActionsSheet
+    :item="sectionToDelete"
+    delete-label="Delete section"
+    delete-failed-message="Couldn't delete the Section. Try again."
+    :delete-item="({ id }) => onDelete(id)"
+    @close="closeDeleteSheet"
+  />
 
   <LeaveConfirmation
     :open="asking"

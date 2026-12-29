@@ -1,8 +1,9 @@
 import type { CreateSectionRequest, CreateSectionResponse, OrderSectionsRequest, OrderSectionsResponse, StartCondensedRulesResponse, UpdateSectionRequest, UpdateSectionResponse } from 'contracts'
 import type { LibraryMutation } from '@/lib/types/library-mutation'
-import { post, put } from '@/api/client'
+import { del, post, put } from '@/api/client'
 import { useLibraryMutation } from '@/api/use-library-mutation'
 import { changeGame } from '@/lib/utils/games'
+import { ignoreNotFound } from '@/lib/utils/ignore-not-found'
 
 export function useStartCondensedRulesMutation(): LibraryMutation<StartCondensedRulesResponse, { gameId: number, headings: string[] }> {
   return useLibraryMutation({
@@ -42,6 +43,16 @@ export function useUpdateSectionMutation(): LibraryMutation<UpdateSectionRespons
 
         return section
       }),
+    })),
+  })
+}
+
+export function useDeleteSectionMutation(): LibraryMutation<void, { gameId: number, id: number }> {
+  return useLibraryMutation({
+    mutationFn: ({ gameId, id }) => ignoreNotFound(del(`/api/games/${gameId}/sections/${id}`)),
+    updateGames: (games, _data, { gameId, id }) => changeGame(games, gameId, game => ({
+      ...game,
+      sections: game.sections.filter(section => section.id !== id),
     })),
   })
 }

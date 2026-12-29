@@ -14,6 +14,7 @@ const props = defineProps<Props>()
 const emit = defineEmits<{
   move: [step: -1 | 1, handle: HTMLElement]
   edit: []
+  delete: []
 }>()
 
 const hidden = computed(() => props.expansion?.active === false)
@@ -91,6 +92,14 @@ const contents = computed(() => {
         icon="i-lucide-pencil"
         class="ml-2 group-[.is-lifted]:invisible"
         @click="emit('edit')"
+      />
+      <BaseIconButton
+        ghost
+        danger
+        :aria-label="`Delete ${section.heading}`"
+        icon="i-lucide-trash-2"
+        class="ml-1 group-[.is-lifted]:invisible"
+        @click="emit('delete')"
       />
     </div>
   </li>
