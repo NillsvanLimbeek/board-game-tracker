@@ -1,4 +1,5 @@
 import type { Game, Section } from 'contracts'
+import { countLabel } from './counts'
 import { expansionOf } from './expansions'
 import { renderMarkdown } from './markdown'
 
@@ -8,13 +9,6 @@ export function hasText(section: Section): boolean {
 
 export function sectionCount(sections: Section[]): string {
   return countLabel(sections.length, 'section')
-}
-
-function countLabel(count: number, noun: string): string {
-  if (count === 1)
-    return `1 ${noun}`
-
-  return `${count} ${noun}s`
 }
 
 export function sectionContentsLabel(section: Section): string {

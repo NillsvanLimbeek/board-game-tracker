@@ -80,6 +80,27 @@ declare module 'vue-router/auto-routes' {
       { id: ParamValue<false> },
       | never
     >,
+    '/games/[id].house-rules': RouteRecordInfo<
+      '/games/[id].house-rules',
+      '/games/:id/house-rules',
+      { id: ParamValue<true> },
+      { id: ParamValue<false> },
+      | never
+    >,
+    '/games/[id].house-rules.[houseRuleId]': RouteRecordInfo<
+      '/games/[id].house-rules.[houseRuleId]',
+      '/games/:id/house-rules/:houseRuleId',
+      { houseRuleId: ParamValue<true>, id: ParamValue<true> },
+      { houseRuleId: ParamValue<false>, id: ParamValue<false> },
+      | never
+    >,
+    '/games/[id].house-rules.new': RouteRecordInfo<
+      '/games/[id].house-rules.new',
+      '/games/:id/house-rules/new',
+      { id: ParamValue<true> },
+      { id: ParamValue<false> },
+      | never
+    >,
     '/games/new': RouteRecordInfo<
       '/games/new',
       '/games/new',
@@ -159,6 +180,31 @@ declare module 'vue-router/auto-routes' {
     'src/pages/games/[id].edit.vue': {
       routes:
         | '/games/[id].edit'
+      views:
+        | never
+      pathParamNames:
+        | 'id'
+    }
+    'src/pages/games/[id].house-rules.vue': {
+      routes:
+        | '/games/[id].house-rules'
+      views:
+        | never
+      pathParamNames:
+        | 'id'
+    }
+    'src/pages/games/[id].house-rules.[houseRuleId].vue': {
+      routes:
+        | '/games/[id].house-rules.[houseRuleId]'
+      views:
+        | never
+      pathParamNames:
+        | 'houseRuleId'
+        | 'id'
+    }
+    'src/pages/games/[id].house-rules.new.vue': {
+      routes:
+        | '/games/[id].house-rules.new'
       views:
         | never
       pathParamNames:
