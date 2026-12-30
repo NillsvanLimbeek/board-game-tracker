@@ -26,4 +26,4 @@ Locally, run only the e2e specs your change touches, in one or two browser proje
 
 When a change affects what the app shows or does, call the Skill tool with `verify-board-game-tracker` after the last code change, review fixes included. Drive every changed behaviour, and report the result with the paths of the screenshots.
 
-Leave finished work staged for the user's review, also when a skill says to commit. The user ships it with `/open-pr`.
+Once a change is implemented, reviewed and verified, call the Skill tool with `open-pr` to ship it, without asking first. The user reviews it in the PR. Only the main session ships; a subagent hands its work back to the session that started it.
