@@ -16,6 +16,10 @@ Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/ag
 
 Before writing or reviewing code, read `CODING_STANDARDS.md`.
 
+## Shell
+
+The shell is zsh, which stops a command when an unquoted pattern matches no file. Quote patterns meant for the command itself: `grep -rn "text" src --include='*.vue'`.
+
 ## Finishing work
 
 Locally, run only the e2e specs your change touches, in one or two browser projects: `pnpm test:e2e search.spec.ts --project=phone-chromium`. CI runs the full suite in all four.
