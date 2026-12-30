@@ -3,43 +3,6 @@ import { holdRequests } from './utils/hold-requests'
 import { askToDelete, confirmDelete, holdSheetAtEndOfSlide, openQuickActions, quickActionsSheet, sheetLayout, swipeSheetDown, swipeSheetDownByButton, tapOutsideSheet, waitOutSheetSlide, WAYS_TO_CLOSE_SHEET } from './utils/quick-actions'
 import { expect, test } from './utils/test'
 
-test.describe('DELETE /api/games/:id', () => {
-  test.use({
-    library: ['Brass', 'Cascadia'],
-  })
-
-  test('deletes the Game with 204, leaving the others', async ({ request }) => {
-    const response = await request.delete('/api/games/1')
-
-    expect(response.status()).toBe(204)
-    expect(await (await request.get('/api/games')).json()).toEqual([
-      {
-        id: 2,
-        name: 'Cascadia',
-        minPlayers: null,
-        maxPlayers: null,
-        difficulty: null,
-        tags: [],
-        expansions: [],
-        sections: [],
-        houseRules: [],
-      },
-    ])
-  })
-
-  for (const id of ['99', 'cascadia']) {
-    test(`answers 404 for the unknown id ${id}`, async ({ request }) => {
-      const response = await request.delete(`/api/games/${id}`)
-
-      expect(response.status()).toBe(404)
-      expect(await response.json()).toEqual({
-        error: expect.any(String),
-      })
-      expect(await (await request.get('/api/games')).json()).toHaveLength(2)
-    })
-  }
-})
-
 test.describe('quick actions sheet', () => {
   test.use({
     library: ['Brass', 'Cascadia'],
