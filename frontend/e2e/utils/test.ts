@@ -1,28 +1,26 @@
-import { execFileSync } from 'node:child_process'
-import process from 'node:process'
-import { fileURLToPath } from 'node:url'
+import type { DatabaseSync } from 'node:sqlite'
 import { test as base } from '@playwright/test'
+import { openLocalDb, resetDb } from '../../../backend/scripts/lib/local-db.ts'
 import { E2E_STATE_DIR } from './local-state'
 
-const BACKEND_DIR = fileURLToPath(new URL('../../../backend', import.meta.url))
-
-function runResetScript(names: string[]): void {
-  execFileSync('node', ['scripts/reset-local-db.ts', ...names], {
-    cwd: BACKEND_DIR,
-    stdio: ['ignore', 'ignore', 'inherit'],
-    env: { ...process.env, LOCAL_STATE_DIR: E2E_STATE_DIR },
-  })
-}
-
 /** Tests that need Games in the Library name them with `test.use({ library: ['Cascadia'] })`. */
-export const test = base.extend<{ library: string[], freshDb: void }>({
+export const test = base.extend<{ library: string[], freshDb: void }, { db: DatabaseSync }>({
   library: [
     [],
     { option: true },
   ],
+  db: [
+    // eslint-disable-next-line no-empty-pattern -- Playwright requires a destructured first argument.
+    async ({}, use) => {
+      const db = openLocalDb(E2E_STATE_DIR)
+      await use(db)
+      db.close()
+    },
+    { scope: 'worker' },
+  ],
   freshDb: [
-    async ({ library }, use) => {
-      runResetScript(library)
+    async ({ db, library }, use) => {
+      resetDb(db, library.map(name => ({ name })))
       await use()
     },
     { auto: true },

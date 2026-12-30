@@ -7,6 +7,8 @@
     // Playwright transpiles the tests itself, so imports resolve like a bundler's (no file extensions).
     "module": "preserve",
     "moduleResolution": "bundler",
+    // The backend's scripts run under Node's type stripping, which needs the .ts in imports.
+    "allowImportingTsExtensions": true,
     "noEmit": true
   },
   "include": ["./**/*"]
