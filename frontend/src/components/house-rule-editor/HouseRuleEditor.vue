@@ -42,8 +42,7 @@ watch(() => props.game.sections, (sections) => {
     return
   if (saved.sectionId === state.sectionId)
     saved.sectionId = null
-  state.sectionId = null
-  expansionFilledIn.value = false
+  chooseSection(null)
 })
 watch(() => props.game.expansions, () => {
   if (state.expansionId === null || chosenExpansion.value)
