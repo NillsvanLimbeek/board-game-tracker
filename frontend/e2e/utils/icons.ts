@@ -19,7 +19,7 @@ export function iconIn(element: Locator): Locator {
   return element.locator(ICON)
 }
 
-/** For an icon outside a button or link: the one next to a heading or field, leaving out those in buttons beside it. */
+/** For an icon outside a button or link. Nuxt UI wraps the one in a field in a `<span>`. */
 export function iconBeside(element: Locator): Locator {
   return element.locator('xpath=..').locator(`:scope > ${ICON}, :scope > span > ${ICON}`)
 }
