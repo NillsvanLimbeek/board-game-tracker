@@ -32,6 +32,11 @@ const extensions = [
   ListItem,
   ListKeymap,
 ]
+// Those of Bold and Italic would take the asterisks out of "2 * 3 * 4".
+const extensionsWithTypingShortcuts = [
+  BulletList,
+  OrderedList,
+]
 const initialHtml = renderMarkdown(markdown.value)
 
 const field = useTemplateRef('field')
@@ -61,6 +66,8 @@ defineExpose({
       :image="false"
       :mention="false"
       :extensions="extensions"
+      :enable-input-rules="extensionsWithTypingShortcuts"
+      :enable-paste-rules="false"
       :autofocus="autofocus"
       :placeholder="{ placeholder, mode: 'firstLine' }"
       :editor-props="{
