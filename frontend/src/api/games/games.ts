@@ -5,8 +5,8 @@ import { queryOptions, useQuery } from '@tanstack/vue-query'
 import { del, get, post, put } from '@/api/client'
 import { useLibraryMutation } from '@/api/use-library-mutation'
 import { GAMES_QUERY_KEY } from '@/lib/constants/query'
-import { changeGame } from '@/lib/utils/games'
 import { ignoreNotFound } from '@/lib/utils/ignore-not-found'
+import { replaceById, upsertById } from '@/lib/utils/lists'
 
 export function gamesQuery(): UndefinedInitialQueryOptionsWithDataTag<ListGamesResponse, Error, ListGamesResponse, typeof GAMES_QUERY_KEY> {
   return queryOptions({
@@ -26,17 +26,14 @@ export function useGamesQuery(): UseQueryReturnType<ListGamesResponse, Error> {
 export function useCreateGameMutation(): LibraryMutation<CreateGameResponse, CreateGameRequest> {
   return useLibraryMutation({
     mutationFn: body => post('/api/games', body),
-    updateGames: (games, created) => [
-      ...games.filter(({ id }) => id !== created.id),
-      created,
-    ],
+    updateGames: (games, created) => upsertById(games, created),
   })
 }
 
 export function useUpdateGameMutation(): LibraryMutation<UpdateGameResponse, { id: number, fields: UpdateGameRequest }> {
   return useLibraryMutation({
     mutationFn: ({ id, fields }) => put(`/api/games/${id}`, fields),
-    updateGames: (games, updated) => changeGame(games, updated.id, () => updated),
+    updateGames: (games, updated) => replaceById(games, updated),
   })
 }
 

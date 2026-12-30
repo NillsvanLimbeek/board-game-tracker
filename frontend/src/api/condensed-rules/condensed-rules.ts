@@ -4,6 +4,7 @@ import { del, post, put } from '@/api/client'
 import { useLibraryMutation } from '@/api/use-library-mutation'
 import { changeGame } from '@/lib/utils/games'
 import { ignoreNotFound } from '@/lib/utils/ignore-not-found'
+import { replaceById, upsertById } from '@/lib/utils/lists'
 import { withoutSections } from '@/lib/utils/sections'
 
 export function useStartCondensedRulesMutation(): LibraryMutation<StartCondensedRulesResponse, { gameId: number, headings: string[] }> {
@@ -25,10 +26,7 @@ export function useCreateSectionMutation(): LibraryMutation<CreateSectionRespons
     mutationFn: ({ gameId, fields }) => post(`/api/games/${gameId}/sections`, fields),
     updateGames: (games, created, { gameId }) => changeGame(games, gameId, game => ({
       ...game,
-      sections: [
-        ...game.sections.filter(({ id }) => id !== created.id),
-        created,
-      ],
+      sections: upsertById(game.sections, created),
     })),
   })
 }
@@ -38,12 +36,7 @@ export function useUpdateSectionMutation(): LibraryMutation<UpdateSectionRespons
     mutationFn: ({ gameId, id, fields }) => put(`/api/games/${gameId}/sections/${id}`, fields),
     updateGames: (games, updated, { gameId }) => changeGame(games, gameId, game => ({
       ...game,
-      sections: game.sections.map((section) => {
-        if (section.id === updated.id)
-          return updated
-
-        return section
-      }),
+      sections: replaceById(game.sections, updated),
     })),
   })
 }
