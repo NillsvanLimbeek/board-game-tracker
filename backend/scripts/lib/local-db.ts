@@ -1,8 +1,9 @@
-// Shared by the scripts that rewrite the LOCAL D1 database. Every command passes
-// --local to wrangler, and the scripts take no options, so there is no way to point
-// them at the remote database.
-import { execFileSync } from 'node:child_process'
+// Shared by the scripts and the e2e tests that rewrite the LOCAL D1 database. It opens
+// SQLite files on this machine, so there is no way to point it at the remote database.
+import { globSync } from 'node:fs'
+import { join } from 'node:path'
 import process from 'node:process'
+import { DatabaseSync } from 'node:sqlite'
 import { fileURLToPath } from 'node:url'
 import { getTableName, is } from 'drizzle-orm'
 import { SQLiteTable } from 'drizzle-orm/sqlite-core'
@@ -10,13 +11,17 @@ import * as schema from '../../src/db/schema.ts'
 
 // Resolved from this file, so the scripts work whatever directory they're run from.
 const BACKEND_DIR = fileURLToPath(new URL('../..', import.meta.url))
-// The state the frontend's Vite plugin shares (see frontend/vite.config.ts). The e2e tests
-// set LOCAL_STATE_DIR to use a database of their own.
-const LOCAL_STATE_DIR = process.env.LOCAL_STATE_DIR ?? '.wrangler/state'
+// The state the frontend's Vite plugin shares (see frontend/vite.config.ts).
+const DEFAULT_STATE_DIR = '.wrangler/state'
+const BUSY_TIMEOUT_MS = 5000
+
+const TABLE_NAMES = Object.values(schema)
+  .filter(value => is(value, SQLiteTable))
+  .map(table => getTableName(table))
 
 export type SeedGame = Pick<typeof schema.games.$inferInsert, 'name' | 'minPlayers' | 'maxPlayers' | 'difficulty'>
 
-/** Exits if any option (such as `--remote`) is passed: these scripts only touch local D1. */
+/** Exits if any option (such as `--remote`) is passed, so it isn't taken for the name of a Game. */
 export function refuseOptions(script: string, args: string[]): void {
   const options = args.filter(arg => arg.startsWith('--'))
   if (options.length > 0) {
@@ -25,50 +30,49 @@ export function refuseOptions(script: string, args: string[]): void {
   }
 }
 
-function sqlString(value: string): string {
-  return `'${value.replaceAll('\'', '\'\'')}'`
+/** `stateDir` is relative to `backend/`. */
+export function openLocalDb(stateDir: string): DatabaseSync {
+  const d1Dir = join(BACKEND_DIR, stateDir, 'v3/d1')
+  const [file, ...others] = globSync('*/*.sqlite', { cwd: d1Dir })
+    .filter(path => !path.endsWith('metadata.sqlite'))
+  if (!file || others.length > 0)
+    throw new Error(`Expected one database in ${d1Dir}, found ${others.length + Number(!!file)}. Without one, run the migrations first.`)
+
+  return new DatabaseSync(join(d1Dir, file), {
+    // A running server can hold the lock.
+    timeout: BUSY_TIMEOUT_MS,
+    // Lets tables be emptied in any order, whatever foreign keys point between them.
+    enableForeignKeyConstraints: false,
+  })
+}
+
+export function resetDb(db: DatabaseSync, games: SeedGame[]): void {
+  db.exec('BEGIN IMMEDIATE')
+  try {
+    for (const table of TABLE_NAMES) {
+      db.exec(`DELETE FROM \`${table}\``)
+      // Restart AUTOINCREMENT ids, so seeded Games get ids from 1.
+      db.prepare('DELETE FROM sqlite_sequence WHERE name = ?').run(table)
+    }
+    const insertGame = db.prepare('INSERT INTO games (name, min_players, max_players, difficulty) VALUES (?, ?, ?, ?)')
+    for (const { name, minPlayers = null, maxPlayers = null, difficulty = null } of games) {
+      insertGame.run(name, minPlayers, maxPlayers, difficulty)
+    }
+    db.exec('COMMIT')
+  }
+  catch (error) {
+    db.exec('ROLLBACK')
+    throw error
+  }
 }
 
 export function resetLocalDb(games: SeedGame[]): string[] {
-  const tables = Object.values(schema)
-    .filter(value => is(value, SQLiteTable))
-    .map(table => getTableName(table))
-
-  const statements = [
-    // Lets tables be emptied in any order, whatever foreign keys point between them.
-    'PRAGMA defer_foreign_keys = ON',
-    ...tables.map(table => `DELETE FROM \`${table}\``),
-    // Restart AUTOINCREMENT ids, so seeded Games get ids from 1.
-    `DELETE FROM sqlite_sequence WHERE name IN (${tables.map(sqlString).join(', ')})`,
-    ...games.map(game =>
-      `INSERT INTO games (name, min_players, max_players, difficulty) VALUES (${[
-        sqlString(game.name),
-        game.minPlayers ?? 'NULL',
-        game.maxPlayers ?? 'NULL',
-        game.difficulty ?? 'NULL',
-      ].join(', ')})`),
-  ]
-
-  execFileSync(
-    'pnpm',
-    [
-      'exec',
-      'wrangler',
-      'd1',
-      'execute',
-      'DB',
-      '--local',
-      '--persist-to',
-      LOCAL_STATE_DIR,
-      '--command',
-      statements.join('; '),
-    ],
-    {
-      cwd: BACKEND_DIR,
-      stdio: ['ignore', 'ignore', 'inherit'],
-      env: { ...process.env, WRANGLER_HIDE_BANNER: 'true' },
-    },
-  )
-
-  return tables
+  const db = openLocalDb(process.env.LOCAL_STATE_DIR ?? DEFAULT_STATE_DIR)
+  try {
+    resetDb(db, games)
+  }
+  finally {
+    db.close()
+  }
+  return TABLE_NAMES
 }
