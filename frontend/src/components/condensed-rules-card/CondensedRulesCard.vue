@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import type { Game } from 'contracts'
+import { computed } from 'vue'
+import { applyingHouseRulesLabel } from '@/lib/utils/house-rules'
 import { visibleSectionsLabel } from '@/lib/utils/sections'
 import { gameAccentStyle } from '@/lib/utils/tile-color'
 
@@ -7,7 +9,15 @@ interface Props {
   game: Game
 }
 
-defineProps<Props>()
+const props = defineProps<Props>()
+
+const description = computed(() => {
+  const houseRulesLabel = applyingHouseRulesLabel(props.game)
+  if (houseRulesLabel)
+    return `${visibleSectionsLabel(props.game)} · ${houseRulesLabel} inside`
+
+  return visibleSectionsLabel(props.game)
+})
 </script>
 
 <template>
@@ -17,7 +27,7 @@ defineProps<Props>()
     chevron
     icon="i-lucide-book-open"
     title="Condensed rules"
-    :description="visibleSectionsLabel(game)"
+    :description="description"
     :style="gameAccentStyle(game.id)"
     class="border-game bg-game text-bg shadow-[0_0_40px_-4px] shadow-game/40"
   />

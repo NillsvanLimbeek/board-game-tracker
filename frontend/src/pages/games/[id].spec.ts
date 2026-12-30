@@ -79,6 +79,35 @@ describe('game page', () => {
     expect(wrapper.get('a[href="/games/1/condensed-rules"]').text()).toMatch(/1 section$/)
   })
 
+  it.each([
+    [2, '1 section · 2 house rules inside'],
+    [1, '1 section · 1 house rule inside'],
+    [0, '1 section'],
+  ])('counts only the House rules that apply on the Condensed rules card, such as %i', async (applyingCount, label) => {
+    stubGamesApi(fetchMock, [
+      {
+        name: 'Wingspan',
+        expansions: [
+          { name: 'Oceania', active: false },
+        ],
+        sections: [
+          { heading: 'Setup', text: '' },
+          { heading: 'Nectar', text: '', expansion: 'Oceania' },
+        ],
+        houseRules: [
+          { text: 'No snacks.', active: applyingCount > 0 },
+          { text: 'Deal six cards.', active: applyingCount > 1, section: 'Setup' },
+          { text: 'Skip nectar.', active: true, section: 'Nectar' },
+          { text: 'Lay an egg.', active: true, expansion: 'Oceania' },
+        ],
+      },
+    ])
+    const wrapper = await mountPages('/games/1')
+    await waitForTitle(wrapper, 'Wingspan')
+
+    expect(wrapper.get('a[href="/games/1/condensed-rules"]').text()).toBe(`Condensed rules${label}`)
+  })
+
   it('keeps the card filled in when every Section is hidden, and says so', async () => {
     stubGamesApi(fetchMock, [
       {
