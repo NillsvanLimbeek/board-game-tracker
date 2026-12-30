@@ -1,10 +1,9 @@
 ---
 name: open-pr
-description: Put finished work on a branch in logical commits, push it, and open a PR.
-disable-model-invocation: true
+description: Ship finished work as a PR, in logical commits on a pushed branch. Use when a change is implemented, reviewed and verified, or when the user asks to commit, push or open a PR.
 ---
 
-Turn the finished work into a PR the user can review commit by commit. Invoking this is the user's go-ahead to commit, push and open the PR, so run every step without asking again. Anything they typed after the command (an issue number, a branch name, files to leave out) overrides the defaults below.
+Turn the finished work into a PR the user can review commit by commit. The user has approved committing, pushing and opening the PR for all finished work, so run every step without asking. Anything they typed after the command (an issue number, a branch name, files to leave out) overrides the defaults below.
 
 ## 1. Take stock
 
