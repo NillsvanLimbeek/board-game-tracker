@@ -3,7 +3,7 @@ import { computed } from 'vue'
 
 interface Props {
   modelValue?: boolean
-  kind: 'expansion' | 'yours'
+  kind: 'expansion' | 'yours' | 'yours-outlined'
 }
 
 const props = defineProps<Props>()
@@ -12,6 +12,7 @@ const emit = defineEmits<{
   'update:modelValue': [on: boolean]
 }>()
 
+// `bg-muted` would be Nuxt UI's dark surface, so our muted text colour is `bg-(--color-muted)`.
 const ui = computed(() => {
   if (props.kind === 'expansion') {
     return {
@@ -20,9 +21,15 @@ const ui = computed(() => {
     }
   }
 
+  if (props.kind === 'yours-outlined') {
+    return {
+      base: 'data-[state=checked]:border-yours data-[state=checked]:bg-transparent data-[state=unchecked]:bg-text/20',
+      thumb: 'data-[state=checked]:bg-yours data-[state=unchecked]:bg-(--color-muted)',
+    }
+  }
+
   return {
     base: 'data-[state=checked]:bg-yours data-[state=unchecked]:bg-text/20',
-    // `bg-muted` would be Nuxt UI's dark surface, not our muted text colour.
     thumb: 'data-[state=unchecked]:bg-(--color-muted)',
   }
 })
