@@ -16,6 +16,10 @@ const expansionsWithSections = computed(() =>
 
 <template>
   <div class="border-t border-raised px-5 pb-8">
+    <WholeGameHouseRules
+      :game="game"
+      class="mt-5"
+    />
     <BaseNotice
       icon="i-lucide-copy-x"
       icon-class="text-expansion"

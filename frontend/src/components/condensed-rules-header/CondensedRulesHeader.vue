@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { Game } from 'contracts'
 import { computed } from 'vue'
+import { applyingHouseRulesLabel } from '@/lib/utils/house-rules'
 import { hasText, visibleSections, visibleSectionsLabel } from '@/lib/utils/sections'
 
 interface Props {
@@ -13,7 +14,7 @@ const emit = defineEmits<{
   back: []
 }>()
 
-const subtitle = computed(() => {
+const sectionsLabel = computed(() => {
   if (props.game.sections.length === 0)
     return 'Nothing written yet'
   const emptyCount = visibleSections(props.game).filter(section => !hasText(section)).length
@@ -21,6 +22,14 @@ const subtitle = computed(() => {
     return `${visibleSectionsLabel(props.game)} · ${emptyCount} still empty`
 
   return visibleSectionsLabel(props.game)
+})
+
+const subtitle = computed(() => {
+  const houseRulesLabel = applyingHouseRulesLabel(props.game)
+  if (houseRulesLabel)
+    return `${sectionsLabel.value} · ${houseRulesLabel}`
+
+  return sectionsLabel.value
 })
 </script>
 

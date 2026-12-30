@@ -4,6 +4,7 @@ import { computed, ref, useTemplateRef, watch } from 'vue'
 import { useOnScroll } from '@/composables/use-on-scroll'
 import { CURRENT_SECTION_MARGIN_PX } from '@/lib/constants/condensed-rules'
 import { expansionOf } from '@/lib/utils/expansions'
+import { applyingHouseRulesOfSection } from '@/lib/utils/house-rules'
 import { visibleSections } from '@/lib/utils/sections'
 
 interface Props {
@@ -43,6 +44,10 @@ watch(sections, updateCurrentSection, { flush: 'post' })
       class="sticky top-rules-bar z-10 h-rules-chips border-b border-raised bg-bg"
       @select="sectionElement($event)?.scrollIntoView()"
     />
+    <WholeGameHouseRules
+      :game="game"
+      class="mx-5 mt-5"
+    />
     <div class="divide-y divide-raised px-5">
       <CondensedRulesSection
         v-for="section in sections"
@@ -50,6 +55,7 @@ watch(sections, updateCurrentSection, { flush: 'post' })
         :key="section.id"
         :section="section"
         :expansion="expansionOf(game, section)"
+        :house-rules="applyingHouseRulesOfSection(game, section.id)"
         :edit-path="`/games/${game.id}/condensed-rules/${section.id}`"
         class="scroll-mt-[calc(var(--spacing-rules-bar)+var(--spacing-rules-chips))] last:min-h-[calc(100dvh-var(--spacing-rules-bar)-var(--spacing-rules-chips))]"
       />

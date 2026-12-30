@@ -21,6 +21,10 @@ function startWithSections(): void {
 
 <template>
   <div class="border-t border-raised px-5 pb-8">
+    <WholeGameHouseRules
+      :game="game"
+      class="mt-5"
+    />
     <BaseNotice
       icon="i-lucide-notebook-pen"
       icon-class="text-game"

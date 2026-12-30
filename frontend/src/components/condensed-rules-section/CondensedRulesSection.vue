@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import type { Expansion, Section } from 'contracts'
+import type { Expansion, HouseRule, Section } from 'contracts'
 import { MUTED_ITALICS_CLASS } from '@/lib/constants/markdown'
 import { hasText } from '@/lib/utils/sections'
 
 interface Props {
   section: Section
   expansion?: Expansion
+  houseRules: HouseRule[]
   editPath: string
 }
 
@@ -55,5 +56,12 @@ defineProps<Props>()
     >
       Add text
     </BaseDashedButton>
+    <HouseRuleNote
+      v-for="houseRule in houseRules"
+      :key="houseRule.id"
+      kind="sticker"
+      :house-rules="[houseRule]"
+      class="mt-3 ml-5"
+    />
   </section>
 </template>

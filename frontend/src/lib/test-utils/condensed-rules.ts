@@ -33,6 +33,22 @@ export function expansionLabels(wrapper: VueWrapper): Record<string, string[]> {
   ]))
 }
 
+export function shownHouseRules(wrapper: VueWrapper): Record<string, string[]> {
+  const texts = '[data-testid="house-rule-text"]'
+  const sections = wrapper.findAll('section')
+  return {
+    top: wrapper.findAll(texts).filter(({ element }) => !element.closest('section')).map(el => el.text()),
+    ...Object.fromEntries(sections.map(section => [
+      section.get('h2').text(),
+      textsOf(section, texts),
+    ])),
+  }
+}
+
+export function houseRuleTitles(wrapper: VueWrapper): string[] {
+  return textsOf(wrapper, '[role="note"] [data-testid="house-rule-title"]')
+}
+
 export function textsOf(wrapper: Pick<DOMWrapper<Element>, 'findAll'>, selector: string): string[] {
   return wrapper.findAll(selector).map(el => el.text())
 }
