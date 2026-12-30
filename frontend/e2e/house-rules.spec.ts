@@ -5,6 +5,7 @@ import { holdRequests } from './utils/hold-requests'
 import { askToDeleteHouseRule, confirmDeletingHouseRule, createHouseRule, deleteButton, deleteQuestion, failHouseRuleRequests, filledInLine, houseRuleCard, houseRulesCard, houseRulesOf, houseRuleSwitch, houseRuleTexts, listedHouseRules, ruleField, sectionChoice, sectionChoiceChip, switchHouseRuleOff, writingSummary } from './utils/house-rules'
 import { openQuickActions, WAYS_TO_CLOSE_SHEET } from './utils/quick-actions'
 import { expansionChip, expansionChoice, formattingButton, leaveQuestion, openKeyboard, saveButton, shownText, textField } from './utils/section-editor'
+import { settledBackground, TRANSPARENT, YOURS_COLOR } from './utils/settled-background'
 import { expect, test } from './utils/test'
 import { ERROR_RING, textColors } from './utils/text-colors'
 
@@ -614,6 +615,7 @@ test.describe('a hidden House rule', () => {
     await expect(page.getByText('6 rules · 1 applies right now', { exact: true })).toBeVisible()
     await expect(houseRuleCard(page, 'Applies.')).not.toContainText('Hidden')
     await expect(houseRuleCard(page, 'Applies.')).not.toHaveCSS('border-style', 'dashed')
+    await expect(houseRuleSwitch(page, 'Applies.')).toHaveCSS('background-color', YOURS_COLOR)
     for (const [text, reason] of [
       ['Own.', 'Undertow is off'],
       ['Section.', '40 Days in Daelore is off'],
@@ -623,6 +625,9 @@ test.describe('a hidden House rule', () => {
     ] as const) {
       await expect(houseRuleCard(page, text)).toContainText(`Hidden · ${reason}`)
       await expect(houseRuleCard(page, text)).toHaveCSS('border-style', 'dashed')
+      await expect(houseRuleSwitch(page, text)).toHaveCSS('border-color', YOURS_COLOR)
+      await expect(houseRuleSwitch(page, text)).toHaveCSS('background-color', TRANSPARENT)
+      await expect(houseRuleSwitch(page, text)).toBeChecked()
       await houseRuleCard(page, text).click()
       await expect(expansionChoice(page).getByRole('status')).toHaveText(`${reason}, so this rule is hidden for now.`)
       await page.getByRole('button', { name: 'Cancel' }).click()
@@ -635,13 +640,22 @@ test.describe('a hidden House rule', () => {
   test('only looks off when it\'s switched off too', async ({ page, request }) => {
     const { id: expansionId } = await createExpansion(request, 1, 'Undertow')
     await createHouseRule(request, 1, { text: 'No snacks.', expansionId })
+    const { id: switchedOffId } = await createHouseRule(request, 1, { text: 'Switched off.' })
+    await switchHouseRuleOff(request, 1, switchedOffId)
     await switchExpansionOff(request, 1, expansionId)
     await page.goto('/games/1/house-rules')
     const card = houseRuleCard(page, 'No snacks.')
+    const toggle = houseRuleSwitch(page, 'No snacks.')
     await expect(card).toContainText('Hidden · Undertow is off')
+    const offColor = await settledBackground(houseRuleSwitch(page, 'Switched off.'))
+    const answer = await holdRequests(page, '/api/games/*/house-rules/*')
 
-    await houseRuleSwitch(page, 'No snacks.').click()
+    await toggle.click()
 
+    await expect(toggle).not.toBeChecked()
+    await expect(toggle).toHaveCSS('border-color', TRANSPARENT)
+    await expect(toggle).toHaveCSS('background-color', offColor)
+    answer()
     await expect(card).toContainText('Off · not used')
     await expect(card).not.toContainText('Hidden')
     await expect(card).not.toHaveCSS('border-style', 'dashed')
@@ -674,10 +688,14 @@ test.describe('a hidden House rule', () => {
     await expect(houseRulesCard(page)).toContainText('None apply right now')
     await houseRulesCard(page).click()
     await expect(houseRuleCard(page, 'No snacks.')).toContainText('Hidden · Undertow is off')
+    await expect(houseRuleSwitch(page, 'No snacks.')).toHaveCSS('border-color', YOURS_COLOR)
     await page.getByRole('button', { name: 'Back' }).click()
     await expansionSwitch(page, 'Undertow').click()
 
     await expect(houseRulesCard(page)).toContainText('1 applies right now')
+    await houseRulesCard(page).click()
+    await expect(houseRuleSwitch(page, 'No snacks.')).toHaveCSS('background-color', YOURS_COLOR)
+    await expect(houseRuleSwitch(page, 'No snacks.')).toHaveCSS('border-color', TRANSPARENT)
   })
 })
 
