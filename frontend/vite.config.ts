@@ -11,7 +11,7 @@ import VueRouter from 'vue-router/vite'
 // their own database and can run beside `pnpm dev`.
 const ownStateDir = process.env.LOCAL_STATE_DIR
 
-export default defineConfig({
+export default defineConfig(({ command }) => ({
   // Two servers sharing a cache could rebuild dependencies under each other.
   cacheDir: ownStateDir
     ? 'node_modules/.vite-own-state'
@@ -27,7 +27,9 @@ export default defineConfig({
     ui({
       // components.d.ts and auto-imports.d.ts describe the app. Under Vitest they'd
       // also pick up test-only components (and a build would then drop them again).
-      dts: !process.env.VITEST,
+      // A build rewrites them in steps, so the e2e tests' build leaves them alone: a type check
+      // beside it would find components missing.
+      dts: !process.env.VITEST && !(command === 'build' && ownStateDir),
       // Bundle the icons that the templates name, so they show without a connection (ADR 0005)
       // instead of being fetched from the Iconify API. Nuxt UI's default icons (a chevron, the
       // loading spinner) are bundled either way, as long as @iconify-json/lucide is installed.
@@ -79,4 +81,4 @@ export default defineConfig({
       '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
   },
-})
+}))
