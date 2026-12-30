@@ -13,6 +13,7 @@ import { lucideIcons } from './lucide-icons'
 import { noInterfaceComments } from './no-interface-comments'
 import { numericRouteIds } from './numeric-route-ids'
 import { schemaName } from './schema-name'
+import { selectText } from './select-text'
 import { separateRoutes } from './separate-routes'
 import { specOnlyTests } from './spec-only-tests'
 import { tolerantDeletes } from './tolerant-deletes'
@@ -36,6 +37,7 @@ export const standards: ESLint.Plugin = {
     'no-interface-comments': noInterfaceComments,
     'numeric-route-ids': numericRouteIds,
     'schema-name': schemaName,
+    'select-text': selectText,
     'separate-routes': separateRoutes,
     'spec-only-tests': specOnlyTests,
     'tolerant-deletes': tolerantDeletes,

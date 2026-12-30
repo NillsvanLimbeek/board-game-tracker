@@ -127,6 +127,10 @@ export default antfu(
     rules: { 'standards/spec-only-tests': 'error' },
   },
   {
+    files: ['frontend/e2e/**/*.ts'],
+    rules: { 'standards/select-text': 'error' },
+  },
+  {
     files: ['frontend/src/components/**/*.vue'],
     rules: { 'standards/component-folder': 'error' },
   },
