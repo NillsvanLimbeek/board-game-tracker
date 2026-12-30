@@ -13,6 +13,13 @@ export async function blockIconifyApi(page: Page): Promise<string[]> {
 }
 
 /** While an icon's data is missing, it's an `<svg>` without shapes. */
+const ICON = 'svg[aria-hidden="true"]:has(*)'
+
 export function iconIn(element: Locator): Locator {
-  return element.locator('svg[aria-hidden="true"]:has(*)')
+  return element.locator(ICON)
+}
+
+/** For an icon outside a button or link: the one next to a heading or field, leaving out those in buttons beside it. */
+export function iconBeside(element: Locator): Locator {
+  return element.locator('xpath=..').locator(`:scope > ${ICON}, :scope > span > ${ICON}`)
 }
