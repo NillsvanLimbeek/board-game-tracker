@@ -2,6 +2,7 @@ import process from 'node:process'
 import { defineConfig, devices } from '@playwright/test'
 import { E2E_STATE_DIR } from './e2e/utils/local-state'
 import { serverPort } from './e2e/utils/server-port'
+import { SERVER_READY_MESSAGE } from './e2e/utils/server-ready'
 
 const port = serverPort(import.meta.dirname)
 const API_SPECS = '**/*-api.spec.ts'
@@ -68,10 +69,11 @@ export default defineConfig({
 
   webServer: {
     // Tests a build, so the app's source can change during a run.
-    command: `pnpm preview --port ${port} --strictPort`,
-    port,
-    // A running server may be testing an older build.
-    reuseExistingServer: false,
+    command: `node scripts/serve-e2e-build.ts --port ${port}`,
+    // With `port`, a second run could take the first run's server for its own.
+    wait: {
+      stdout: new RegExp(SERVER_READY_MESSAGE),
+    },
     env: { LOCAL_STATE_DIR: E2E_STATE_DIR },
   },
 })
