@@ -85,8 +85,11 @@ export function sectionChoiceChip(page: Page, name: string): Locator {
   return sectionChoice(page).getByRole('button', { name, exact: true })
 }
 
-export function sectionChoiceScroll(page: Page): Promise<number> {
-  return sectionChoiceChip(page, 'Whole game').evaluate(chip => chip.parentElement!.scrollLeft)
+export function sectionChoiceScroll(page: Page): Promise<{ left: number, end: number }> {
+  return sectionChoiceChip(page, 'Whole game').evaluate((chip) => {
+    const row = chip.parentElement!
+    return { left: row.scrollLeft, end: row.scrollWidth - row.clientWidth }
+  })
 }
 
 export function filledInLine(page: Page): Locator {

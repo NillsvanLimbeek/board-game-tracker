@@ -158,12 +158,15 @@ test.describe('a House rule for the last of many Sections', () => {
     const loadFonts = await holdRequests(page, '**/*.woff2')
     await page.goto('/games/1/house-rules/1', { waitUntil: 'commit' })
     await sectionChoiceChip(page, 'Loot and training').click()
-    const scrolled = await sectionChoiceScroll(page)
+    const before = await sectionChoiceScroll(page)
 
     loadFonts()
     await fontsLoaded(page)
 
-    expect(await sectionChoiceScroll(page)).toBe(scrolled)
+    const after = await sectionChoiceScroll(page)
+    // Where the fallback font is the wider one, the row gets shorter and can end before that point.
+    const expected = Math.min(before.left, after.end)
+    expect(Math.abs(after.left - expected)).toBeLessThan(2)
   })
 })
 
