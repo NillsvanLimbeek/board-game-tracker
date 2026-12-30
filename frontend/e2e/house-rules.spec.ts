@@ -2,7 +2,7 @@ import { CANCEL_DELETING, confirmDeletingSection } from './utils/arrange-section
 import { createSection, orderSections } from './utils/condensed-rules'
 import { createExpansion, expansionSwitch, switchExpansionOff } from './utils/expansions'
 import { holdRequests } from './utils/hold-requests'
-import { askToDeleteHouseRule, confirmDeletingHouseRule, createHouseRule, deleteButton, deleteQuestion, failHouseRuleRequests, filledInLine, houseRuleCard, houseRulesCard, houseRulesOf, houseRuleSwitch, houseRuleTexts, listedHouseRules, ruleField, sectionChoice, sectionChoiceChip, switchHouseRuleOff, writingSummary } from './utils/house-rules'
+import { askToDeleteHouseRule, confirmDeletingHouseRule, createHouseRule, deleteButton, deleteQuestion, failHouseRuleRequests, filledInLine, houseRuleCard, houseRulesCard, houseRulesOf, houseRuleSwitch, houseRuleSwitchThumb, houseRuleTexts, listedHouseRules, ruleField, sectionChoice, sectionChoiceChip, switchHouseRuleOff, writingSummary } from './utils/house-rules'
 import { openQuickActions, WAYS_TO_CLOSE_SHEET } from './utils/quick-actions'
 import { expansionChip, expansionChoice, formattingButton, leaveQuestion, openKeyboard, saveButton, shownText, textField } from './utils/section-editor'
 import { settledBackground, TRANSPARENT, YOURS_COLOR } from './utils/settled-background'
@@ -659,6 +659,23 @@ test.describe('a hidden House rule', () => {
     await expect(card).toContainText('Off · not used')
     await expect(card).not.toContainText('Hidden')
     await expect(card).not.toHaveCSS('border-style', 'dashed')
+  })
+
+  test('has a gap around the thumb of its switch, until it\'s switched off', async ({ page, request }) => {
+    const { id: expansionId } = await createExpansion(request, 1, 'Undertow')
+    await createHouseRule(request, 1, { text: 'No snacks.', expansionId })
+    await createHouseRule(request, 1, { text: 'Applies.' })
+    await switchExpansionOff(request, 1, expansionId)
+    await page.goto('/games/1/house-rules')
+    const thumb = houseRuleSwitchThumb(page, 'No snacks.')
+
+    await expect(thumb).toHaveCSS('border', `1px solid ${TRANSPARENT}`)
+    await expect(thumb).toHaveCSS('background-clip', 'padding-box')
+    await expect(houseRuleSwitchThumb(page, 'Applies.')).toHaveCSS('border-width', '0px')
+
+    await houseRuleSwitch(page, 'No snacks.').click()
+
+    await expect(thumb).toHaveCSS('border-width', '0px')
   })
 
   test('is announced on the edit screen as soon as a choice hides it, instead of the "Filled in" line', async ({ page, request }) => {

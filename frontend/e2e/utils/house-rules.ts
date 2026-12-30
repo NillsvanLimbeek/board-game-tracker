@@ -52,6 +52,10 @@ export function houseRuleSwitch(page: Page, text: string): Locator {
   return page.getByRole('switch', { name: text, exact: true })
 }
 
+export function houseRuleSwitchThumb(page: Page, text: string): Locator {
+  return houseRuleSwitch(page, text).locator('[data-slot="thumb"]')
+}
+
 export function houseRuleCard(page: Page, text: string): Locator {
   return page.getByRole('link', { name: text })
 }
