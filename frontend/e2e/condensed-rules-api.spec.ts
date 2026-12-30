@@ -1,5 +1,6 @@
-import { createSection, INVALID_SECTIONS, orderSections, sectionsOf, startCondensedRules } from './utils/condensed-rules'
+import { createSection, INVALID_SECTIONS, orderSections, startCondensedRules } from './utils/condensed-rules'
 import { createExpansion } from './utils/expansions'
+import { readGame } from './utils/games'
 import { expect, test } from './utils/test'
 
 test.use({
@@ -30,8 +31,8 @@ test.describe('POST /api/games/:id/condensed-rules', () => {
         expansionId: null,
       },
     ])
-    expect(await sectionsOf(request, 2)).toEqual(sections)
-    expect(await sectionsOf(request, 1)).toEqual([])
+    expect((await readGame(request, 2))?.sections).toEqual(sections)
+    expect((await readGame(request, 1))?.sections).toEqual([])
   })
 
   test('answers 409 for a Game that already has Condensed rules, leaving them as they were', async ({ request }) => {
@@ -47,7 +48,7 @@ test.describe('POST /api/games/:id/condensed-rules', () => {
     expect(await response.json()).toEqual({
       error: expect.any(String),
     })
-    expect(await sectionsOf(request, 2)).toEqual(sections)
+    expect((await readGame(request, 2))?.sections).toEqual(sections)
   })
 
   for (const data of [
@@ -64,7 +65,7 @@ test.describe('POST /api/games/:id/condensed-rules', () => {
       expect(await response.json()).toEqual({
         error: expect.any(String),
       })
-      expect(await sectionsOf(request, 2)).toEqual([])
+      expect((await readGame(request, 2))?.sections).toEqual([])
     })
   }
 
@@ -97,12 +98,12 @@ test('keeps a Game\'s Sections when it is edited, and deletes them along with it
     },
   })
   expect(await updated.json()).toMatchObject({ sections })
-  expect(await sectionsOf(request, 2)).toEqual(sections)
+  expect((await readGame(request, 2))?.sections).toEqual(sections)
 
   const deleted = await request.delete('/api/games/2')
 
   expect(deleted.status()).toBe(204)
-  expect(await sectionsOf(request, 2)).toBeUndefined()
+  expect(await readGame(request, 2)).toBeUndefined()
 })
 
 test.describe('POST /api/games/:id/sections', () => {
@@ -125,14 +126,14 @@ test.describe('POST /api/games/:id/sections', () => {
       text: 'Count **habitats**.',
       expansionId: null,
     })
-    expect(await sectionsOf(request, 2)).toEqual([setup, added])
+    expect((await readGame(request, 2))?.sections).toEqual([setup, added])
   })
 
   test('adds the first Section of a Game without Condensed rules', async ({ request }) => {
     const added = await createSection(request, 2, { heading: 'Setup', text: '' })
 
-    expect(await sectionsOf(request, 2)).toEqual([added])
-    expect(await sectionsOf(request, 1)).toEqual([])
+    expect((await readGame(request, 2))?.sections).toEqual([added])
+    expect((await readGame(request, 1))?.sections).toEqual([])
   })
 
   for (const data of INVALID_SECTIONS) {
@@ -143,7 +144,7 @@ test.describe('POST /api/games/:id/sections', () => {
       expect(await response.json()).toEqual({
         error: expect.any(String),
       })
-      expect(await sectionsOf(request, 2)).toEqual([])
+      expect((await readGame(request, 2))?.sections).toEqual([])
     })
   }
 
@@ -176,7 +177,7 @@ test.describe('PUT /api/games/:gameId/sections/:id', () => {
       expansionId: null,
     }
     expect(await response.json()).toEqual(updated)
-    expect(await sectionsOf(request, 2)).toEqual([updated, end])
+    expect((await readGame(request, 2))?.sections).toEqual([updated, end])
   })
 
   for (const data of INVALID_SECTIONS) {
@@ -186,7 +187,7 @@ test.describe('PUT /api/games/:gameId/sections/:id', () => {
       const response = await request.put(`/api/games/2/sections/${sections[0]!.id}`, { data })
 
       expect(response.status()).toBe(400)
-      expect(await sectionsOf(request, 2)).toEqual(sections)
+      expect((await readGame(request, 2))?.sections).toEqual(sections)
     })
   }
 
@@ -199,7 +200,7 @@ test.describe('PUT /api/games/:gameId/sections/:id', () => {
       })
       expect(response.status()).toBe(404)
     }
-    expect(await sectionsOf(request, 2)).toEqual(sections)
+    expect((await readGame(request, 2))?.sections).toEqual(sections)
   })
 })
 
@@ -210,7 +211,7 @@ test.describe('DELETE /api/games/:gameId/sections/:id', () => {
     const response = await request.delete(`/api/games/2/sections/${turn!.id}`)
 
     expect(response.status()).toBe(204)
-    expect(await sectionsOf(request, 2)).toEqual([setup, end])
+    expect((await readGame(request, 2))?.sections).toEqual([setup, end])
   })
 
   test('answers 404 for an unknown Section, also when it\'s another Game\'s', async ({ request }) => {
@@ -221,7 +222,7 @@ test.describe('DELETE /api/games/:gameId/sections/:id', () => {
       expect(response.status()).toBe(404)
       expect(await response.json()).toEqual({ error: 'This Section does not exist' })
     }
-    expect(await sectionsOf(request, 2)).toEqual(sections)
+    expect((await readGame(request, 2))?.sections).toEqual(sections)
   })
 })
 
@@ -232,7 +233,7 @@ test.describe('a Section\'s Expansion', () => {
 
     const section = await createSection(request, 2, { heading: 'Setup', expansionId: landmarks.id })
     expect(section.expansionId).toBe(landmarks.id)
-    expect(await sectionsOf(request, 2)).toEqual([section])
+    expect((await readGame(request, 2))?.sections).toEqual([section])
 
     for (const expansionId of [rivers.id, null]) {
       const response = await request.put(`/api/games/2/sections/${section.id}`, {
@@ -240,7 +241,7 @@ test.describe('a Section\'s Expansion', () => {
       })
       expect(response.status()).toBe(200)
       expect(await response.json()).toMatchObject({ expansionId })
-      expect(await sectionsOf(request, 2)).toMatchObject([
+      expect((await readGame(request, 2))?.sections).toMatchObject([
         { expansionId },
       ])
     }
@@ -260,7 +261,7 @@ test.describe('a Section\'s Expansion', () => {
         expect(await response.json()).toEqual({ error: 'This Expansion does not exist' })
       }
     }
-    expect(await sectionsOf(request, 2)).toEqual([section])
+    expect((await readGame(request, 2))?.sections).toEqual([section])
   })
 
   test('takes the Section along when it is deleted, leaving the others', async ({ request }) => {
@@ -273,7 +274,7 @@ test.describe('a Section\'s Expansion', () => {
     const response = await request.delete(`/api/games/2/expansions/${landmarks.id}`)
 
     expect(response.status()).toBe(204)
-    expect(await sectionsOf(request, 2)).toEqual([setup, riverSetup])
+    expect((await readGame(request, 2))?.sections).toEqual([setup, riverSetup])
   })
 })
 
@@ -285,10 +286,10 @@ test.describe('PUT /api/games/:id/condensed-rules/order', () => {
 
     expect(response.status()).toBe(200)
     expect(await response.json()).toEqual([end, setup, turn])
-    expect(await sectionsOf(request, 2)).toEqual([end, setup, turn])
+    expect((await readGame(request, 2))?.sections).toEqual([end, setup, turn])
 
     const added = await createSection(request, 2, { heading: 'Scoring', text: '' })
-    expect(await sectionsOf(request, 2)).toEqual([end, setup, turn, added])
+    expect((await readGame(request, 2))?.sections).toEqual([end, setup, turn, added])
   })
 
   test('puts Sections it isn\'t given at the end, in the order they had', async ({ request }) => {
@@ -315,7 +316,7 @@ test.describe('PUT /api/games/:id/condensed-rules/order', () => {
 
     expect(response.status()).toBe(200)
     expect(await response.json()).toEqual([end, setup])
-    expect(await sectionsOf(request, 1)).toEqual(others)
+    expect((await readGame(request, 1))?.sections).toEqual(others)
   })
 
   for (const data of [

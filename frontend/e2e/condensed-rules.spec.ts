@@ -1,4 +1,5 @@
 import { currentChip, distanceBelowChips, scrollToSection, SECTION_PADDING, sectionChips, startCondensedRules } from './utils/condensed-rules'
+import { failRequests } from './utils/fail-requests'
 import { expect, test } from './utils/test'
 
 test.use({
@@ -27,10 +28,7 @@ test.describe('starting', () => {
 
   test('shows an error when it fails, until trying again works', async ({ page }) => {
     await page.goto('/games/1/condensed-rules')
-    await page.route('/api/games/*/condensed-rules', route => route.fulfill({
-      status: 500,
-      json: { error: 'Nope' },
-    }))
+    await failRequests(page, '/api/games/*/condensed-rules')
 
     await page.getByRole('button', { name: 'Start with sections' }).click()
     await expect(page.getByRole('alert')).toHaveText('Couldn\'t add the Sections. Try again.')

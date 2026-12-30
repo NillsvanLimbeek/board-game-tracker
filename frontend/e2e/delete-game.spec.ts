@@ -1,4 +1,5 @@
 import { columnBox, pageScrollTop } from './utils/column'
+import { failRequests } from './utils/fail-requests'
 import { holdRequests } from './utils/hold-requests'
 import { askToDelete, confirmDelete, holdSheetAtEndOfSlide, openQuickActions, quickActionsSheet, sheetLayout, swipeSheetDown, swipeSheetDownByButton, tapOutsideSheet, waitOutSheetSlide, WAYS_TO_CLOSE_SHEET } from './utils/quick-actions'
 import { expect, test } from './utils/test'
@@ -68,10 +69,7 @@ test.describe('quick actions sheet', () => {
     await page.goto('/')
 
     await openQuickActions(page, 'Cascadia')
-    await page.route('/api/games/*', route => route.fulfill({
-      status: 400,
-      json: { error: 'Nope' },
-    }))
+    await failRequests(page, '/api/games/*')
     const before = await sheetLayout(page)
 
     await page.getByRole('button', { name: 'Delete game' }).click()

@@ -1,6 +1,7 @@
 import { createSection } from './utils/condensed-rules'
 import { createExpansion } from './utils/expansions'
-import { createHouseRule, houseRulesOf, INVALID_HOUSE_RULES, switchHouseRuleOff } from './utils/house-rules'
+import { readGame } from './utils/games'
+import { createHouseRule, INVALID_HOUSE_RULES, switchHouseRuleOff } from './utils/house-rules'
 import { expect, test } from './utils/test'
 
 test.use({
@@ -19,8 +20,8 @@ test.describe('POST /api/games/:id/house-rules', () => {
       expansionId: null,
       active: true,
     })
-    expect(await houseRulesOf(request, 2)).toEqual([first, second])
-    expect(await houseRulesOf(request, 1)).toEqual([])
+    expect((await readGame(request, 2))?.houseRules).toEqual([first, second])
+    expect((await readGame(request, 1))?.houseRules).toEqual([])
   })
 
   for (const data of INVALID_HOUSE_RULES) {
@@ -31,7 +32,7 @@ test.describe('POST /api/games/:id/house-rules', () => {
       expect(await response.json()).toEqual({
         error: expect.any(String),
       })
-      expect(await houseRulesOf(request, 2)).toEqual([])
+      expect((await readGame(request, 2))?.houseRules).toEqual([])
     })
   }
 
@@ -58,7 +59,7 @@ test.describe('PUT /api/games/:gameId/house-rules/:id', () => {
     expect(response.status()).toBe(200)
     const updated = { ...first, text: '- Read it once' }
     expect(await response.json()).toEqual(updated)
-    expect(await houseRulesOf(request, 2)).toEqual([updated, second])
+    expect((await readGame(request, 2))?.houseRules).toEqual([updated, second])
   })
 
   for (const data of INVALID_HOUSE_RULES) {
@@ -68,7 +69,7 @@ test.describe('PUT /api/games/:gameId/house-rules/:id', () => {
       const response = await request.put(`/api/games/2/house-rules/${houseRule.id}`, { data })
 
       expect(response.status()).toBe(400)
-      expect(await houseRulesOf(request, 2)).toEqual([houseRule])
+      expect((await readGame(request, 2))?.houseRules).toEqual([houseRule])
     })
   }
 })
@@ -86,7 +87,7 @@ test.describe('PATCH /api/games/:gameId/house-rules/:id', () => {
 
       expect(response.status()).toBe(200)
       expect(await response.json()).toEqual({ ...first, active })
-      expect(await houseRulesOf(request, 2)).toEqual([
+      expect((await readGame(request, 2))?.houseRules).toEqual([
         { ...first, active },
         second,
       ])
@@ -103,7 +104,7 @@ test.describe('PATCH /api/games/:gameId/house-rules/:id', () => {
       const response = await request.patch(`/api/games/2/house-rules/${houseRule.id}`, { data })
 
       expect(response.status()).toBe(400)
-      expect(await houseRulesOf(request, 2)).toEqual([houseRule])
+      expect((await readGame(request, 2))?.houseRules).toEqual([houseRule])
     })
   }
 })
@@ -117,7 +118,7 @@ test('editing a House rule that\'s off keeps it off', async ({ request }) => {
   })
 
   expect(await response.json()).toMatchObject({ text: 'Snacks.', active: false })
-  expect(await houseRulesOf(request, 2)).toMatchObject([
+  expect((await readGame(request, 2))?.houseRules).toMatchObject([
     { text: 'Snacks.', active: false },
   ])
 })
@@ -129,7 +130,7 @@ test('deletes a House rule with 204, leaving the others', async ({ request }) =>
   const response = await request.delete(`/api/games/2/house-rules/${first.id}`)
 
   expect(response.status()).toBe(204)
-  expect(await houseRulesOf(request, 2)).toEqual([second])
+  expect((await readGame(request, 2))?.houseRules).toEqual([second])
 })
 
 test('answers 404 for changing, switching or deleting an unknown House rule, or one of another Game', async ({ request }) => {
@@ -149,7 +150,7 @@ test('answers 404 for changing, switching or deleting an unknown House rule, or 
       expect(await response.json()).toEqual({ error: 'This House rule does not exist' })
     }
   }
-  expect(await houseRulesOf(request, 2)).toEqual([houseRule])
+  expect((await readGame(request, 2))?.houseRules).toEqual([houseRule])
 })
 
 test.describe('a House rule\'s Section', () => {
@@ -165,7 +166,7 @@ test.describe('a House rule\'s Section', () => {
         data: { text: 'No snacks.', sectionId, expansionId: null },
       })
       expect(response.status()).toBe(200)
-      expect(await houseRulesOf(request, 2)).toEqual([
+      expect((await readGame(request, 2))?.houseRules).toEqual([
         { ...houseRule, sectionId },
       ])
     }
@@ -185,7 +186,7 @@ test.describe('a House rule\'s Section', () => {
         expect(await response.json()).toEqual({ error: 'This Section does not exist' })
       }
     }
-    expect(await houseRulesOf(request, 2)).toEqual([houseRule])
+    expect((await readGame(request, 2))?.houseRules).toEqual([houseRule])
   })
 
   test('is taken off when the Section is deleted, keeping the House rule', async ({ request }) => {
@@ -194,7 +195,7 @@ test.describe('a House rule\'s Section', () => {
 
     await request.delete(`/api/games/2/sections/${setup.id}`)
 
-    expect(await houseRulesOf(request, 2)).toEqual([
+    expect((await readGame(request, 2))?.houseRules).toEqual([
       { ...houseRule, sectionId: null },
     ])
   })
@@ -206,7 +207,7 @@ test.describe('a House rule\'s Section', () => {
 
     await request.delete(`/api/games/2/expansions/${expansionId}`)
 
-    expect(await houseRulesOf(request, 2)).toEqual([
+    expect((await readGame(request, 2))?.houseRules).toEqual([
       { ...houseRule, sectionId: null },
     ])
   })
@@ -225,7 +226,7 @@ test.describe('a House rule\'s Expansion', () => {
         data: { text: 'No snacks.', sectionId: null, expansionId },
       })
       expect(response.status()).toBe(200)
-      expect(await houseRulesOf(request, 2)).toEqual([
+      expect((await readGame(request, 2))?.houseRules).toEqual([
         { ...houseRule, expansionId },
       ])
     }
@@ -245,7 +246,7 @@ test.describe('a House rule\'s Expansion', () => {
         expect(await response.json()).toEqual({ error: 'This Expansion does not exist' })
       }
     }
-    expect(await houseRulesOf(request, 2)).toEqual([houseRule])
+    expect((await readGame(request, 2))?.houseRules).toEqual([houseRule])
   })
 
   test('stays the same when its Section gets another one', async ({ request }) => {
@@ -257,7 +258,7 @@ test.describe('a House rule\'s Expansion', () => {
       data: { heading: 'Setup', text: '', expansionId: null },
     })
 
-    expect(await houseRulesOf(request, 2)).toEqual([houseRule])
+    expect((await readGame(request, 2))?.houseRules).toEqual([houseRule])
   })
 
   test('takes its House rules along when it is deleted, leaving the others', async ({ request }) => {
@@ -270,7 +271,7 @@ test.describe('a House rule\'s Expansion', () => {
 
     await request.delete(`/api/games/2/expansions/${landmarks.id}`)
 
-    expect(await houseRulesOf(request, 2)).toEqual([
+    expect((await readGame(request, 2))?.houseRules).toEqual([
       { ...ofRivers, sectionId: null },
     ])
   })
