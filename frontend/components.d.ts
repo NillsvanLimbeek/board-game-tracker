@@ -73,6 +73,7 @@ declare module 'vue' {
     HeroCard: typeof import('./src/components/hero-card/HeroCard.vue')['default']
     HouseRuleCard: typeof import('./src/components/house-rule-card/HouseRuleCard.vue')['default']
     HouseRuleEditor: typeof import('./src/components/house-rule-editor/HouseRuleEditor.vue')['default']
+    HouseRuleNote: typeof import('./src/components/house-rule-note/HouseRuleNote.vue')['default']
     HouseRuleRow: typeof import('./src/components/house-rule-row/HouseRuleRow.vue')['default']
     HouseRulesCard: typeof import('./src/components/house-rules-card/HouseRulesCard.vue')['default']
     HouseRuleSectionField: typeof import('./src/components/house-rule-section-field/HouseRuleSectionField.vue')['default']
@@ -116,5 +117,6 @@ declare module 'vue' {
     UInput: typeof import('./../node_modules/.pnpm/@nuxt+ui@4.13.2_c2d8bfda45705951e1d84bd6d3c9126e/node_modules/@nuxt/ui/dist/runtime/components/Input.vue')['default']
     UInputMenu: typeof import('./../node_modules/.pnpm/@nuxt+ui@4.13.2_c2d8bfda45705951e1d84bd6d3c9126e/node_modules/@nuxt/ui/dist/runtime/components/InputMenu.vue')['default']
     USwitch: typeof import('./../node_modules/.pnpm/@nuxt+ui@4.13.2_c2d8bfda45705951e1d84bd6d3c9126e/node_modules/@nuxt/ui/dist/runtime/components/Switch.vue')['default']
+    WholeGameHouseRules: typeof import('./src/components/whole-game-house-rules/WholeGameHouseRules.vue')['default']
   }
 }

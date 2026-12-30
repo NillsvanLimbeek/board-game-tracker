@@ -13,8 +13,26 @@ export function expansionsHiding(game: Game, houseRule: Pick<HouseRule, 'section
   return offExpansions(game, [houseRule, ...itsSection])
 }
 
+export function houseRulesOfSection({ houseRules }: Pick<Game, 'houseRules'>, sectionId: HouseRule['sectionId']): HouseRule[] {
+  return houseRules.filter(houseRule => houseRule.sectionId === sectionId)
+}
+
 function applyingHouseRules(game: Game): HouseRule[] {
   return game.houseRules.filter(houseRule => houseRule.active && expansionsHiding(game, houseRule).length === 0)
+}
+
+export function applyingHouseRulesOfSection(game: Game, sectionId: HouseRule['sectionId']): HouseRule[] {
+  return houseRulesOfSection({
+    houseRules: applyingHouseRules(game),
+  }, sectionId)
+}
+
+export function applyingHouseRulesLabel(game: Game): string | undefined {
+  const count = applyingHouseRules(game).length
+  if (count === 0)
+    return undefined
+
+  return countLabel(count, 'house rule')
 }
 
 export function applyingLabel(game: Game): string {
@@ -35,7 +53,7 @@ export function houseRuleGroups(game: Game): HouseRuleGroup[] {
     .map(({ id, heading }) => ({
       sectionId: id,
       heading,
-      houseRules: game.houseRules.filter(({ sectionId }) => sectionId === id),
+      houseRules: houseRulesOfSection(game, id),
     }))
     .filter(({ houseRules }) => houseRules.length > 0)
 }

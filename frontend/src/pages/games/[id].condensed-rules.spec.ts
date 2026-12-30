@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { expansionLabels, openCondensedRules, openCondensedRulesOf, sectionText, textsOf } from '@/lib/test-utils/condensed-rules'
+import { expansionLabels, houseRuleTitles, openCondensedRules, openCondensedRulesOf, sectionText, shownHouseRules, textsOf } from '@/lib/test-utils/condensed-rules'
 import { jsonResponse } from '@/lib/test-utils/fetch'
 import { button } from '@/lib/test-utils/form'
 import { waitForTitle } from '@/lib/test-utils/game-page'
@@ -165,6 +165,107 @@ describe('condensed rules page', () => {
     ])
     expect(wrapper.find('nav').exists()).toBe(false)
     expect(button(wrapper, 'Add a base-game section').attributes('href')).toBe('/games/1/condensed-rules/new')
+  })
+
+  it('shows a House rule below the text of its Section, and those for the whole game at the top', async () => {
+    const wrapper = await openCondensedRulesOf(fetchMock, {
+      name: 'Wingspan',
+      sections: [
+        { heading: 'Setup', text: 'Deal 5 bird cards.' },
+        { heading: 'Birds', text: '' },
+      ],
+      houseRules: [
+        { text: 'Deal **six** cards.', active: true, section: 'Setup' },
+        { text: 'No snacks.', active: true },
+        { text: 'Keep two.', active: true, section: 'Setup' },
+        { text: '- Read aloud\n- Skip flavour text', active: true },
+      ],
+    })
+
+    expect(shownHouseRules(wrapper)).toEqual({
+      top: ['No snacks.', 'Read aloud\nSkip flavour text'],
+      Setup: ['Deal six cards.', 'Keep two.'],
+      Birds: [],
+    })
+    expect(houseRuleTitles(wrapper)).toEqual(['House rules · Whole game', 'House rule', 'House rule'])
+    expect(textsOf(wrapper, '[data-testid="house-rule-text"] strong')).toEqual(['six'])
+    expect(textsOf(wrapper, '[data-testid="house-rule-text"] li')).toEqual(['Read aloud', 'Skip flavour text'])
+    expect(wrapper.text()).toContain('2 sections · 1 still empty · 4 house rules')
+  })
+
+  it('shows and counts only the House rules that apply', async () => {
+    const wrapper = await openCondensedRulesOf(fetchMock, {
+      name: 'Wingspan',
+      expansions: [
+        { name: 'Oceania', active: false },
+        'Asia',
+      ],
+      sections: [
+        { heading: 'Setup', text: 'Deal 5 bird cards.' },
+        { heading: 'Nectar', text: 'Any food.', expansion: 'Oceania' },
+      ],
+      houseRules: [
+        { text: 'Switched off.', active: false },
+        { text: 'Switched off too.', active: false, section: 'Setup' },
+        { text: 'Expansion off.', active: true, expansion: 'Oceania' },
+        {
+          text: 'Expansion off too.',
+          active: true,
+          section: 'Setup',
+          expansion: 'Oceania',
+        },
+        { text: 'Section hidden.', active: true, section: 'Nectar' },
+        {
+          text: 'Applies.',
+          active: true,
+          section: 'Setup',
+          expansion: 'Asia',
+        },
+      ],
+    })
+
+    expect(shownHouseRules(wrapper)).toEqual({
+      top: [],
+      Setup: ['Applies.'],
+    })
+    expect(houseRuleTitles(wrapper)).toEqual(['House rule'])
+    expect(wrapper.text()).toContain('1 section · 1 house rule')
+    expect(wrapper.text()).not.toContain('1 house rules')
+  })
+
+  it('keeps showing the House rules for the whole game when every Section is hidden', async () => {
+    const wrapper = await openCondensedRulesOf(fetchMock, {
+      name: 'Wingspan',
+      expansions: [
+        { name: 'Oceania', active: false },
+      ],
+      sections: [
+        { heading: 'Nectar', text: '', expansion: 'Oceania' },
+      ],
+      houseRules: [
+        { text: 'No snacks.', active: true },
+        { text: 'Section hidden.', active: true, section: 'Nectar' },
+      ],
+    })
+
+    expect(wrapper.text()).toContain('1 section · all hidden · 1 house rule')
+    expect(textsOf(wrapper, '[data-testid="house-rule-text"]')).toEqual(['No snacks.'])
+    expect(houseRuleTitles(wrapper)).toEqual(['House rules · Whole game'])
+  })
+
+  it('shows the House rules for the whole game before there are any Sections', async () => {
+    const wrapper = await openCondensedRulesOf(fetchMock, {
+      name: 'Wingspan',
+      sections: [],
+      houseRules: [
+        { text: 'No snacks.', active: true },
+        { text: 'Switched off.', active: false },
+      ],
+    })
+
+    expect(wrapper.text()).toContain('Nothing written yet · 1 house rule')
+    expect(textsOf(wrapper, '[data-testid="house-rule-text"]')).toEqual(['No snacks.'])
+    expect(houseRuleTitles(wrapper)).toEqual(['House rules · Whole game'])
   })
 
   it('goes back to the Game page when the page was opened directly', async () => {
