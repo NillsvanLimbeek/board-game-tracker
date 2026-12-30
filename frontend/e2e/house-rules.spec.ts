@@ -1,8 +1,9 @@
 import { CANCEL_DELETING, confirmDeletingSection } from './utils/arrange-sections'
 import { createSection, orderSections } from './utils/condensed-rules'
 import { createExpansion, expansionSwitch, switchExpansionOff } from './utils/expansions'
+import { fontsLoaded } from './utils/fonts'
 import { holdRequests } from './utils/hold-requests'
-import { askToDeleteHouseRule, confirmDeletingHouseRule, createHouseRule, deleteButton, deleteQuestion, failHouseRuleRequests, filledInLine, houseRuleCard, houseRulesCard, houseRulesOf, houseRuleSwitch, houseRuleSwitchThumb, houseRuleTexts, listedHouseRules, ruleField, sectionChoice, sectionChoiceChip, switchHouseRuleOff, writingSummary } from './utils/house-rules'
+import { askToDeleteHouseRule, confirmDeletingHouseRule, createHouseRule, deleteButton, deleteQuestion, failHouseRuleRequests, filledInLine, houseRuleCard, houseRulesCard, houseRulesOf, houseRuleSwitch, houseRuleSwitchThumb, houseRuleTexts, listedHouseRules, ruleField, sectionChoice, sectionChoiceChip, sectionChoiceScroll, switchHouseRuleOff, writingSummary } from './utils/house-rules'
 import { openQuickActions, WAYS_TO_CLOSE_SHEET } from './utils/quick-actions'
 import { expansionChip, expansionChoice, formattingButton, leaveQuestion, openKeyboard, saveButton, shownText, textField } from './utils/section-editor'
 import { settledBackground, TRANSPARENT, YOURS_COLOR } from './utils/settled-background'
@@ -121,22 +122,49 @@ test('gives a House rule a Section, also a hidden one, then another, then none a
   await expect(headings).toHaveText(['Whole game'])
 })
 
-test('scrolls the row to the chosen Section when the screen opens', async ({ page, request }) => {
-  for (const heading of [
-    'Setup',
-    'Encounters',
-    'Battle round',
-    'Recovery',
-    'Loot and training',
-  ])
-    await createSection(request, 1, { heading })
-  const end = await createSection(request, 1, { heading: 'End of the day' })
-  await createHouseRule(request, 1, { text: 'Count twice.', sectionId: end.id })
+test.describe('a House rule for the last of many Sections', () => {
+  test.beforeEach(async ({ request }) => {
+    for (const heading of [
+      'Setup',
+      'Encounters',
+      'Battle round',
+      'Recovery',
+      'Loot and training',
+    ])
+      await createSection(request, 1, { heading })
+    const end = await createSection(request, 1, { heading: 'End of the day' })
+    await createHouseRule(request, 1, { text: 'Count twice.', sectionId: end.id })
+  })
 
-  await page.goto('/games/1/house-rules/1')
+  test('scrolls the row to the chosen Section when the screen opens', async ({ page }) => {
+    await page.goto('/games/1/house-rules/1')
 
-  await expect(sectionChoiceChip(page, 'End of the day')).toBeInViewport({ ratio: 0.99 })
-  await expect(sectionChoiceChip(page, 'Whole game')).not.toBeInViewport()
+    await expect(sectionChoiceChip(page, 'End of the day')).toBeInViewport({ ratio: 0.99 })
+    await expect(sectionChoiceChip(page, 'Whole game')).not.toBeInViewport()
+  })
+
+  test('keeps the chosen Section in view when the font loads late', async ({ page }) => {
+    const loadFonts = await holdRequests(page, '**/*.woff2')
+    await page.goto('/games/1/house-rules/1', { waitUntil: 'commit' })
+    await expect(sectionChoiceChip(page, 'End of the day')).toBeInViewport()
+
+    loadFonts()
+    await fontsLoaded(page)
+
+    await expect(sectionChoiceChip(page, 'End of the day')).toBeInViewport({ ratio: 0.99 })
+  })
+
+  test('leaves the row where it is when a Section was tapped before the font loads', async ({ page }) => {
+    const loadFonts = await holdRequests(page, '**/*.woff2')
+    await page.goto('/games/1/house-rules/1', { waitUntil: 'commit' })
+    await sectionChoiceChip(page, 'Loot and training').click()
+    const scrolled = await sectionChoiceScroll(page)
+
+    loadFonts()
+    await fontsLoaded(page)
+
+    expect(await sectionChoiceScroll(page)).toBe(scrolled)
+  })
 })
 
 test('needs a text', async ({ page, request }) => {
