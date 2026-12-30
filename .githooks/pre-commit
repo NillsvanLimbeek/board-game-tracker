@@ -4,4 +4,4 @@
 git diff --cached --quiet --diff-filter=ACMR && exit 0
 
 git diff --cached --name-only --diff-filter=ACMR -z \
-  | xargs -0 pnpm exec eslint --max-warnings 0 --no-warn-ignored
+  | xargs -0 pnpm exec eslint --max-warnings 0 --no-warn-ignored --no-error-on-unmatched-pattern
