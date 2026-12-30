@@ -1,7 +1,8 @@
+import { editButton, sectionHandle } from './utils/arrange-sections'
 import { createSection, startCondensedRules } from './utils/condensed-rules'
 import { createExpansion, switchExpansionOff } from './utils/expansions'
 import { createHouseRule } from './utils/house-rules'
-import { blockIconifyApi, iconIn } from './utils/icons'
+import { blockIconifyApi, iconBeside, iconIn } from './utils/icons'
 import { confirmDelete, openQuickActions } from './utils/quick-actions'
 import { enterTag } from './utils/tags'
 import { expect, test } from './utils/test'
@@ -28,11 +29,11 @@ test.describe('without the Iconify API', () => {
     const searchButton = page.getByRole('link', { name: 'Search' })
     await expect(iconIn(searchButton)).toBeVisible()
     await searchButton.click()
-    await expect(page.getByRole('textbox', { name: 'Search games' })).toBeFocused()
-    await expect(iconIn(page.locator('main'))).toHaveCount(1)
+    const searchField = page.getByRole('textbox', { name: 'Search games' })
+    await expect(searchField).toBeFocused()
+    await expect(iconBeside(searchField)).toBeVisible()
     await page.keyboard.type('xyz')
-    await expect(page.getByRole('heading', { name: 'No games match' })).toBeVisible()
-    await expect(iconIn(page.locator('main'))).toHaveCount(2)
+    await expect(iconBeside(page.getByRole('heading', { name: 'No games match' }))).toBeVisible()
     expect(requested).toEqual([])
   })
 
@@ -64,7 +65,9 @@ test.describe('without the Iconify API', () => {
     await expect(iconIn(card)).toBeVisible()
     await card.click()
     await expect(iconIn(page.getByRole('button', { name: 'Start with sections' }))).toHaveCount(2)
-    await expect(iconIn(page.locator('main'))).toHaveCount(6)
+    await expect(iconIn(page.getByRole('link', { name: 'Start empty' }))).toHaveCount(2)
+    await expect(iconBeside(page.getByRole('heading', { name: 'No condensed rules yet' }))).toBeVisible()
+    await expect(iconIn(page.getByRole('button', { name: 'Back' }))).toBeVisible()
     expect(requested).toEqual([])
   })
 
@@ -88,7 +91,10 @@ test.describe('without the Iconify API', () => {
     await page.goto('/games/1/condensed-rules')
 
     await expect(iconIn(page.getByRole('link', { name: 'Add a base-game section' }))).toBeVisible()
-    await expect(iconIn(page.getByRole('main'))).toHaveCount(5)
+    await expect(iconBeside(page.getByRole('heading', { name: 'Every section is from an expansion that\'s off' }))).toBeVisible()
+    await expect(iconIn(page.getByRole('button', { name: 'Back' }))).toBeVisible()
+    await expect(iconIn(page.getByRole('link', { name: 'Add section' }))).toBeVisible()
+    await expect(iconIn(page.getByRole('link', { name: 'Arrange sections' }))).toBeVisible()
     expect(requested).toEqual([])
   })
 
@@ -99,7 +105,12 @@ test.describe('without the Iconify API', () => {
     await expect(iconIn(page.getByRole('link', { name: 'Arrange sections' }))).toBeVisible()
     await page.getByRole('link', { name: 'Arrange sections' }).click()
 
-    await expect(iconIn(page.getByRole('main'))).toHaveCount(7)
+    await expect(iconIn(page.getByText('and drag to reorder'))).toBeVisible()
+    for (const heading of ['Setup', 'End']) {
+      await expect(iconIn(sectionHandle(page, heading))).toBeVisible()
+      await expect(iconIn(editButton(page, heading))).toBeVisible()
+      await expect(iconIn(page.getByRole('button', { name: `Delete ${heading}` }))).toBeVisible()
+    }
     expect(requested).toEqual([])
   })
 
@@ -115,8 +126,12 @@ test.describe('without the Iconify API', () => {
     await page.goto('/games/1')
     await expect(iconIn(card)).toHaveCount(2)
     await card.click()
-    await expect(iconIn(page.getByRole('main'))).toHaveCount(4)
-    await page.getByRole('link', { name: 'No snacks.' }).click()
+    await expect(iconBeside(page.getByRole('heading', { name: 'House rules', level: 1 }))).toBeVisible()
+    await expect(iconIn(page.getByRole('button', { name: 'Back' }))).toBeVisible()
+    await expect(iconIn(page.getByRole('link', { name: 'Add rule' }))).toBeVisible()
+    const houseRule = page.getByRole('link', { name: 'No snacks.' })
+    await expect(iconIn(houseRule)).toBeVisible()
+    await houseRule.click()
     await expect(iconIn(page.getByRole('banner'))).toBeVisible()
     await expect(iconIn(page.getByRole('button', { name: 'Delete house rule' }))).toBeVisible()
     expect(requested).toEqual([])
