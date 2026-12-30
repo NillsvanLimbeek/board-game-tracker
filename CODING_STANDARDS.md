@@ -108,6 +108,8 @@ Every component under `src/components/` is registered globally (Nuxt UI's Vite p
 
 When the same look (a set of classes, such as the square icon button) turns up in a second place, extract it into a component named `Base…`. Keep a component that only carries a look free of **Games**, API calls and routing: take what it shows through props and slots, and emit what happens. It can then move to the `ui/` package unchanged once **Game plugins** need it (ADR 0012).
 
+When reviewing, search all of `src/` for look-alikes of each piece of markup or logic the diff adds, since the first copy is often in a file the diff doesn't touch. Report the paths of the copies you find.
+
 ### Props are a named interface
 
 Declare a component's props as an interface named `Props` in its `<script setup>`, and pass that to `defineProps`, even for a single prop.
