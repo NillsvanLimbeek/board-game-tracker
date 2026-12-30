@@ -1,5 +1,4 @@
 import type { ApiErrorResponse, OrderSectionsResponse, StartCondensedRulesResponse } from 'contracts'
-import { vValidator } from '@hono/valibot-validator'
 import { OrderSectionsRequestSchema, StartCondensedRulesRequestSchema } from 'contracts'
 import { eq, sql } from 'drizzle-orm'
 import { createApp } from '../app'
@@ -7,16 +6,14 @@ import { createDb } from '../db'
 import { isReferenceMissing } from '../db/errors'
 import { games, sections } from '../db/schema'
 import { sectionsOfGame } from '../db/sections'
+import { validateJson } from '../lib/utils/validate-json'
 
 export const condensedRulesRoute = createApp()
 
 // Any other id can't exist, so it falls through to the app's 404.
 condensedRulesRoute.post(
   '/:gameId{[0-9]+}/condensed-rules',
-  vValidator('json', StartCondensedRulesRequestSchema, (result, c) => {
-    if (!result.success)
-      return c.json<ApiErrorResponse>({ error: result.issues[0].message }, 400)
-  }),
+  validateJson(StartCondensedRulesRequestSchema),
   async (c) => {
     const gameId = Number(c.req.param('gameId'))
     const { headings } = c.req.valid('json')
@@ -48,10 +45,7 @@ condensedRulesRoute.post(
 
 condensedRulesRoute.put(
   '/:gameId{[0-9]+}/condensed-rules/order',
-  vValidator('json', OrderSectionsRequestSchema, (result, c) => {
-    if (!result.success)
-      return c.json<ApiErrorResponse>({ error: result.issues[0].message }, 400)
-  }),
+  validateJson(OrderSectionsRequestSchema),
   async (c) => {
     const gameId = Number(c.req.param('gameId'))
     const order = JSON.stringify(c.req.valid('json').sectionIds)

@@ -1,5 +1,4 @@
 import type { ApiErrorResponse, CreateSectionResponse, UpdateSectionResponse } from 'contracts'
-import { vValidator } from '@hono/valibot-validator'
 import { CreateSectionRequestSchema, UpdateSectionRequestSchema } from 'contracts'
 import { createApp } from '../app'
 import { createDb } from '../db'
@@ -7,16 +6,14 @@ import { isReferenceMissing } from '../db/errors'
 import { hasExpansion } from '../db/expansions'
 import { sections } from '../db/schema'
 import { isSectionOfGame, positionAtEnd, SECTION_COLUMNS } from '../db/sections'
+import { validateJson } from '../lib/utils/validate-json'
 
 export const sectionsRoute = createApp()
 
 // Any other id can't exist, so it falls through to the app's 404.
 sectionsRoute.post(
   '/:gameId{[0-9]+}/sections',
-  vValidator('json', CreateSectionRequestSchema, (result, c) => {
-    if (!result.success)
-      return c.json<ApiErrorResponse>({ error: result.issues[0].message }, 400)
-  }),
+  validateJson(CreateSectionRequestSchema),
   async (c) => {
     const gameId = Number(c.req.param('gameId'))
     const { heading, text, expansionId } = c.req.valid('json')
@@ -49,10 +46,7 @@ sectionsRoute.post(
 
 sectionsRoute.put(
   '/:gameId{[0-9]+}/sections/:id{[0-9]+}',
-  vValidator('json', UpdateSectionRequestSchema, (result, c) => {
-    if (!result.success)
-      return c.json<ApiErrorResponse>({ error: result.issues[0].message }, 400)
-  }),
+  validateJson(UpdateSectionRequestSchema),
   async (c) => {
     const gameId = Number(c.req.param('gameId'))
     const { heading, text, expansionId } = c.req.valid('json')
