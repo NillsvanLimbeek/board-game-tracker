@@ -22,6 +22,15 @@ const active = computed(() => {
   return props.houseRule.active
 })
 
+const hiddenBy = computed(() => expansionsHiding(props.game, props.houseRule))
+
+const switchKind = computed(() => {
+  if (hiddenBy.value.length > 0)
+    return 'yours-outlined'
+
+  return 'yours'
+})
+
 const textId = useId()
 
 function switchTo(active: boolean): void {
@@ -38,11 +47,11 @@ function switchTo(active: boolean): void {
         :text-id="textId"
         :off="!active"
         :expansion="expansionOf(game, houseRule)"
-        :hidden-by="expansionsHiding(game, houseRule)"
+        :hidden-by="hiddenBy"
         class="min-w-0 flex-1"
       />
       <BaseSwitch
-        kind="yours"
+        :kind="switchKind"
         :model-value="active"
         :aria-labelledby="textId"
         class="mt-4"
