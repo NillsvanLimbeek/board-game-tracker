@@ -4,6 +4,7 @@ import { E2E_STATE_DIR } from './e2e/utils/local-state'
 
 // Not Vite's default 5173, so the tests can run beside `pnpm dev`.
 const PORT = process.env.CI ? 4173 : 5273
+const API_SPECS = '**/*-api.spec.ts'
 
 export default defineConfig({
   testDir: './e2e',
@@ -29,15 +30,22 @@ export default defineConfig({
 
   /*
    * The app is designed for a phone, with a centred phone-width column on wider
-   * screens. Test both. Tag a test @phone or @desktop to run it on only one.
+   * screens, so tests run on the phones only. Tag a test @also-desktop to run it on
+   * desktop as well, or @desktop to run it only there. Tests that never open a page
+   * go in a *-api.spec.ts file, which runs once.
    * CI runs each project as its own job: list new ones in .github/workflows/ci.yml too.
    */
   projects: [
+    {
+      name: 'api',
+      testMatch: API_SPECS,
+    },
     {
       name: 'phone-chromium',
       use: {
         ...devices['Pixel 7'],
       },
+      testIgnore: API_SPECS,
       grepInvert: /@desktop/,
     },
     {
@@ -45,21 +53,16 @@ export default defineConfig({
       use: {
         ...devices['iPhone 15'],
       },
+      testIgnore: API_SPECS,
       grepInvert: /@desktop/,
-    },
-    {
-      name: 'desktop-chromium',
-      use: {
-        ...devices['Desktop Chrome'],
-      },
-      grepInvert: /@phone/,
     },
     {
       name: 'desktop-firefox',
       use: {
         ...devices['Desktop Firefox'],
       },
-      grepInvert: /@phone/,
+      testIgnore: API_SPECS,
+      grep: /@desktop|@also-desktop/,
     },
   ],
 

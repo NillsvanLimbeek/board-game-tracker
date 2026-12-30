@@ -85,7 +85,7 @@ test.describe('adding a Section', () => {
 })
 
 test.describe('editing a Section', () => {
-  test('changes its heading and text', async ({ page, request }) => {
+  test('changes its heading and text', { tag: '@also-desktop' }, async ({ page, request }) => {
     await createSection(request, 1, { heading: 'Setup', text: 'Deal **5** cards.' })
     await page.goto('/games/1/condensed-rules')
     await page.getByRole('link', { name: 'Edit Setup' }).click()
@@ -140,7 +140,7 @@ test.describe('editing a Section', () => {
     await expect(page.getByRole('link', { name: 'Add text to Setup' })).toBeVisible()
   })
 
-  test('keeps bold, italic and lists the same after saving and reloading', async ({ page, request }) => {
+  test('keeps bold, italic and lists the same after saving and reloading', { tag: '@also-desktop' }, async ({ page, request }) => {
     await startCondensedRules(request, 1, ['Setup'])
     await page.goto('/games/1/condensed-rules/1')
     await textField(page).click()
@@ -178,7 +178,7 @@ test.describe('editing a Section', () => {
     expect(await shownText(textField(page))).toBe(written)
   })
 
-  test('keeps asterisks and underscores as they were typed', async ({ page, request }) => {
+  test('keeps asterisks and underscores as they were typed', { tag: '@also-desktop' }, async ({ page, request }) => {
     await createSection(request, 1, { heading: 'Scoring', text: '' })
     await page.goto('/games/1/condensed-rules/1')
     await textField(page).click()
@@ -190,7 +190,7 @@ test.describe('editing a Section', () => {
     await expect(page.getByTestId('section-text')).toHaveText('Score 2 * 3 * 4, **x** and _y_ points.')
   })
 
-  test('keeps asterisks and underscores in pasted text', async ({ page, request }) => {
+  test('keeps asterisks and underscores in pasted text', { tag: '@also-desktop' }, async ({ page, request }) => {
     await createSection(request, 1, { heading: 'Scoring', text: '' })
     await page.goto('/games/1/condensed-rules/1')
     await textField(page).click()
@@ -199,7 +199,7 @@ test.describe('editing a Section', () => {
     await expect(textField(page)).toHaveText('Score 2 * 3 * 4, **x** and _y_ points.')
   })
 
-  test('starts a list by typing its marker', async ({ page, request }) => {
+  test('starts a list by typing its marker', { tag: '@also-desktop' }, async ({ page, request }) => {
     await createSection(request, 1, { heading: 'Setup', text: '' })
     await page.goto('/games/1/condensed-rules/1')
     await textField(page).click()

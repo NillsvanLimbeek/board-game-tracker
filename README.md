@@ -49,13 +49,17 @@ pnpm --filter frontend exec playwright install
 
 # All projects
 pnpm test:e2e
-# One project: phone-chromium, phone-webkit, desktop-chromium or desktop-firefox
+# One project: api, phone-chromium, phone-webkit or desktop-firefox
 pnpm test:e2e --project=phone-chromium
 # One spec from frontend/e2e/
 pnpm test:e2e search.spec.ts
 # Step through the tests in Playwright's inspector
 pnpm test:e2e --debug
 ```
+
+- **`api`:** the `*-api.spec.ts` files, whose tests never open a page.
+- **`phone-chromium` and `phone-webkit`:** every test that opens a page, except those tagged `@desktop`.
+- **`desktop-firefox`:** only the tests tagged `@also-desktop` or `@desktop`, for what can differ there: the layout, dragging with a mouse and writing with a keyboard.
 
 ### Lint
 
