@@ -3,6 +3,7 @@ import type { Game, Section, SectionRequest } from 'contracts'
 import { SectionRequestSchema } from 'contracts'
 import { computed, reactive, useTemplateRef } from 'vue'
 import { useCreateSectionMutation, useDeleteSectionMutation, useUpdateSectionMutation } from '@/api/condensed-rules'
+import { deleteSectionWarning } from '@/lib/utils/delete-warnings'
 import { expansionOf, offExpansions } from '@/lib/utils/expansions'
 
 interface Props {
@@ -100,6 +101,7 @@ async function save(fields: SectionRequest): Promise<void> {
         :id="section.id"
         :name="section.heading"
         label="Delete section"
+        :warning="deleteSectionWarning(game, section.id)"
         :delete-item="id => deleteSection({ gameId: game.id, id })"
         class="mt-2"
         @deleted="leave"

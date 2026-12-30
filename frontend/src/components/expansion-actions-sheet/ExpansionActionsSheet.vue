@@ -2,7 +2,7 @@
 import type { Expansion, Game } from 'contracts'
 import { computed } from 'vue'
 import { useDeleteExpansionMutation } from '@/api/expansions'
-import { deleteExpansionWarning } from '@/lib/utils/delete-expansion-warning'
+import { deleteExpansionWarning } from '@/lib/utils/delete-warnings'
 
 interface Props {
   game: Game
