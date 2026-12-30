@@ -1,6 +1,7 @@
 import type { APIRequestContext, Locator, Page } from '@playwright/test'
-import type { HouseRule, HouseRuleRequest, ListGamesResponse } from 'contracts'
+import type { HouseRule, HouseRuleRequest } from 'contracts'
 import { expect } from '@playwright/test'
+import { failRequests } from './fail-requests'
 import { waitForOpenSheet } from './quick-actions'
 
 export const INVALID_HOUSE_RULES = [
@@ -25,11 +26,6 @@ export async function switchHouseRuleOff(request: APIRequestContext, gameId: num
     data: { active: false },
   })
   expect(response.status()).toBe(200)
-}
-
-export async function houseRulesOf(request: APIRequestContext, gameId: number): Promise<HouseRule[] | undefined> {
-  const games: ListGamesResponse = await (await request.get('/api/games')).json()
-  return games.find(({ id }) => id === gameId)?.houseRules
 }
 
 export function houseRulesCard(page: Page): Locator {
@@ -119,8 +115,5 @@ export async function confirmDeletingHouseRule(page: Page): Promise<void> {
 }
 
 export async function failHouseRuleRequests(page: Page): Promise<void> {
-  await page.route('/api/games/*/house-rules{,/*}', route => route.fulfill({
-    status: 500,
-    json: { error: 'Nope' },
-  }))
+  await failRequests(page, '/api/games/*/house-rules{,/*}')
 }

@@ -1,7 +1,8 @@
-import { createSection, sectionChips, sectionsOf } from './utils/condensed-rules'
-import { addExpansion, createExpansion, expansionRow, expansionsOf, expansionSwitch, failExpansionRequests, nameField, recordSavedStates, rowNames } from './utils/expansions'
+import { createSection, sectionChips } from './utils/condensed-rules'
+import { addExpansion, createExpansion, expansionRow, expansionSwitch, failExpansionRequests, nameField, recordSavedStates, rowNames } from './utils/expansions'
+import { readGame } from './utils/games'
 import { holdRequests } from './utils/hold-requests'
-import { createHouseRule, houseRulesCard, houseRulesOf, listedHouseRules, switchHouseRuleOff } from './utils/house-rules'
+import { createHouseRule, houseRulesCard, listedHouseRules, switchHouseRuleOff } from './utils/house-rules'
 import { openQuickActions, quickActionsSheet } from './utils/quick-actions'
 import { settledBackground, YOURS_COLOR } from './utils/settled-background'
 import { expect, test } from './utils/test'
@@ -52,7 +53,7 @@ test.describe('adding', () => {
     await nameField(page).fill('landmarks ')
     await page.getByRole('button', { name: 'Add', exact: true }).click()
     await expect(page.getByText('This Game already has this Expansion')).toBeVisible()
-    expect(await expansionsOf(request, 1)).toHaveLength(1)
+    expect((await readGame(request, 1))?.expansions).toHaveLength(1)
   })
 
   test('shows an inline error for a name that was taken elsewhere meanwhile', async ({ page, request }) => {
@@ -89,7 +90,7 @@ test.describe('switching', () => {
 
     await expansionSwitch(page, 'Landmarks').click()
     await expect(expansionSwitch(page, 'Landmarks')).not.toBeChecked()
-    await expect.poll(() => expansionsOf(request, 1)).toMatchObject([
+    await expect.poll(async () => (await readGame(request, 1))?.expansions).toMatchObject([
       { active: false },
       { active: true },
     ])
@@ -143,7 +144,7 @@ test.describe('switching', () => {
     answer()
 
     await expect.poll(() => savedStates).toEqual([false, true, false])
-    expect(await expansionsOf(request, 1)).toMatchObject([
+    expect((await readGame(request, 1))?.expansions).toMatchObject([
       { active: false },
     ])
     await expect(expansionSwitch(page, 'Landmarks')).not.toBeChecked()
@@ -247,13 +248,13 @@ test.describe('deleting', () => {
     await page.getByRole('button', { name: 'Delete expansion' }).click()
     await expect(page.getByRole('heading', { name: 'Delete Landmarks?' })).toBeVisible()
     await expect(quickActionsSheet(page)).not.toContainText('will be deleted too')
-    expect(await expansionsOf(request, 1)).toHaveLength(2)
+    expect((await readGame(request, 1))?.expansions).toHaveLength(2)
     await page.getByRole('button', { name: 'Delete expansion' }).click()
 
     await expect(quickActionsSheet(page)).toBeHidden()
     await expect(page).toHaveURL('/games/1')
     await expect(rowNames(page)).toHaveText(['Base game', 'Rivers'])
-    expect(await expansionsOf(request, 1)).toHaveLength(1)
+    expect((await readGame(request, 1))?.expansions).toHaveLength(1)
   })
 
   test('leaves the Expansion when cancelled, and closes by going back', async ({ page, request }) => {
@@ -265,7 +266,7 @@ test.describe('deleting', () => {
 
     await expect(quickActionsSheet(page)).toBeHidden()
     await expect(page).toHaveURL('/games/1')
-    expect(await expansionsOf(request, 1)).toHaveLength(2)
+    expect((await readGame(request, 1))?.expansions).toHaveLength(2)
   })
 
   test('shows an error when deleting fails', async ({ page }) => {
@@ -318,7 +319,7 @@ test.describe('deleting an Expansion with Sections', () => {
     await expect(rowNames(page)).toHaveText(['Base game'])
     await page.getByRole('link', { name: 'Condensed rules' }).click()
     await expect(sectionChips(page)).toHaveText(['Setup'])
-    expect(await sectionsOf(request, 1)).toEqual([setup])
+    expect((await readGame(request, 1))?.sections).toEqual([setup])
   })
 
   test('brings the start back when those were the last Sections', async ({ page, request }) => {
@@ -353,7 +354,7 @@ test.describe('deleting an Expansion with House rules', () => {
 
     await page.getByRole('button', { name: 'Delete expansion' }).click()
     await expect(quickActionsSheet(page)).toContainText('Its 1 section and 2 house rules will be deleted too. 1 other house rule in its sections isn\'t lost: it moves to the whole-game house rules at the top. This can\'t be undone.')
-    expect(await houseRulesOf(request, 1)).toHaveLength(4)
+    expect((await readGame(request, 1))?.houseRules).toHaveLength(4)
     await page.getByRole('button', { name: 'Delete expansion' }).click()
 
     await expect(rowNames(page)).toHaveText(['Base game'])
@@ -363,7 +364,7 @@ test.describe('deleting an Expansion with House rules', () => {
       'Whole game': ['Read aloud.', 'Unrelated.'],
     })
     answer()
-    expect(await houseRulesOf(request, 1)).toMatchObject([
+    expect((await readGame(request, 1))?.houseRules).toMatchObject([
       { text: 'Read aloud.', sectionId: null },
       { text: 'Unrelated.', sectionId: null },
     ])

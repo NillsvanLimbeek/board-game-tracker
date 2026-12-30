@@ -1,5 +1,6 @@
 import type { Locator, Page, Request } from '@playwright/test'
 import { expect } from '@playwright/test'
+import { failRequests } from './fail-requests'
 import { waitForOpenSheet } from './quick-actions'
 
 interface Point {
@@ -57,10 +58,7 @@ export function doneButton(page: Page): Locator {
 }
 
 export async function failOrdering(page: Page): Promise<void> {
-  await page.route('/api/games/*/condensed-rules/order', route => route.fulfill({
-    status: 500,
-    json: { error: 'Nope' },
-  }))
+  await failRequests(page, '/api/games/*/condensed-rules/order')
 }
 
 export function recordOrderRequests(page: Page): Request[] {

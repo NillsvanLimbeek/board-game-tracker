@@ -1,4 +1,5 @@
 import type { Locator, Page } from '@playwright/test'
+import { failRequests } from './fail-requests'
 import { waitForOpenSheet } from './quick-actions'
 
 export function headingField(page: Page): Locator {
@@ -39,10 +40,7 @@ export function leaveQuestion(page: Page): Locator {
 }
 
 export async function failSaving(page: Page): Promise<void> {
-  await page.route('/api/games/*/sections{,/*}', route => route.fulfill({
-    status: 500,
-    json: { error: 'Nope' },
-  }))
+  await failRequests(page, '/api/games/*/sections{,/*}')
 }
 
 export function shownText(locator: Locator): Promise<string> {

@@ -1,4 +1,5 @@
-import { createExpansion, expansionsOf } from './utils/expansions'
+import { createExpansion } from './utils/expansions'
+import { readGame } from './utils/games'
 import { expect, test } from './utils/test'
 
 test.use({
@@ -15,8 +16,8 @@ test.describe('POST /api/games/:id/expansions', () => {
       name: 'Landmarks',
       active: true,
     })
-    expect(await expansionsOf(request, 2)).toEqual([first, second])
-    expect(await expansionsOf(request, 1)).toEqual([])
+    expect((await readGame(request, 2))?.expansions).toEqual([first, second])
+    expect((await readGame(request, 1))?.expansions).toEqual([])
   })
 
   test('answers 409 for a name the Game already has, ignoring case, which another Game can use', async ({ request }) => {
@@ -30,7 +31,7 @@ test.describe('POST /api/games/:id/expansions', () => {
     expect(await response.json()).toEqual({
       error: expect.any(String),
     })
-    expect(await expansionsOf(request, 2)).toHaveLength(1)
+    expect((await readGame(request, 2))?.expansions).toHaveLength(1)
     await createExpansion(request, 1, 'landmarks')
   })
 
@@ -78,7 +79,7 @@ test.describe('PATCH /api/games/:gameId/expansions/:id', () => {
     })
     expect(renamed.status()).toBe(200)
     expect(await renamed.json()).toEqual({ id, name: 'LandMarks', active: false })
-    expect(await expansionsOf(request, 2)).toEqual([
+    expect((await readGame(request, 2))?.expansions).toEqual([
       { id, name: 'LandMarks', active: false },
     ])
   })
@@ -92,7 +93,7 @@ test.describe('PATCH /api/games/:gameId/expansions/:id', () => {
     })
 
     expect(response.status()).toBe(409)
-    expect(await expansionsOf(request, 2)).toEqual([landmarks, rivers])
+    expect((await readGame(request, 2))?.expansions).toEqual([landmarks, rivers])
   })
 
   for (const data of [
@@ -129,7 +130,7 @@ test('answers 404 for changing or deleting an unknown Expansion, or one of anoth
       })
     }
   }
-  expect(await expansionsOf(request, 2)).toEqual([landmarks])
+  expect((await readGame(request, 2))?.expansions).toEqual([landmarks])
 })
 
 test('deletes an Expansion with 204, leaving the others', async ({ request }) => {
@@ -139,7 +140,7 @@ test('deletes an Expansion with 204, leaving the others', async ({ request }) =>
   const response = await request.delete(`/api/games/2/expansions/${landmarks.id}`)
 
   expect(response.status()).toBe(204)
-  expect(await expansionsOf(request, 2)).toEqual([rivers])
+  expect((await readGame(request, 2))?.expansions).toEqual([rivers])
 })
 
 test('keeps a Game\'s Expansions when it is edited, and deletes them along with it', async ({ request }) => {
@@ -157,7 +158,7 @@ test('keeps a Game\'s Expansions when it is edited, and deletes them along with 
   expect(await updated.json()).toMatchObject({
     expansions: [landmarks],
   })
-  expect(await expansionsOf(request, 2)).toEqual([landmarks])
+  expect((await readGame(request, 2))?.expansions).toEqual([landmarks])
 
   await request.delete('/api/games/2')
 

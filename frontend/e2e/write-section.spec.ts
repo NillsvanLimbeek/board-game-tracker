@@ -1,6 +1,7 @@
 import { arrangedHeadings, CANCEL_DELETING, confirmDeletingSection, deleteQuestion, editButton } from './utils/arrange-sections'
-import { createSection, expansionLabels, scrollToSection, sectionChips, sectionsOf, startCondensedRules } from './utils/condensed-rules'
+import { createSection, expansionLabels, scrollToSection, sectionChips, startCondensedRules } from './utils/condensed-rules'
 import { createExpansion } from './utils/expansions'
+import { readGame } from './utils/games'
 import { holdRequests } from './utils/hold-requests'
 import { WAYS_TO_CLOSE_SHEET } from './utils/quick-actions'
 import { askToDeleteOpenSection, caretAboveToolbar, deleteButton, expansionChip, expansionChoice, failSaving, formattingButton, headingField, leaveQuestion, openKeyboard, pasteText, saveButton, shownText, textField } from './utils/section-editor'
@@ -17,7 +18,7 @@ test.describe('adding a Section', () => {
     await page.getByRole('link', { name: 'Start empty' }).click()
     await expect(page.getByRole('heading', { name: 'New section' })).toBeVisible()
     await expect(headingField(page)).toBeFocused()
-    expect(await sectionsOf(request, 1)).toEqual([])
+    expect((await readGame(request, 1))?.sections).toEqual([])
 
     await headingField(page).fill('Setup')
     await textField(page).click()
@@ -75,7 +76,7 @@ test.describe('adding a Section', () => {
 
     await expect(page.getByText('Add a heading. It becomes this section\'s chip.')).toBeVisible()
     await expect(headingField(page)).toBeFocused()
-    expect(await sectionsOf(request, 1)).toEqual([])
+    expect((await readGame(request, 1))?.sections).toEqual([])
 
     await page.keyboard.type('Setup')
     await expect(page.getByText('Add a heading.')).toBeHidden()
@@ -337,7 +338,7 @@ test.describe('leaving', () => {
     await page.getByRole('button', { name: 'Discard changes' }).click()
     await expect(page).toHaveURL('/games/1/condensed-rules')
     await expect(page.getByTestId('section-text')).toHaveText('Deal 5 cards.')
-    expect(await sectionsOf(request, 1)).toMatchObject([
+    expect((await readGame(request, 1))?.sections).toMatchObject([
       { text: 'Deal 5 cards.' },
     ])
   })
@@ -384,13 +385,13 @@ test.describe('deleting a Section', () => {
     await page.getByRole('link', { name: 'Edit Birds' }).click()
     await askToDeleteOpenSection(page)
     await expect(deleteQuestion(page, 'Birds')).toContainText('This can\'t be undone.')
-    expect(await sectionsOf(request, 1)).toHaveLength(2)
+    expect((await readGame(request, 1))?.sections).toHaveLength(2)
 
     await confirmDeletingSection(page)
 
     await expect(page).toHaveURL('/games/1/condensed-rules')
     await expect(sectionChips(page)).toHaveText(['Setup'])
-    expect(await sectionsOf(request, 1)).toMatchObject([
+    expect((await readGame(request, 1))?.sections).toMatchObject([
       { heading: 'Setup' },
     ])
     await page.goBack()
@@ -437,7 +438,7 @@ test.describe('deleting a Section', () => {
 
     await expect(page).toHaveURL('/games/1/condensed-rules')
     await expect(leaveQuestion(page)).toBeHidden()
-    expect(await sectionsOf(request, 1)).toHaveLength(1)
+    expect((await readGame(request, 1))?.sections).toHaveLength(1)
   })
 
   for (const [description, close] of [CANCEL_DELETING, ...WAYS_TO_CLOSE_SHEET]) {
@@ -452,7 +453,7 @@ test.describe('deleting a Section', () => {
       await expect(deleteQuestion(page, 'Birds')).toBeHidden()
       await expect(headingField(page)).toHaveValue('Fish')
       await expect(textField(page)).toHaveText('Swim.')
-      expect(await sectionsOf(request, 1)).toHaveLength(2)
+      expect((await readGame(request, 1))?.sections).toHaveLength(2)
     })
   }
 
@@ -464,7 +465,7 @@ test.describe('deleting a Section', () => {
 
     await expect(page.getByRole('alert')).toHaveText('Couldn\'t delete it. Try again.')
     await expect(deleteQuestion(page, 'Birds')).toBeVisible()
-    expect(await sectionsOf(request, 1)).toHaveLength(2)
+    expect((await readGame(request, 1))?.sections).toHaveLength(2)
 
     await page.unrouteAll()
     await confirmDeletingSection(page)

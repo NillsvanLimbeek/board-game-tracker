@@ -1,6 +1,7 @@
 import type { APIRequestContext, Locator, Page } from '@playwright/test'
-import type { Expansion, ListGamesResponse } from 'contracts'
+import type { Expansion } from 'contracts'
 import { expect } from '@playwright/test'
+import { failRequests } from './fail-requests'
 
 export async function createExpansion(request: APIRequestContext, gameId: number, name: string): Promise<Expansion> {
   const response = await request.post(`/api/games/${gameId}/expansions`, {
@@ -15,11 +16,6 @@ export async function switchExpansionOff(request: APIRequestContext, gameId: num
     data: { active: false },
   })
   expect(response.status()).toBe(200)
-}
-
-export async function expansionsOf(request: APIRequestContext, gameId: number): Promise<Expansion[] | undefined> {
-  const games: ListGamesResponse = await (await request.get('/api/games')).json()
-  return games.find(({ id }) => id === gameId)?.expansions
 }
 
 export function rowNames(page: Page): Locator {
@@ -47,10 +43,7 @@ export async function addExpansion(page: Page, name: string): Promise<void> {
 }
 
 export async function failExpansionRequests(page: Page): Promise<void> {
-  await page.route('/api/games/*/expansions{,/*}', route => route.fulfill({
-    status: 500,
-    json: { error: 'Nope' },
-  }))
+  await failRequests(page, '/api/games/*/expansions{,/*}')
 }
 
 export function recordSavedStates(page: Page): boolean[] {

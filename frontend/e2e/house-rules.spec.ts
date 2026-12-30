@@ -2,8 +2,9 @@ import { CANCEL_DELETING, confirmDeletingSection } from './utils/arrange-section
 import { createSection, orderSections } from './utils/condensed-rules'
 import { createExpansion, expansionSwitch, switchExpansionOff } from './utils/expansions'
 import { fontsLoaded } from './utils/fonts'
+import { readGame } from './utils/games'
 import { holdRequests } from './utils/hold-requests'
-import { askToDeleteHouseRule, confirmDeletingHouseRule, createHouseRule, deleteButton, deleteQuestion, failHouseRuleRequests, filledInLine, houseRuleCard, houseRulesCard, houseRulesOf, houseRuleSwitch, houseRuleSwitchThumb, houseRuleTexts, listedHouseRules, ruleField, sectionChoice, sectionChoiceChip, sectionChoiceScroll, switchHouseRuleOff, writingSummary } from './utils/house-rules'
+import { askToDeleteHouseRule, confirmDeletingHouseRule, createHouseRule, deleteButton, deleteQuestion, failHouseRuleRequests, filledInLine, houseRuleCard, houseRulesCard, houseRuleSwitch, houseRuleSwitchThumb, houseRuleTexts, listedHouseRules, ruleField, sectionChoice, sectionChoiceChip, sectionChoiceScroll, switchHouseRuleOff, writingSummary } from './utils/house-rules'
 import { openQuickActions, WAYS_TO_CLOSE_SHEET } from './utils/quick-actions'
 import { expansionChip, expansionChoice, formattingButton, leaveQuestion, openKeyboard, saveButton, shownText, textField } from './utils/section-editor'
 import { settledBackground, TRANSPARENT, YOURS_COLOR } from './utils/settled-background'
@@ -88,7 +89,7 @@ test('changes a House rule, with bold, italic and lists', async ({ page, request
 
   await expect(page).toHaveURL('/games/1/house-rules')
   await expect(houseRuleTexts(page)).toContainText(['Reveal it'])
-  expect(await houseRulesOf(request, 1)).toMatchObject([
+  expect((await readGame(request, 1))?.houseRules).toMatchObject([
     { text: '**Loot** *first*\n\n- Reveal it' },
   ])
   expect(await shownText(houseRuleTexts(page))).toBe('<p><strong>Loot</strong> <em>first</em></p><ul><li>Reveal it</li></ul>')
@@ -182,7 +183,7 @@ test('needs a text', async ({ page, request }) => {
   await expect(ruleField(page)).toBeFocused()
   await expect(ruleField(page)).toHaveAccessibleDescription('Write your rule first.')
   await expect(ruleField(page)).toHaveCSS('box-shadow', ERROR_RING)
-  expect(await houseRulesOf(request, 1)).toEqual([])
+  expect((await readGame(request, 1))?.houseRules).toEqual([])
 
   await page.keyboard.type('No snacks.')
   await expect(page.getByText('Write your rule first.')).toBeHidden()
@@ -300,7 +301,7 @@ test('asks before leaving with unsaved changes, also when only the Section chang
   await page.getByRole('button', { name: 'Cancel' }).click()
   await page.getByRole('button', { name: 'Discard changes' }).click()
   await expect(page).toHaveURL('/games/1/house-rules')
-  expect(await houseRulesOf(request, 1)).toEqual([houseRule])
+  expect((await readGame(request, 1))?.houseRules).toEqual([houseRule])
 })
 
 test.describe('deleting a House rule', () => {
@@ -317,14 +318,14 @@ test.describe('deleting a House rule', () => {
     await page.keyboard.type('Really. ')
     await askToDeleteHouseRule(page)
     await expect(deleteQuestion(page)).toContainText('This can\'t be undone.')
-    expect(await houseRulesOf(request, 1)).toHaveLength(2)
+    expect((await readGame(request, 1))?.houseRules).toHaveLength(2)
 
     await confirmDeletingHouseRule(page)
 
     await expect(page).toHaveURL('/games/1/house-rules')
     await expect(leaveQuestion(page)).toBeHidden()
     await expect(houseRuleTexts(page)).toHaveText(['Skip flavour text.'])
-    expect(await houseRulesOf(request, 1)).toHaveLength(1)
+    expect((await readGame(request, 1))?.houseRules).toHaveLength(1)
     await page.goBack()
     await expect(page).toHaveURL('/games/1')
   })
@@ -339,7 +340,7 @@ test.describe('deleting a House rule', () => {
 
       await expect(deleteQuestion(page)).toBeHidden()
       await expect(ruleField(page)).toHaveText('Snacks!')
-      expect(await houseRulesOf(request, 1)).toHaveLength(2)
+      expect((await readGame(request, 1))?.houseRules).toHaveLength(2)
     })
   }
 
@@ -350,7 +351,7 @@ test.describe('deleting a House rule', () => {
 
     await expect(page.getByRole('alert')).toHaveText('Couldn\'t delete it. Try again.')
     await expect(deleteQuestion(page)).toBeVisible()
-    expect(await houseRulesOf(request, 1)).toHaveLength(2)
+    expect((await readGame(request, 1))?.houseRules).toHaveLength(2)
 
     await page.unrouteAll()
     await confirmDeletingHouseRule(page)
@@ -478,7 +479,7 @@ test.describe('a House rule\'s Expansion', () => {
     await expect(page).toHaveURL('/games/1/house-rules')
     await expect(card).toBeVisible()
     await expect(card.getByTestId('pill')).toBeHidden()
-    expect(await houseRulesOf(request, 1)).toMatchObject([
+    expect((await readGame(request, 1))?.houseRules).toMatchObject([
       { expansionId: null },
     ])
   })
