@@ -56,6 +56,13 @@
       "source": "mattpocock/skills",
       "sourceType": "github"
     },
+    "interrogate": {
+      "commit": "af458a9b16b38f5777f6961c27cd628910380dfa",
+      "computedHash": "fe59a688c7c4074c0c0550df1c336f39c944cc11807028128f3994b8603875c4",
+      "skillPath": "harness/pstack/claude-code/skills/interrogate/SKILL.md",
+      "source": "cursor/plugins",
+      "sourceType": "github"
+    },
     "maintain-verification-skill": {
       "commit": "3f7f415a493a0d5d42c8a178469f0146e8e7f6a1",
       "computedHash": "faab042b93816a301022006190fea0bc74f3f0d531c679fcce51c34329f00ce3",
