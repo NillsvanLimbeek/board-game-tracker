@@ -1,19 +1,13 @@
 # Coding standards
 
+ESLint checks the mechanical standards (`eslint.config.ts`, `eslint-rules/`), and its messages say what to change. This file covers what lint can't check in full, and the reasons behind some of the rules.
+
 ## Naming
 
-| Thing | Convention |
-|---|---|
-| Files & folders | `kebab-case` |
-| Components | `PascalCase` |
-| Functions / variables | `camelCase` |
-| Constants | `SCREAMING_SNAKE_CASE` |
-| Types / interfaces | `PascalCase` |
-| API route segments | `kebab-case` |
-
-- Component files (`.vue`) and their specs take the component's name: `AppShell.vue`, `AppShell.spec.ts`. Every other file is `kebab-case`, composables included (`use-scroll-restoration.ts`). Names a tool fixes (`README.md`, `index.vue` under `pages/`) keep their tool's form, and their specs follow it: `pages/index.vue` is tested by `index.spec.ts`.
-- Constants are module-level values fixed at write time, such as limits and config (`MAX_RETRIES`). Other `const` bindings are variables: `camelCase`.
-- Valibot schemas are `PascalCase` with a `Schema` suffix (`GameSchema`), beside the type inferred from them (`Game`).
+- Component files (`.vue`) and their specs take the component's name in `PascalCase`: `AppShell.vue`, `AppShell.spec.ts`. Names a tool fixes (`README.md`, `index.vue` under `pages/`) keep their tool's form, and their specs follow it: `pages/index.vue` is tested by `index.spec.ts`.
+- Folders and API route segments are `kebab-case`, as is every other file.
+- Constants are module-level values fixed at write time, such as limits and config, objects and arrays included: `SCREAMING_SNAKE_CASE`. Other `const` bindings are variables: `camelCase`.
+- A Valibot schema (`GameSchema`) sits beside the type inferred from it (`Game`).
 
 ## Comments
 
@@ -46,15 +40,6 @@ When the explanation outgrows that, move it to an ADR in `docs/adr/` (format in 
 
 Choose between values with `if`/`else`, returning early from a function or `computed` where there is one. A ternary is only for spots that take nothing but an expression, such as a template interpolation or a config literal.
 
-```ts
-const title = computed(() => {
-  if (confirmingDelete.value)
-    return `Delete ${props.name}?`
-
-  return props.name
-})
-```
-
 ## Constants, types, schemas and utils
 
 Each package keeps its constants in `src/lib/constants/`, its interfaces and type aliases in `src/lib/types/`, and its utils (plain functions, free of Vue state) in `src/lib/utils/`, one `kebab-case` file per concern (`lib/constants/query.ts`). Name each export so it reads on its own at the import site (`MAX_QUERY_RETRIES`, not `MAX_RETRIES`).
@@ -63,10 +48,8 @@ Valibot schemas used by more than one file go in `src/lib/schemas/`, laid out th
 
 These stay where they are:
 
-- A component's props and emits types, inside the component.
 - Drizzle column selections and orderings (`TAG_COLUMNS`, `SECTION_ORDER`), beside the queries that use them.
 - API contracts, in `contracts/` (ADR 0008), each inferred type beside its schema.
-- The API client's route maps, beside the client in `frontend/src/api/client/` (see _API calls_).
 - Test-only values, in `src/lib/test-utils/` (see _Spec files hold only tests_). Standalone scripts (`backend/scripts/`) keep theirs at the top of the script.
 
 ## Components
@@ -110,22 +93,9 @@ When the same look (a set of classes, such as the square icon button) turns up i
 
 When reviewing, search all of `src/` for look-alikes of each piece of markup or logic the diff adds, since the first copy is often in a file the diff doesn't touch. Report the paths of the copies you find.
 
-### Props are a named interface
-
-Declare a component's props as an interface named `Props` in its `<script setup>`, and pass that to `defineProps`, even for a single prop.
-
-```ts
-interface Props {
-  game: Game
-  gameCount?: number
-}
-
-defineProps<Props>()
-```
-
 ### Dynamic classes use object syntax
 
-Bind conditional classes with Vue's object syntax: each key is a set of classes, each value the condition that applies it. An either/or gets one key per side. Classes that always apply go in the static `class`; a class computed by a function sits beside the object in an array.
+An either/or gets one key per side. Classes that always apply go in the static `class`; a class computed by a function sits beside the object in an array.
 
 ```vue
 <span
@@ -142,32 +112,17 @@ Bind conditional classes with Vue's object syntax: each key is a set of classes,
 
 ### Icons come from Lucide, through `UIcon`
 
-Draw icons with `UIcon`, or with a component's own icon prop (`icon`, `leading-icon`), from the bundled Lucide collection. Don't write them as inline `<svg>`. Illustrations, such as the drawing in an empty state, do stay inline.
+Draw icons with `UIcon`, or with a component's own icon prop (`icon`, `leading-icon`). Illustrations, such as the drawing in an empty state, stay inline as `<svg>`.
 
-```vue
-<UButton icon="i-lucide-plus">
-  Add
-</UButton>
-```
-
-Write the name out in full in a `.vue` file. The build bundles the icons it finds there; one it misses, such as a name in a `.ts` file or one put together at runtime, is fetched from the Iconify API and doesn't show offline (ADR 0005).
+The build bundles the icon names it finds written out in full in `.vue` files. One it misses is fetched from the Iconify API and doesn't show offline (ADR 0005).
 
 ## API calls
 
-The frontend calls the API with `get`, `post`, `put`, `patch` and `del` from `@/api/client`. Each accepts only the routes in its own map (`routes-get.ts`, …), so a new endpoint starts there, with its types from `contracts/`. Write routes out in full, and type an id as `${number}`: `${string}` would match the routes nested below it too.
-
-```ts
-export interface ApiPutRoutes {
-  [route: `/api/games/${number}`]: {
-    body: UpdateGameRequest
-    response: UpdateGameResponse
-  }
-}
-```
+The frontend calls the API with `get`, `post`, `put`, `patch` and `del` from `@/api/client`. Each accepts only the routes in its own map (`routes-get.ts`, …), so a new endpoint starts there, with its types from `contracts/`. Write routes out in full.
 
 A resource's queries and mutations share one file (`api/games/games.ts`) and call the client directly. Move the calls to a `games.api.ts` beside it once they convert data or are used outside a query or mutation.
 
-Write a mutation that changes something in the Library with `useLibraryMutation`, which updates the cached Games and refetches them. It takes the call and `updateGames`, the change to make to the cached list. Wrap a delete in `ignoreNotFound`.
+Write a mutation that changes something in the Library with `useLibraryMutation`, which updates the cached Games and refetches them. It takes the call and `updateGames`, the change to make to the cached list.
 
 ```ts
 return useLibraryMutation({
@@ -182,15 +137,7 @@ While an editor is open, the fields the user hasn't changed follow the newest sa
 
 ## Backend routes
 
-Register each route as its own statement on a named app, with a blank line between routes, so each one reads on its own. Mounting sub-apps in `src/index.ts` works the same way (`app.route('/games', gamesRoute)`).
-
-```ts
-export const gamesRoute = createApp()
-
-gamesRoute.get('/', async (c) => { /* … */ })
-
-gamesRoute.post('/', async (c) => { /* … */ })
-```
+Register each route, and each sub-app in `src/index.ts`, as its own statement, with a blank line between them.
 
 Hono's docs chain routes to infer types for its RPC client, which this project doesn't use (ADR 0008).
 
@@ -208,7 +155,7 @@ components/game-row/
 
 Composables, utils and other modules take the same layout when they get their first spec (`composables/use-scroll-restoration/use-scroll-restoration.ts`).
 
-Each module folder has an `index.ts` barrel (`export * from './games'`), so the rest of the app imports the folder: `@/api/games`. The spec beside the module imports the module file itself (`./games`). Component folders have no barrel, since components are global (see _Components_); a component's spec imports it from its file (`./GameRow.vue`).
+Each module folder has an `index.ts` barrel (`export * from './games'`), which the rest of the app imports. The spec beside the module imports the module file itself (`./games`). Component folders have no barrel, since components are global (see _Components_); a component's spec imports it from its file (`./GameRow.vue`).
 
 Pages keep their place, because `vue-router/vite` turns every `.vue` file under `src/pages/` into a route and every folder into a path segment. A page's spec sits beside it: `pages/index.vue`, `pages/index.spec.ts`.
 

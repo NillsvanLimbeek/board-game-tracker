@@ -150,7 +150,7 @@ export default antfu(
         'TSExportAssignment',
         {
           selector: 'CallExpression[callee.name="defineProps"] TSTypeParameterInstantiation > :not(TSTypeReference[typeName.name="Props"])',
-          message: 'Declare the props as an interface named Props (CODING_STANDARDS.md, "Props are a named interface").',
+          message: 'Declare the props as an interface named Props, even for a single prop: defineProps<Props>().',
         },
       ],
     },
