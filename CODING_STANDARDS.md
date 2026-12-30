@@ -174,6 +174,10 @@ return useLibraryMutation({
 })
 ```
 
+## Editors
+
+While an editor is open, the fields the user hasn't changed follow the newest saved version, and the fields they have changed keep what was typed. Everything around the fields, such as choices, counts and warnings, reads the current Game. The reasons are in ADR 0014.
+
 ## Backend routes
 
 Register each route as its own statement on a named app, with a blank line between routes, so each one reads on its own. Mounting sub-apps in `src/index.ts` works the same way (`app.route('/games', gamesRoute)`).
