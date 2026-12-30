@@ -352,7 +352,7 @@ test.describe('deleting an Expansion with House rules', () => {
     const answer = await holdRequests(page, '/api/games')
 
     await page.getByRole('button', { name: 'Delete expansion' }).click()
-    await expect(quickActionsSheet(page)).toContainText('Its 1 section and 2 house rules will be deleted too. 1 other house rule in its sections stays, for the whole game. This can\'t be undone.')
+    await expect(quickActionsSheet(page)).toContainText('Its 1 section and 2 house rules will be deleted too. 1 other house rule in its sections isn\'t lost: it moves to the whole-game house rules at the top. This can\'t be undone.')
     expect(await houseRulesOf(request, 1)).toHaveLength(4)
     await page.getByRole('button', { name: 'Delete expansion' }).click()
 
@@ -386,7 +386,7 @@ test.describe('deleting an Expansion with House rules', () => {
 
     await openQuickActions(page, 'Rivers')
     await page.getByRole('button', { name: 'Delete expansion' }).click()
-    await expect(quickActionsSheet(page)).toContainText('Its 1 section will be deleted too. 2 house rules in its sections stay, for the whole game. This can\'t be undone.')
+    await expect(quickActionsSheet(page)).toContainText('Its 1 section will be deleted too. 2 house rules in its sections aren\'t lost: they move to the whole-game house rules at the top. This can\'t be undone.')
   })
 })
 

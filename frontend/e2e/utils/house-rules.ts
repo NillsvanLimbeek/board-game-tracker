@@ -33,7 +33,7 @@ export async function houseRulesOf(request: APIRequestContext, gameId: number): 
 }
 
 export function houseRulesCard(page: Page): Locator {
-  return page.getByRole('link', { name: 'House rules' })
+  return page.getByRole('link', { name: /^House rules/ })
 }
 
 export async function listedHouseRules(page: Page): Promise<Record<string, string[]>> {
@@ -46,6 +46,19 @@ export async function listedHouseRules(page: Page): Promise<Record<string, strin
 
 export function houseRuleTexts(page: Page): Locator {
   return page.getByTestId('house-rule-text')
+}
+
+export function wholeGameHouseRules(page: Page): Locator {
+  return page.getByRole('note', { name: 'House rules · Whole game' }).getByTestId('house-rule-text')
+}
+
+export function houseRulesUnder(page: Page, heading: string): Locator {
+  return page.locator('section')
+    .filter({
+      has: page.getByRole('heading', { name: heading, exact: true }),
+    })
+    .getByRole('note', { name: 'House rule', exact: true })
+    .getByTestId('house-rule-text')
 }
 
 export function houseRuleSwitch(page: Page, text: string): Locator {
