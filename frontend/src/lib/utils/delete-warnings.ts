@@ -1,12 +1,21 @@
 import type { Game } from 'contracts'
 import { countLabel } from './counts'
 import { houseRulesOfExpansion, sectionsOfExpansion } from './expansions'
+import { houseRulesOfSection } from './house-rules'
 import { sectionCount } from './sections'
+
+export function deleteSectionWarning(game: Game, sectionId: number): string | undefined {
+  const count = houseRulesOfSection(game, sectionId).length
+  if (count === 0)
+    return undefined
+
+  return movingHouseRulesLabel(count, `Its ${countLabel(count, 'house rule')}`)
+}
 
 export function deleteExpansionWarning(game: Game, expansionId: number): string | undefined {
   const sentences = [
     deletedAlongLabel(game, expansionId),
-    stayingHouseRulesLabel(game, expansionId),
+    otherHouseRulesLabel(game, expansionId),
   ].filter(sentence => sentence !== undefined)
   if (sentences.length === 0)
     return undefined
@@ -28,7 +37,7 @@ function deletedAlongLabel(game: Game, expansionId: number): string | undefined 
   return `Its ${counts.join(' and ')} will be deleted too.`
 }
 
-function stayingHouseRulesLabel(game: Game, expansionId: number): string | undefined {
+function otherHouseRulesLabel(game: Game, expansionId: number): string | undefined {
   const sectionIds = sectionsOfExpansion(game, expansionId).map(({ id }) => id)
   const count = game.houseRules.filter(houseRule =>
     houseRule.expansionId !== expansionId
@@ -40,8 +49,13 @@ function stayingHouseRulesLabel(game: Game, expansionId: number): string | undef
   let noun = 'house rule'
   if (houseRulesOfExpansion(game, expansionId).length > 0)
     noun = 'other house rule'
-  if (count === 1)
-    return `1 ${noun} in its sections stays, for the whole game.`
 
-  return `${countLabel(count, noun)} in its sections stay, for the whole game.`
+  return movingHouseRulesLabel(count, `${countLabel(count, noun)} in its sections`)
+}
+
+function movingHouseRulesLabel(count: number, subject: string): string {
+  if (count === 1)
+    return `${subject} isn't lost: it moves to the whole-game house rules at the top.`
+
+  return `${subject} aren't lost: they move to the whole-game house rules at the top.`
 }

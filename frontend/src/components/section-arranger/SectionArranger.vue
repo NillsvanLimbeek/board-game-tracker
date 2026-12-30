@@ -7,6 +7,7 @@ import { useDeleteSectionMutation, useOrderSectionsMutation } from '@/api/conden
 import { useQuickActions } from '@/composables/use-quick-actions'
 import { useUnsavedChanges } from '@/composables/use-unsaved-changes'
 import { LIFTED_ROW_CLASS } from '@/lib/constants/arrange-sections'
+import { deleteSectionWarning } from '@/lib/utils/delete-warnings'
 import { expansionOf } from '@/lib/utils/expansions'
 import { houseRulesOfSection } from '@/lib/utils/house-rules'
 
@@ -130,9 +131,20 @@ async function onEdit(sectionId: number): Promise<void> {
     emit('edit', sectionId)
 }
 
-const { item: sectionToDelete, isOpenInUrl: deleteSheetIsInUrl, open: askToDelete, close: closeDeleteSheet } = useQuickActions(
+const { item: chosenSection, isOpenInUrl: deleteSheetIsInUrl, open: askToDelete, close: closeDeleteSheet } = useQuickActions(
   computed(() => sections.value.map(({ id, heading }) => ({ id, name: heading }))),
 )
+
+// Part of the item, so the sheet keeps showing it while it slides out after deleting.
+const sectionToDelete = computed(() => {
+  if (!chosenSection.value)
+    return undefined
+
+  return {
+    ...chosenSection.value,
+    deleteWarning: deleteSectionWarning(props.game, chosenSection.value.id),
+  }
+})
 
 async function onDelete(sectionId: number): Promise<void> {
   await deleteSection({ gameId: props.game.id, id: sectionId })

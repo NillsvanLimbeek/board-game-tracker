@@ -6,6 +6,7 @@ interface Props {
   id: number
   name: string
   label: string
+  warning?: string
   deleteItem: (id: number) => Promise<unknown>
 }
 
@@ -15,7 +16,7 @@ const emit = defineEmits<{
   deleted: []
 }>()
 
-const item = computed(() => ({ id: props.id, name: props.name }))
+const item = computed(() => ({ id: props.id, name: props.name, deleteWarning: props.warning }))
 const { item: itemToDelete, isOpenInUrl, open, close } = useQuickActions(computed(() => [item.value]))
 const deleted = ref(false)
 
