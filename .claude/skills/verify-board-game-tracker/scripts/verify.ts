@@ -28,7 +28,6 @@ const STATE_PATH = join(BACKEND_DIR, STATE_DIR)
 const RUN_FILE = join(STATE_PATH, 'run.json')
 const EVIDENCE_ROOT = join(ROOT, 'test-results/verify')
 const PLAYWRIGHT_CLI = join(FRONTEND_DIR, 'node_modules/@playwright/test/cli.js')
-const E2E_PORT = 5273
 const FIRST_PORT = 5373
 const LAST_PORT = 5399
 const READY_TIMEOUT_MS = 60_000
@@ -213,8 +212,6 @@ async function cleanup(): Promise<void> {
 async function launch(names: string[]): Promise<void> {
   if (readRun())
     fail('this checkout already has an instance: run `doctor` to use it, or `cleanup` first')
-  if (listeners(E2E_PORT).length > 0)
-    fail(`the e2e tests are running (port ${E2E_PORT}) and share a Vite cache with this instance: wait for them`)
 
   rmSync(STATE_PATH, { recursive: true, force: true })
   mkdirSync(STATE_PATH, { recursive: true })
