@@ -1,8 +1,9 @@
 import type { Locator } from '@playwright/test'
 
-// Match --color-yours and --color-house in src/assets/main.css.
+// The first two match --color-yours and --color-house in src/assets/main.css.
 export const YOURS_COLOR = 'rgb(255, 210, 63)'
 export const HOUSE_COLOR = 'rgb(255, 229, 138)'
+export const TRANSPARENT = 'rgba(0, 0, 0, 0)'
 
 // Buttons fade between colours, so right after a change they still show the old one.
 export function settledBackground(locator: Locator): Promise<string> {
