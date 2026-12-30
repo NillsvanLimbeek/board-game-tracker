@@ -3,7 +3,7 @@ import { createSection, expansionLabels, scrollToSection, sectionChips, sections
 import { createExpansion } from './utils/expansions'
 import { holdRequests } from './utils/hold-requests'
 import { WAYS_TO_CLOSE_SHEET } from './utils/quick-actions'
-import { askToDeleteOpenSection, caretAboveToolbar, deleteButton, expansionChip, expansionChoice, failSaving, formattingButton, headingField, leaveQuestion, openKeyboard, saveButton, shownText, textField } from './utils/section-editor'
+import { askToDeleteOpenSection, caretAboveToolbar, deleteButton, expansionChip, expansionChoice, failSaving, formattingButton, headingField, leaveQuestion, openKeyboard, pasteText, saveButton, shownText, textField } from './utils/section-editor'
 import { HOUSE_COLOR, pressAndReadBackground, settledBackground, YOURS_COLOR } from './utils/settled-background'
 import { expect, test } from './utils/test'
 
@@ -176,6 +176,36 @@ test.describe('editing a Section', () => {
     await page.getByRole('link', { name: 'Edit Setup' }).click()
     await expect(textField(page)).toBeVisible()
     expect(await shownText(textField(page))).toBe(written)
+  })
+
+  test('keeps asterisks and underscores as they were typed', async ({ page, request }) => {
+    await createSection(request, 1, { heading: 'Scoring', text: '' })
+    await page.goto('/games/1/condensed-rules/1')
+    await textField(page).click()
+    await page.keyboard.type('Score 2 * 3 * 4, **x** and _y_ points.')
+    await saveButton(page).click()
+
+    await expect(page.getByTestId('section-text')).toHaveText('Score 2 * 3 * 4, **x** and _y_ points.')
+    await page.reload()
+    await expect(page.getByTestId('section-text')).toHaveText('Score 2 * 3 * 4, **x** and _y_ points.')
+  })
+
+  test('keeps asterisks and underscores in pasted text', async ({ page, request }) => {
+    await createSection(request, 1, { heading: 'Scoring', text: '' })
+    await page.goto('/games/1/condensed-rules/1')
+    await textField(page).click()
+    await pasteText(page, 'Score 2 * 3 * 4, **x** and _y_ points.')
+
+    await expect(textField(page)).toHaveText('Score 2 * 3 * 4, **x** and _y_ points.')
+  })
+
+  test('starts a list by typing its marker', async ({ page, request }) => {
+    await createSection(request, 1, { heading: 'Setup', text: '' })
+    await page.goto('/games/1/condensed-rules/1')
+    await textField(page).click()
+    await page.keyboard.type('- Deal 5 cards')
+
+    await expect(textField(page).getByRole('listitem')).toHaveText('Deal 5 cards')
   })
 
   test('says so when the Section doesn\'t exist', async ({ page }) => {

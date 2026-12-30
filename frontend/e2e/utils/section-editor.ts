@@ -66,6 +66,17 @@ export async function openKeyboard(page: Page, height: number): Promise<void> {
   }, height)
 }
 
+export async function pasteText(page: Page, text: string): Promise<void> {
+  await textField(page).evaluate((field, text) => {
+    const clipboardData = new DataTransfer()
+    clipboardData.setData('text/plain', text)
+    const paste = new Event('paste', { bubbles: true, cancelable: true })
+    // Firefox leaves the data out of a ClipboardEvent made by a script.
+    Object.defineProperty(paste, 'clipboardData', { value: clipboardData })
+    field.dispatchEvent(paste)
+  }, text)
+}
+
 export function caretAboveToolbar(page: Page): Promise<number> {
   return page.evaluate(() => {
     const line = window.getSelection()!.focusNode!.parentElement!.getBoundingClientRect()
