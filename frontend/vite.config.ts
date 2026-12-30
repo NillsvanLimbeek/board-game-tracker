@@ -7,13 +7,14 @@ import { defineConfig } from 'vite'
 import vueDevTools from 'vite-plugin-vue-devtools'
 import VueRouter from 'vue-router/vite'
 
-// Set by the e2e tests, whose server has its own database and can run beside `pnpm dev`.
-const e2eStateDir = process.env.LOCAL_STATE_DIR
+// Set by the e2e tests and the verify-board-game-tracker skill, whose servers have
+// their own database and can run beside `pnpm dev`.
+const ownStateDir = process.env.LOCAL_STATE_DIR
 
 export default defineConfig({
   // Two servers sharing a cache could rebuild dependencies under each other.
-  cacheDir: e2eStateDir
-    ? 'node_modules/.vite-e2e'
+  cacheDir: ownStateDir
+    ? 'node_modules/.vite-own-state'
     : 'node_modules/.vite',
   plugins: [
     // must be placed before vue()
@@ -60,11 +61,13 @@ export default defineConfig({
     vueDevTools(),
     // The Worker lives in ../backend; this plugin runs it alongside the SPA in dev
     // and builds both into a single deployable Worker.
-    // Left out of the unit tests: it opens a debug port, which clashes with a dev server or e2e run.
+    // Left out of the unit tests: it opens a debug port, which clashes with a dev server.
     !process.env.VITEST && cloudflare({
       configPath: '../backend/wrangler.jsonc',
       // Share the local D1 database with wrangler and drizzle-kit run from ../backend.
-      persistState: { path: `../backend/${e2eStateDir ?? '.wrangler/state'}` },
+      persistState: { path: `../backend/${ownStateDir ?? '.wrangler/state'}` },
+      // Servers that start at the same moment can pick the same debug port, and then crash.
+      inspectorPort: ownStateDir ? false : undefined,
     }),
   ],
   optimizeDeps: {

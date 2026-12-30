@@ -29,7 +29,7 @@ This migrates and seeds a new database in `backend/.wrangler/verify-state/`, sta
 
 Prerequisites: `pnpm install`, and once `pnpm --filter frontend exec playwright install chromium`.
 
-**Isolation.** The instance runs beside the user's `pnpm dev` (port 5173, `backend/.wrangler/state/`), which you leave alone. Each checkout holds one instance, and a second `launch` refuses. For two at once, use two git worktrees. The e2e tests share a Vite cache with it, so `launch` refuses while they run; don't start them until after `cleanup` either.
+**Isolation.** The instance runs beside the user's `pnpm dev` (port 5173, `backend/.wrangler/state/`), which you leave alone. Each checkout holds one instance, and a second `launch` refuses. For two at once, use two git worktrees. The e2e tests can run beside it: they test a build, with their own port and database.
 
 The server serves the working tree with hot reload, so source edits show without a relaunch. Relaunch after adding a migration or changing dependencies.
 

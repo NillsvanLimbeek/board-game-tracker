@@ -1,9 +1,9 @@
 import process from 'node:process'
 import { defineConfig, devices } from '@playwright/test'
 import { E2E_STATE_DIR } from './e2e/utils/local-state'
+import { serverPort } from './e2e/utils/server-port'
 
-// Not Vite's default 5173, so the tests can run beside `pnpm dev`.
-const PORT = process.env.CI ? 4173 : 5273
+const port = serverPort(import.meta.dirname)
 const API_SPECS = '**/*-api.spec.ts'
 
 export default defineConfig({
@@ -23,7 +23,7 @@ export default defineConfig({
   reporter: 'html',
   use: {
     actionTimeout: 0,
-    baseURL: `http://localhost:${PORT}`,
+    baseURL: `http://localhost:${port}`,
 
     trace: 'on-first-retry',
   },
@@ -67,11 +67,10 @@ export default defineConfig({
   ],
 
   webServer: {
-    /**
-     * Never re-use a running server: it may use the database of `pnpm dev`.
-     */
-    command: `${process.env.CI ? 'pnpm preview' : 'pnpm dev'} --port ${PORT} --strictPort`,
-    port: PORT,
+    // Tests a build, so the app's source can change during a run.
+    command: `pnpm preview --port ${port} --strictPort`,
+    port,
+    // A running server may be testing an older build.
     reuseExistingServer: false,
     env: { LOCAL_STATE_DIR: E2E_STATE_DIR },
   },
