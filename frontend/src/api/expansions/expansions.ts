@@ -4,6 +4,7 @@ import { del, patch, post } from '@/api/client'
 import { useLibraryMutation } from '@/api/use-library-mutation'
 import { changeGame } from '@/lib/utils/games'
 import { ignoreNotFound } from '@/lib/utils/ignore-not-found'
+import { replaceById, upsertById } from '@/lib/utils/lists'
 import { withoutExpansion } from '@/lib/utils/sections'
 
 function changeExpansions(games: Game[], gameId: number, change: (expansions: Expansion[]) => Expansion[]): Game[] {
@@ -16,10 +17,7 @@ function changeExpansions(games: Game[], gameId: number, change: (expansions: Ex
 export function useCreateExpansionMutation(): LibraryMutation<CreateExpansionResponse, { gameId: number, name: string }> {
   return useLibraryMutation({
     mutationFn: ({ gameId, name }) => post(`/api/games/${gameId}/expansions`, { name }),
-    updateGames: (games, created, { gameId }) => changeExpansions(games, gameId, expansions => [
-      ...expansions.filter(({ id }) => id !== created.id),
-      created,
-    ]),
+    updateGames: (games, created, { gameId }) => changeExpansions(games, gameId, expansions => upsertById(expansions, created)),
   })
 }
 
@@ -28,12 +26,7 @@ export function useUpdateExpansionMutation(): LibraryMutation<UpdateExpansionRes
     mutationFn: ({ gameId, id, changes }) => patch(`/api/games/${gameId}/expansions/${id}`, changes),
     // One at a time, so quick taps on a switch reach the server in the order they were made.
     scope: { id: 'update-expansion' },
-    updateGames: (games, updated, { gameId }) => changeExpansions(games, gameId, expansions => expansions.map((expansion) => {
-      if (expansion.id === updated.id)
-        return updated
-
-      return expansion
-    })),
+    updateGames: (games, updated, { gameId }) => changeExpansions(games, gameId, expansions => replaceById(expansions, updated)),
   })
 }
 

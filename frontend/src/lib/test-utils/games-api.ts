@@ -1,5 +1,6 @@
 import type { CreateGameRequest, Expansion, Game, HouseRule, Section, Tag, UpdateGameRequest } from 'contracts'
 import type { Mock } from 'vitest'
+import { replaceById } from '@/lib/utils/lists'
 import { jsonResponse } from './fetch'
 
 export interface LibraryGame extends CreateGameRequest {
@@ -97,12 +98,7 @@ export function stubGamesApi(fetchMock: Mock<typeof fetch>, library: (string | L
       id,
       tags: body.tags.map(tagNamed),
     }
-    games = games.map((existing) => {
-      if (existing.id === id)
-        return game
-
-      return existing
-    })
+    games = replaceById(games, game)
     return jsonResponse(game)
   }
 

@@ -4,6 +4,7 @@ import { del, patch, post, put } from '@/api/client'
 import { useLibraryMutation } from '@/api/use-library-mutation'
 import { changeGame } from '@/lib/utils/games'
 import { ignoreNotFound } from '@/lib/utils/ignore-not-found'
+import { replaceById, upsertById } from '@/lib/utils/lists'
 
 function changeHouseRules(games: Game[], gameId: number, change: (houseRules: HouseRule[]) => HouseRule[]): Game[] {
   return changeGame(games, gameId, game => ({
@@ -13,21 +14,13 @@ function changeHouseRules(games: Game[], gameId: number, change: (houseRules: Ho
 }
 
 function replaceHouseRule(games: Game[], gameId: number, changed: HouseRule): Game[] {
-  return changeHouseRules(games, gameId, houseRules => houseRules.map((houseRule) => {
-    if (houseRule.id === changed.id)
-      return changed
-
-    return houseRule
-  }))
+  return changeHouseRules(games, gameId, houseRules => replaceById(houseRules, changed))
 }
 
 export function useCreateHouseRuleMutation(): LibraryMutation<CreateHouseRuleResponse, { gameId: number, fields: CreateHouseRuleRequest }> {
   return useLibraryMutation({
     mutationFn: ({ gameId, fields }) => post(`/api/games/${gameId}/house-rules`, fields),
-    updateGames: (games, created, { gameId }) => changeHouseRules(games, gameId, houseRules => [
-      ...houseRules.filter(({ id }) => id !== created.id),
-      created,
-    ]),
+    updateGames: (games, created, { gameId }) => changeHouseRules(games, gameId, houseRules => upsertById(houseRules, created)),
   })
 }
 
