@@ -24,7 +24,8 @@ const ui = computed(() => {
   if (props.kind === 'yours-outlined') {
     return {
       base: 'data-[state=checked]:border-yours data-[state=checked]:bg-transparent data-[state=unchecked]:bg-text/20',
-      thumb: 'data-[state=checked]:bg-yours data-[state=unchecked]:bg-(--color-muted)',
+      // The see-through border is the gap: a smaller thumb would need its own positions.
+      thumb: 'data-[state=checked]:border data-[state=checked]:border-transparent data-[state=checked]:bg-yours data-[state=checked]:bg-clip-padding data-[state=unchecked]:bg-(--color-muted)',
     }
   }
 
