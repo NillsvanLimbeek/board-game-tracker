@@ -17,7 +17,7 @@ const backToRules = useBack(() => `/games/${route.params.id}/condensed-rules`)
 <template>
   <SectionArranger
     v-if="openedGame"
-    :game="openedGame"
+    :game="game ?? openedGame"
     @close="backToRules"
     @edit="sectionId => router.push(`/games/${route.params.id}/condensed-rules/${sectionId}`)"
   />

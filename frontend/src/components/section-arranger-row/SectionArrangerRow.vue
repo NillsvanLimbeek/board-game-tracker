@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import type { Expansion, Section } from 'contracts'
 import { computed } from 'vue'
+import { countLabel } from '@/lib/utils/counts'
 import { expansionsOffLabel } from '@/lib/utils/expansions'
 import { sectionContentsLabel } from '@/lib/utils/sections'
 
 interface Props {
   section: Section
   expansion?: Expansion
+  houseRuleCount: number
   dragged: boolean
 }
 
@@ -20,11 +22,18 @@ const emit = defineEmits<{
 
 const hidden = computed(() => props.expansion?.active === false)
 
-const contents = computed(() => {
+const textLabel = computed(() => {
   if (props.expansion && hidden.value)
     return `Hidden · ${expansionsOffLabel([props.expansion])}`
 
   return sectionContentsLabel(props.section)
+})
+
+const contents = computed(() => {
+  if (props.houseRuleCount === 0)
+    return textLabel.value
+
+  return `${textLabel.value} · ${countLabel(props.houseRuleCount, 'house rule')}`
 })
 </script>
 

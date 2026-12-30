@@ -8,6 +8,7 @@ import { useQuickActions } from '@/composables/use-quick-actions'
 import { useUnsavedChanges } from '@/composables/use-unsaved-changes'
 import { LIFTED_ROW_CLASS } from '@/lib/constants/arrange-sections'
 import { expansionOf } from '@/lib/utils/expansions'
+import { houseRulesOfSection } from '@/lib/utils/house-rules'
 
 interface Props {
   game: Game
@@ -194,6 +195,7 @@ watch(() => sections.value.length === 0 && !deleteSheetIsInUrl.value, (nothingLe
             :key="section.id"
             :section="section"
             :expansion="expansionOf(game, section)"
+            :house-rule-count="houseRulesOfSection(game, section.id).length"
             :dragged="section.id === draggedId"
             @move="(step, handle) => move(section, step, handle)"
             @edit="onEdit(section.id)"
