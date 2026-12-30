@@ -545,6 +545,54 @@ test.describe('a House rule\'s Expansion', () => {
 
     await expect(houseRuleCard(page, 'No snacks.').getByTestId('pill')).toHaveText('40 Days in Daelore')
   })
+
+  test('that was filled in goes back to "Base game" when its Section was deleted elsewhere', async ({ page, request }) => {
+    const { id: expansionId } = await createExpansion(request, 1, 'Undertow')
+    const reef = await createSection(request, 1, { heading: 'Reef encounters', expansionId })
+    await createSection(request, 1, { heading: 'Setup' })
+    await createHouseRule(request, 1, { text: 'No snacks.' })
+    await page.goto('/games/1/house-rules/1')
+    await sectionChoiceChip(page, 'Reef encounters').click()
+    await expect(filledInLine(page)).toBeVisible()
+    await request.delete(`/api/games/1/sections/${reef.id}`)
+
+    await saveButton(page).click()
+
+    await expect(sectionChoiceChip(page, 'Whole game')).toHaveAttribute('aria-pressed', 'true')
+    await expect(expansionChip(page, 'Base game')).toHaveAttribute('aria-pressed', 'true')
+    await expect(filledInLine(page)).toBeHidden()
+  })
+
+  test('stays when its Section was deleted elsewhere, if you chose it yourself', async ({ page, request }) => {
+    const { id: expansionId } = await createExpansion(request, 1, 'Undertow')
+    const reef = await createSection(request, 1, { heading: 'Reef encounters', expansionId })
+    await createSection(request, 1, { heading: 'Setup' })
+    await createHouseRule(request, 1, { text: 'No snacks.' })
+    await page.goto('/games/1/house-rules/1')
+    await sectionChoiceChip(page, 'Reef encounters').click()
+    await expansionChip(page, 'Undertow').click()
+    await request.delete(`/api/games/1/sections/${reef.id}`)
+
+    await saveButton(page).click()
+
+    await expect(sectionChoiceChip(page, 'Whole game')).toHaveAttribute('aria-pressed', 'true')
+    await expect(expansionChip(page, 'Undertow')).toHaveAttribute('aria-pressed', 'true')
+  })
+
+  test('stays when its Section was deleted elsewhere, if it was already saved', async ({ page, request }) => {
+    const { id: expansionId } = await createExpansion(request, 1, 'Undertow')
+    const reef = await createSection(request, 1, { heading: 'Reef encounters', expansionId })
+    await createSection(request, 1, { heading: 'Setup' })
+    await createHouseRule(request, 1, { text: 'No snacks.', sectionId: reef.id, expansionId })
+    await page.goto('/games/1/house-rules/1')
+    await expect(sectionChoiceChip(page, 'Reef encounters')).toHaveAttribute('aria-pressed', 'true')
+    await request.delete(`/api/games/1/sections/${reef.id}`)
+
+    await saveButton(page).click()
+
+    await expect(sectionChoiceChip(page, 'Whole game')).toHaveAttribute('aria-pressed', 'true')
+    await expect(expansionChip(page, 'Undertow')).toHaveAttribute('aria-pressed', 'true')
+  })
 })
 
 test.describe('a hidden House rule', () => {
