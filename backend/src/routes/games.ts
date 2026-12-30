@@ -1,5 +1,4 @@
 import type { ApiErrorResponse, CreateGameResponse, Game, ListGamesResponse, UpdateGameResponse } from 'contracts'
-import { vValidator } from '@hono/valibot-validator'
 import { CreateGameRequestSchema, UpdateGameRequestSchema } from 'contracts'
 import { eq } from 'drizzle-orm'
 import { createApp } from '../app'
@@ -10,6 +9,7 @@ import { isGameNameTaken, lower } from '../db/names'
 import { expansions, games, gameTags, houseRules, sections, tags } from '../db/schema'
 import { SECTION_COLUMNS, SECTION_ORDER, sectionsOfGame } from '../db/sections'
 import { attachTags, deleteUnusedTags, TAG_COLUMNS, tagsOfGame } from '../db/tags'
+import { validateJson } from '../lib/utils/validate-json'
 
 // `satisfies` on the literal also rejects columns the contract doesn't have.
 const GAME_COLUMNS = {
@@ -56,10 +56,7 @@ gamesRoute.get('/', async (c) => {
 
 gamesRoute.post(
   '/',
-  vValidator('json', CreateGameRequestSchema, (result, c) => {
-    if (!result.success)
-      return c.json<ApiErrorResponse>({ error: result.issues[0].message }, 400)
-  }),
+  validateJson(CreateGameRequestSchema),
   async (c) => {
     const { name, minPlayers, maxPlayers, difficulty, tags: tagNames = [] } = c.req.valid('json')
     const db = createDb(c.env.DB)
@@ -99,10 +96,7 @@ gamesRoute.post(
 // Any other id can't exist, so it falls through to the app's 404.
 gamesRoute.put(
   '/:id{[0-9]+}',
-  vValidator('json', UpdateGameRequestSchema, (result, c) => {
-    if (!result.success)
-      return c.json<ApiErrorResponse>({ error: result.issues[0].message }, 400)
-  }),
+  validateJson(UpdateGameRequestSchema),
   async (c) => {
     const id = Number(c.req.param('id'))
     const { name, minPlayers, maxPlayers, difficulty, tags: tagNames } = c.req.valid('json')

@@ -1,6 +1,5 @@
 import type { ApiErrorResponse, CreateHouseRuleResponse, HouseRule, SwitchHouseRuleResponse, UpdateHouseRuleResponse } from 'contracts'
 import type { DrizzleD1Database } from 'drizzle-orm/d1'
-import { vValidator } from '@hono/valibot-validator'
 import { CreateHouseRuleRequestSchema, SwitchHouseRuleRequestSchema, UpdateHouseRuleRequestSchema } from 'contracts'
 import { createApp } from '../app'
 import { createDb } from '../db'
@@ -9,6 +8,7 @@ import { hasExpansion } from '../db/expansions'
 import { HOUSE_RULE_COLUMNS, isHouseRuleOfGame } from '../db/house-rules'
 import { houseRules } from '../db/schema'
 import { hasSection } from '../db/sections'
+import { validateJson } from '../lib/utils/validate-json'
 
 export const houseRulesRoute = createApp()
 
@@ -23,10 +23,7 @@ async function missingReferenceError(db: DrizzleD1Database, gameId: number, { se
 // Any other id can't exist, so it falls through to the app's 404.
 houseRulesRoute.post(
   '/:gameId{[0-9]+}/house-rules',
-  vValidator('json', CreateHouseRuleRequestSchema, (result, c) => {
-    if (!result.success)
-      return c.json<ApiErrorResponse>({ error: result.issues[0].message }, 400)
-  }),
+  validateJson(CreateHouseRuleRequestSchema),
   async (c) => {
     const gameId = Number(c.req.param('gameId'))
     const { text, sectionId, expansionId } = c.req.valid('json')
@@ -54,10 +51,7 @@ houseRulesRoute.post(
 
 houseRulesRoute.put(
   '/:gameId{[0-9]+}/house-rules/:id{[0-9]+}',
-  vValidator('json', UpdateHouseRuleRequestSchema, (result, c) => {
-    if (!result.success)
-      return c.json<ApiErrorResponse>({ error: result.issues[0].message }, 400)
-  }),
+  validateJson(UpdateHouseRuleRequestSchema),
   async (c) => {
     const gameId = Number(c.req.param('gameId'))
     const { text, sectionId, expansionId } = c.req.valid('json')
@@ -89,10 +83,7 @@ houseRulesRoute.put(
 
 houseRulesRoute.patch(
   '/:gameId{[0-9]+}/house-rules/:id{[0-9]+}',
-  vValidator('json', SwitchHouseRuleRequestSchema, (result, c) => {
-    if (!result.success)
-      return c.json<ApiErrorResponse>({ error: result.issues[0].message }, 400)
-  }),
+  validateJson(SwitchHouseRuleRequestSchema),
   async (c) => {
     const { active } = c.req.valid('json')
     const [switched] = await createDb(c.env.DB)

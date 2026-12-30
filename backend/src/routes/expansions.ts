@@ -1,5 +1,4 @@
 import type { ApiErrorResponse, CreateExpansionResponse, UpdateExpansionResponse } from 'contracts'
-import { vValidator } from '@hono/valibot-validator'
 import { CreateExpansionRequestSchema, UpdateExpansionRequestSchema } from 'contracts'
 import { createApp } from '../app'
 import { createDb } from '../db'
@@ -7,16 +6,14 @@ import { isReferenceMissing } from '../db/errors'
 import { EXPANSION_COLUMNS, isExpansionOfGame } from '../db/expansions'
 import { isExpansionNameTaken } from '../db/names'
 import { expansions } from '../db/schema'
+import { validateJson } from '../lib/utils/validate-json'
 
 export const expansionsRoute = createApp()
 
 // Any other id can't exist, so it falls through to the app's 404.
 expansionsRoute.post(
   '/:gameId{[0-9]+}/expansions',
-  vValidator('json', CreateExpansionRequestSchema, (result, c) => {
-    if (!result.success)
-      return c.json<ApiErrorResponse>({ error: result.issues[0].message }, 400)
-  }),
+  validateJson(CreateExpansionRequestSchema),
   async (c) => {
     const { name } = c.req.valid('json')
 
@@ -43,10 +40,7 @@ expansionsRoute.post(
 
 expansionsRoute.patch(
   '/:gameId{[0-9]+}/expansions/:id{[0-9]+}',
-  vValidator('json', UpdateExpansionRequestSchema, (result, c) => {
-    if (!result.success)
-      return c.json<ApiErrorResponse>({ error: result.issues[0].message }, 400)
-  }),
+  validateJson(UpdateExpansionRequestSchema),
   async (c) => {
     const changes = c.req.valid('json')
 
