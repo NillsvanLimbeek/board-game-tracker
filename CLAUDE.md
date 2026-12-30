@@ -22,7 +22,7 @@ The shell is zsh, which stops a command when an unquoted pattern matches no file
 
 ## Finishing work
 
-Locally, run only the e2e specs your change touches, in one or two browser projects: `pnpm test:e2e search.spec.ts --project=phone-chromium`. CI runs the full suite in all four.
+Locally, run only the e2e specs your change touches, in one or two projects: `pnpm test:e2e search.spec.ts --project=phone-chromium`. Tests that never open a page go in a `*-api.spec.ts` file, which only the `api` project runs. CI runs all four projects.
 
 When a change affects what the app shows or does, call the Skill tool with `verify-board-game-tracker` after the last code change, review fixes included. Drive every changed behaviour, and report the result with the paths of the screenshots.
 

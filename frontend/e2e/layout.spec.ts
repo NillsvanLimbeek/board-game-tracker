@@ -3,7 +3,7 @@ import { ROUTES } from './utils/routes'
 import { expect, test } from './utils/test'
 
 for (const route of ROUTES) {
-  test(`renders ${route} in a centred column, phone-width at most`, async ({ page }) => {
+  test(`renders ${route} in a centred column, phone-width at most`, { tag: '@also-desktop' }, async ({ page }) => {
     await page.goto(route)
     const viewport = page.viewportSize()!
     const box = await columnBox(page)
@@ -30,7 +30,7 @@ test('shows the dark background around the column', { tag: '@desktop' }, async (
   expect(body).toBe(token)
 })
 
-test('keeps fixed elements inside the column, even when the page scrolls', async ({ page }) => {
+test('keeps fixed elements inside the column, even when the page scrolls', { tag: '@also-desktop' }, async ({ page }) => {
   const barHeight = 64
   await page.goto('/')
 

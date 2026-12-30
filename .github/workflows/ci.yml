@@ -43,18 +43,18 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - project: api
           - project: phone-chromium
             browser: chromium
           - project: phone-webkit
             browser: webkit
-          - project: desktop-chromium
-            browser: chromium
           - project: desktop-firefox
             browser: firefox
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
-      - run: pnpm --filter frontend exec playwright install --with-deps ${{ matrix.browser }}
+      - if: matrix.browser
+        run: pnpm --filter frontend exec playwright install --with-deps ${{ matrix.browser }}
       - run: pnpm test:e2e --project=${{ matrix.project }}
       - uses: actions/upload-artifact@v7
         if: failure()

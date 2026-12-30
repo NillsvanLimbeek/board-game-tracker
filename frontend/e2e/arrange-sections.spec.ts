@@ -68,7 +68,7 @@ test('counts what\'s in the text of each Section', async ({ page, request }) => 
 })
 
 test.describe('dragging', () => {
-  test('shows the new position in place of what\'s in the Section', async ({ page, request }) => {
+  test('shows the new position in place of what\'s in the Section', { tag: '@also-desktop' }, async ({ page, request }) => {
     await createSection(request, 1, { heading: 'Setup', text: 'Deal 5 cards.' })
     await createSection(request, 1, { heading: 'End', text: '- Count points' })
     await page.goto('/games/1/condensed-rules/arrange')
@@ -82,7 +82,7 @@ test.describe('dragging', () => {
     await expect(sectionContents(page).last()).toBeVisible()
   })
 
-  test('moves a Section by its handle, saying where it goes', async ({ page, request }) => {
+  test('moves a Section by its handle, saying where it goes', { tag: '@also-desktop' }, async ({ page, request }) => {
     await startCondensedRules(request, 1, ['Setup', 'A turn', 'End'])
     await page.goto('/games/1/condensed-rules/arrange')
 
@@ -99,7 +99,7 @@ test.describe('dragging', () => {
     await expect(sectionChips(page)).toHaveText(['End', 'Setup', 'A turn'])
   })
 
-  test('can be followed by the arrow keys', async ({ page, request }) => {
+  test('can be followed by the arrow keys', { tag: '@also-desktop' }, async ({ page, request }) => {
     await startCondensedRules(request, 1, ['Setup', 'A turn', 'End'])
     await page.goto('/games/1/condensed-rules/arrange')
     await drag(page, sectionHandle(page, 'Setup'), await centerOf(sectionHandle(page, 'End')))
@@ -113,7 +113,7 @@ test.describe('dragging', () => {
     await expect(arrangedHeadings(page)).toHaveText(['A turn', 'Setup', 'End'])
   })
 
-  test('shows the order it saves after the last Section was dragged away and back', async ({ page, request }) => {
+  test('shows the order it saves after the last Section was dragged away and back', { tag: '@also-desktop' }, async ({ page, request }) => {
     await startCondensedRules(request, 1, ['Setup', 'A turn', 'Scoring', 'End'])
     await page.goto('/games/1/condensed-rules/arrange')
     const lastPlace = await centerOf(sectionHandle(page, 'End'))
@@ -144,7 +144,7 @@ test.describe('dragging', () => {
     await expect(page).toHaveURL('/games/1/condensed-rules')
   })
 
-  test('doesn\'t start from the rest of the row', async ({ page, request }) => {
+  test('doesn\'t start from the rest of the row', { tag: '@also-desktop' }, async ({ page, request }) => {
     await startCondensedRules(request, 1, ['Setup', 'End'])
     await page.goto('/games/1/condensed-rules/arrange')
 
@@ -155,7 +155,7 @@ test.describe('dragging', () => {
     await expect(arrangedHeadings(page)).toHaveText(['Setup', 'End'])
   })
 
-  test('starts right away by touch, while the rest of the row scrolls the page', { tag: '@phone' }, async ({ page, request, browserName }) => {
+  test('starts right away by touch, while the rest of the row scrolls the page', async ({ page, request, browserName }) => {
     // Playwright can only swipe through Chromium's own protocol.
     // eslint-disable-next-line playwright/no-skipped-test
     test.skip(browserName !== 'chromium')
@@ -178,7 +178,7 @@ test.describe('dragging', () => {
     await expect(arrangedHeadings(page).first()).toHaveText('Section 2')
   })
 
-  test('scrolls a long list near its edge', async ({ page, request }) => {
+  test('scrolls a long list near its edge', { tag: '@also-desktop' }, async ({ page, request }) => {
     await startCondensedRules(request, 1, numberedHeadings(20))
     await page.goto('/games/1/condensed-rules/arrange')
 
