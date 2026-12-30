@@ -1,6 +1,6 @@
 import type { DatabaseSync } from 'node:sqlite'
 import { test as base } from '@playwright/test'
-import { openLocalDb, resetDb } from '../../../backend/scripts/lib/local-db.ts'
+import { openLocalDb, resetOpenDb } from '../../../backend/scripts/lib/local-db.ts'
 import { E2E_STATE_DIR } from './local-state'
 
 /** Tests that need Games in the Library name them with `test.use({ library: ['Cascadia'] })`. */
@@ -20,7 +20,7 @@ export const test = base.extend<{ library: string[], freshDb: void }, { db: Data
   ],
   freshDb: [
     async ({ db, library }, use) => {
-      resetDb(db, library.map(name => ({ name })))
+      resetOpenDb(db, library.map(name => ({ name })))
       await use()
     },
     { auto: true },

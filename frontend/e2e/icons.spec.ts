@@ -132,7 +132,7 @@ test.describe('without the Iconify API', () => {
     const houseRule = page.getByRole('link', { name: 'No snacks.' })
     await expect(iconIn(houseRule)).toBeVisible()
     await houseRule.click()
-    await expect(iconIn(page.getByRole('banner'))).toBeVisible()
+    await expect(iconBeside(page.getByRole('banner').getByRole('heading'))).toBeVisible()
     await expect(iconIn(page.getByRole('button', { name: 'Delete house rule' }))).toBeVisible()
     expect(requested).toEqual([])
   })

@@ -21,7 +21,7 @@ const TABLE_NAMES = Object.values(schema)
 
 export type SeedGame = Pick<typeof schema.games.$inferInsert, 'name' | 'minPlayers' | 'maxPlayers' | 'difficulty'>
 
-/** Exits if any option (such as `--remote`) is passed, so it isn't taken for the name of a Game. */
+/** Someone passing an option such as `--remote` expects more than these scripts do. */
 export function refuseOptions(script: string, args: string[]): void {
   const options = args.filter(arg => arg.startsWith('--'))
   if (options.length > 0) {
@@ -30,15 +30,15 @@ export function refuseOptions(script: string, args: string[]): void {
   }
 }
 
-/** `stateDir` is relative to `backend/`. */
+/** `stateDir` is relative to `backend/`. The layout inside it is Wrangler's own (ADR 0004). */
 export function openLocalDb(stateDir: string): DatabaseSync {
   const d1Dir = join(BACKEND_DIR, stateDir, 'v3/d1')
-  const [file, ...others] = globSync('*/*.sqlite', { cwd: d1Dir })
+  const files = globSync('*/*.sqlite', { cwd: d1Dir })
     .filter(path => !path.endsWith('metadata.sqlite'))
-  if (!file || others.length > 0)
-    throw new Error(`Expected one database in ${d1Dir}, found ${others.length + Number(!!file)}. Without one, run the migrations first.`)
+  if (files.length !== 1)
+    throw new Error(`Expected one database in ${d1Dir}, found ${files.length}. Without one, run the migrations first.`)
 
-  return new DatabaseSync(join(d1Dir, file), {
+  return new DatabaseSync(join(d1Dir, files[0]!), {
     // A running server can hold the lock.
     timeout: BUSY_TIMEOUT_MS,
     // Lets tables be emptied in any order, whatever foreign keys point between them.
@@ -46,7 +46,7 @@ export function openLocalDb(stateDir: string): DatabaseSync {
   })
 }
 
-export function resetDb(db: DatabaseSync, games: SeedGame[]): void {
+export function resetOpenDb(db: DatabaseSync, games: SeedGame[]): void {
   db.exec('BEGIN IMMEDIATE')
   try {
     for (const table of TABLE_NAMES) {
@@ -69,7 +69,7 @@ export function resetDb(db: DatabaseSync, games: SeedGame[]): void {
 export function resetLocalDb(games: SeedGame[]): string[] {
   const db = openLocalDb(process.env.LOCAL_STATE_DIR ?? DEFAULT_STATE_DIR)
   try {
-    resetDb(db, games)
+    resetOpenDb(db, games)
   }
   finally {
     db.close()
