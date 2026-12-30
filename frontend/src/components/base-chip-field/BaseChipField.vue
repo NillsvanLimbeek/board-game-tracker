@@ -25,7 +25,17 @@ function showChosenChip(): void {
   if (chosenChip)
     centerInRow(chosenChip)
 }
-onMounted(showChosenChip)
+let touched = false
+function keepScroll(): void {
+  touched = true
+}
+onMounted(async () => {
+  showChosenChip()
+  // The chips change width when the web font replaces the fallback.
+  await document.fonts.ready
+  if (!touched)
+    showChosenChip()
+})
 
 // A tapped chip stays under the finger. One chosen from outside can be out of view.
 let tapped = false
@@ -47,6 +57,7 @@ function choose(id: number | null): void {
     ref="field"
     role="group"
     :aria-labelledby="labelId"
+    @pointerdown="keepScroll"
   >
     <p class="mb-1 text-muted">
       <span

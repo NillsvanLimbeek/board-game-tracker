@@ -85,6 +85,10 @@ export function sectionChoiceChip(page: Page, name: string): Locator {
   return sectionChoice(page).getByRole('button', { name, exact: true })
 }
 
+export function sectionChoiceScroll(page: Page): Promise<number> {
+  return sectionChoiceChip(page, 'Whole game').evaluate(chip => chip.parentElement!.scrollLeft)
+}
+
 export function filledInLine(page: Page): Locator {
   return page.getByText('Filled in from the section. Tap to change.')
 }
