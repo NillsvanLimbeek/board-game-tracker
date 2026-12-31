@@ -33,6 +33,7 @@ declare module 'vue' {
     BaseHighlight: typeof import('./src/components/base-highlight/BaseHighlight.vue')['default']
     BaseIconButton: typeof import('./src/components/base-icon-button/BaseIconButton.vue')['default']
     BaseIconLine: typeof import('./src/components/base-icon-line/BaseIconLine.vue')['default']
+    BaseLabelledHeading: typeof import('./src/components/base-labelled-heading/BaseLabelledHeading.vue')['default']
     BaseMarkdownEditor: typeof import('./src/components/base-markdown-editor/BaseMarkdownEditor.vue')['default']
     BaseMarkdownField: typeof import('./src/components/base-markdown-field/BaseMarkdownField.vue')['default']
     BaseMarkdownText: typeof import('./src/components/base-markdown-text/BaseMarkdownText.vue')['default']
