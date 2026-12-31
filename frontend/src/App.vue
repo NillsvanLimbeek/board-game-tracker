@@ -11,7 +11,7 @@ useScrollRestoration(useTemplateRef<HTMLElement>('content'))
   <UTheme :props="{ toast: { color: 'error', icon: 'i-lucide-circle-alert' } }">
     <UApp
       portal="[data-app-column]"
-      :toaster="{ position: 'bottom-center', duration: 8000, progress: false }"
+      :toaster="{ portal: '[data-app-toasts]', position: 'bottom-center', duration: 8000, progress: false }"
     >
       <div
         data-app-column
@@ -24,6 +24,11 @@ useScrollRestoration(useTemplateRef<HTMLElement>('content'))
         >
           <RouterView />
         </div>
+        <!-- An open sheet hides everything from screen readers except what has `aria-live`. The toasts announce themselves. -->
+        <div
+          data-app-toasts
+          aria-live="off"
+        />
       </div>
     </UApp>
   </UTheme>
