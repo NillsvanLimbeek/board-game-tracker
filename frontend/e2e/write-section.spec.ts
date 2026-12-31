@@ -4,7 +4,7 @@ import { createExpansion } from './utils/expansions'
 import { readGame } from './utils/games'
 import { holdRequests } from './utils/hold-requests'
 import { WAYS_TO_CLOSE_SHEET } from './utils/quick-actions'
-import { askToDeleteOpenSection, caretAboveToolbar, deleteButton, expansionChip, expansionChoice, failSaving, formattingButton, headingField, leaveQuestion, openKeyboard, pasteText, saveButton, shownText, textField } from './utils/section-editor'
+import { askToDeleteOpenSection, caretAboveToolbar, closeKeyboard, deleteButton, expansionChip, expansionChoice, failSaving, formattingButton, headingField, leaveQuestion, openKeyboard, pasteText, saveButton, shownText, textField } from './utils/section-editor'
 import { HOUSE_COLOR, pressAndReadBackground, settledBackground, YOURS_COLOR } from './utils/settled-background'
 import { expect, test } from './utils/test'
 
@@ -416,7 +416,7 @@ test.describe('deleting a Section', () => {
     await expect(deleteButton(page)).toBeHidden()
   })
 
-  test('isn\'t offered while the keyboard is open', async ({ page }) => {
+  test('isn\'t offered while you write the text with the keyboard open', async ({ page }) => {
     await page.getByRole('link', { name: 'Edit Birds' }).click()
     await textField(page).click()
     await expect(deleteButton(page)).toBeVisible()
@@ -425,6 +425,24 @@ test.describe('deleting a Section', () => {
     await expect(deleteButton(page)).toBeHidden()
 
     await page.getByRole('button', { name: 'Hide keyboard' }).click()
+    await closeKeyboard(page)
+    await expect(deleteButton(page)).toBeVisible()
+  })
+
+  test('isn\'t offered while you type the heading with the keyboard open', async ({ page, request }) => {
+    await createExpansion(request, 1, 'Oceania')
+    await page.goto('/games/1/condensed-rules')
+    await page.getByRole('link', { name: 'Edit Birds' }).click()
+    await headingField(page).click()
+    await expect(deleteButton(page)).toBeVisible()
+
+    await openKeyboard(page, 300)
+    await expect(deleteButton(page)).toBeHidden()
+    await expect(headingField(page)).toBeFocused()
+    await expect(headingField(page)).toBeVisible()
+    await expect(expansionChoice(page)).toBeVisible()
+
+    await closeKeyboard(page)
     await expect(deleteButton(page)).toBeVisible()
   })
 

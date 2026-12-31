@@ -32,7 +32,7 @@ const emit = defineEmits<{
 
 defineSlots<{
   above?: (props: { writing: boolean }) => unknown
-  below?: (props: { writing: boolean, leave: () => void }) => unknown
+  below?: (props: { writing: boolean, keyboardOpen: boolean, leave: () => void }) => unknown
   leaveDescription?: () => unknown
 }>()
 
@@ -49,9 +49,10 @@ const { asking, stay, allowLeaving } = useUnsavedChanges({
 const textField = useTemplateRef('textField')
 
 const keyboardHeight = useKeyboardHeight()
+const keyboardOpen = computed(() => keyboardHeight.value > 0)
 const textIsFocused = ref(false)
 // The keyboard leaves little room, so what's around the text takes less while you write.
-const writing = computed(() => textIsFocused.value && keyboardHeight.value > 0)
+const writing = computed(() => textIsFocused.value && keyboardOpen.value)
 
 const header = useTemplateRef('header')
 const footer = useTemplateRef('footer')
@@ -154,6 +155,7 @@ defineExpose({
       <slot
         name="below"
         :writing="writing"
+        :keyboard-open="keyboardOpen"
         :leave="leave"
       />
     </div>
@@ -166,7 +168,7 @@ defineExpose({
       <BaseMarkdownToolbar
         v-if="textField?.editor"
         :editor="textField.editor"
-        :keyboard-open="keyboardHeight > 0"
+        :keyboard-open="keyboardOpen"
       />
     </div>
   </UForm>
