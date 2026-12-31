@@ -7,7 +7,7 @@ export function hasText(section: Section): boolean {
   return section.text.trim() !== ''
 }
 
-export function sectionCount(sections: Section[]): string {
+export function sectionCountLabel(sections: Section[]): string {
   return countLabel(sections.length, 'section')
 }
 
@@ -31,9 +31,9 @@ export function visibleSections(game: Game): Section[] {
 export function visibleSectionsLabel(game: Game): string {
   const visible = visibleSections(game)
   if (visible.length === 0)
-    return `${sectionCount(game.sections)} · all hidden`
+    return `${sectionCountLabel(game.sections)} · all hidden`
 
-  return sectionCount(visible)
+  return sectionCountLabel(visible)
 }
 
 // Matches what deleting a Section does in the database (`onDelete` in backend/src/db/schema.ts).

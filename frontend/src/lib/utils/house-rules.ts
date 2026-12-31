@@ -4,7 +4,7 @@ import { WHOLE_GAME_LABEL } from '@/lib/constants/house-rules'
 import { countLabel } from './counts'
 import { offExpansions } from './expansions'
 
-export function houseRuleCount(game: Game): string {
+export function houseRuleCountLabel(game: Game): string {
   return countLabel(game.houseRules.length, 'rule')
 }
 
@@ -27,7 +27,7 @@ export function applyingHouseRulesOfSection(game: Game, sectionId: HouseRule['se
   }, sectionId)
 }
 
-export function applyingHouseRulesLabel(game: Game): string | undefined {
+export function applyingHouseRuleCountLabel(game: Game): string | undefined {
   const count = applyingHouseRules(game).length
   if (count === 0)
     return undefined
@@ -35,7 +35,7 @@ export function applyingHouseRulesLabel(game: Game): string | undefined {
   return countLabel(count, 'house rule')
 }
 
-export function applyingLabel(game: Game): string {
+export function applyingNowLabel(game: Game): string {
   const count = applyingHouseRules(game).length
   if (count === 0)
     return 'None apply right now'
