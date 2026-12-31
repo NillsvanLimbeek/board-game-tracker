@@ -11,6 +11,8 @@ testRule('spec-only-tests', specOnlyTests, {
       `describe('GameRow', () => {\n  let row: VueWrapper\n  beforeEach(() => {\n    const game = createGame()\n    row = mountGameRow(game)\n  })\n})`,
       `it.each(['hero', 'row'])('shows the %s size', (size) => {\n  const tile = mountTile(size)\n})`,
       `test('adds a Game', async ({ page }) => {\n  const name = page.getByLabel('Name')\n})`,
+      `test.describe.serial('Library', () => {\n  test('adds a Game', async ({ page }) => {\n    const name = page.getByLabel('Name')\n  })\n})`,
+      `test.skip('adds a Game', async ({ page }) => {\n  const name = page.getByLabel('Name')\n})`,
     ],
     reported: [
       'function mountGameRow() { return mount(GameRow) }',
@@ -21,6 +23,10 @@ testRule('spec-only-tests', specOnlyTests, {
       `describe('GameRow', () => {\n  const game = createGame()\n})`,
       `describe.each(['hero', 'row'])('%s', () => {\n  const game = createGame()\n})`,
       `test.describe('Library', () => {\n  const name = 'Azul'\n})`,
+      `test.describe.serial('Library', () => {\n  const name = 'Azul'\n})`,
+      `describe.skip('GameRow', () => {\n  const game = createGame()\n})`,
+      'class LibraryPage {}',
+      'export class LibraryPage {}',
     ],
   },
 })
