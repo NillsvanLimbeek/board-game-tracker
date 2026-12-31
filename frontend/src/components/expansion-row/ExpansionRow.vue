@@ -3,7 +3,7 @@ import type { Expansion, Game } from 'contracts'
 import { computed } from 'vue'
 import { useSwitchExpansionMutation } from '@/api/expansions'
 import { houseRulesOfExpansion, ruleCountLabel, sectionsOfExpansion } from '@/lib/utils/expansions'
-import { sectionCount } from '@/lib/utils/sections'
+import { sectionCountLabel } from '@/lib/utils/sections'
 
 interface Props {
   game: Game
@@ -37,7 +37,7 @@ const description = computed(() => {
   if (!props.listsSections)
     return undefined
 
-  return `${sectionCount(sections.value)} · ${sections.value.map(({ heading }) => heading).join(', ')}`
+  return `${sectionCountLabel(sections.value)} · ${sections.value.map(({ heading }) => heading).join(', ')}`
 })
 
 function switchTo(active: boolean): void {

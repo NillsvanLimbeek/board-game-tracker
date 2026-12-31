@@ -2,7 +2,7 @@ import type { Game } from 'contracts'
 import { countLabel } from './counts'
 import { houseRulesOfExpansion, sectionsOfExpansion } from './expansions'
 import { houseRulesOfSection } from './house-rules'
-import { sectionCount } from './sections'
+import { sectionCountLabel } from './sections'
 
 export function deleteSectionWarning(game: Game, sectionId: number): string | undefined {
   const count = houseRulesOfSection(game, sectionId).length
@@ -28,7 +28,7 @@ function deletedAlongLabel(game: Game, expansionId: number): string | undefined 
   const houseRules = houseRulesOfExpansion(game, expansionId)
   const counts: string[] = []
   if (sections.length > 0)
-    counts.push(sectionCount(sections))
+    counts.push(sectionCountLabel(sections))
   if (houseRules.length > 0)
     counts.push(countLabel(houseRules.length, 'house rule'))
   if (counts.length === 0)

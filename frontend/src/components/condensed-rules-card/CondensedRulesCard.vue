@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { Game } from 'contracts'
 import { computed } from 'vue'
-import { applyingHouseRulesLabel } from '@/lib/utils/house-rules'
+import { applyingHouseRuleCountLabel } from '@/lib/utils/house-rules'
 import { visibleSectionsLabel } from '@/lib/utils/sections'
 import { gameAccentStyle } from '@/lib/utils/tile-color'
 
@@ -12,7 +12,7 @@ interface Props {
 const props = defineProps<Props>()
 
 const description = computed(() => {
-  const houseRulesLabel = applyingHouseRulesLabel(props.game)
+  const houseRulesLabel = applyingHouseRuleCountLabel(props.game)
   if (houseRulesLabel)
     return `${visibleSectionsLabel(props.game)} · ${houseRulesLabel} inside`
 

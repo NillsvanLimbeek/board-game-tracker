@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { Game } from 'contracts'
-import { applyingLabel } from '@/lib/utils/house-rules'
+import { applyingNowLabel } from '@/lib/utils/house-rules'
 
 interface Props {
   game: Game
@@ -17,7 +17,7 @@ defineProps<Props>()
     icon="i-lucide-house"
     icon-class="text-yours"
     title="House rules"
-    :description="applyingLabel(game)"
+    :description="applyingNowLabel(game)"
     description-class="text-house"
     class="border-transparent bg-house-card"
   />
