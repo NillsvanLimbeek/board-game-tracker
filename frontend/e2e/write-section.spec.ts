@@ -6,6 +6,7 @@ import { holdRequests } from './utils/hold-requests'
 import { createHouseRule } from './utils/house-rules'
 import { WAYS_TO_CLOSE_SHEET } from './utils/quick-actions'
 import { recordTexts } from './utils/record-texts'
+import { returnToTab } from './utils/return-to-tab'
 import { askToDeleteOpenSection, caretAboveToolbar, closeKeyboard, deleteButton, expansionChip, expansionChoice, failSaving, formattingButton, headingField, leaveQuestion, openKeyboard, pasteText, saveButton, shownText, textField } from './utils/section-editor'
 import { HOUSE_COLOR, pressAndReadBackground, settledBackground, YOURS_COLOR } from './utils/settled-background'
 import { expect, test } from './utils/test'
@@ -476,6 +477,47 @@ test.describe('deleting a Section', () => {
       expect((await readGame(request, 1))?.sections).toHaveLength(2)
     })
   }
+
+  test('counts a House rule that was added elsewhere, and keeps what was typed', async ({ page, request }) => {
+    await page.getByRole('link', { name: 'Edit Birds' }).click()
+    await headingField(page).fill('Fish')
+    await textField(page).click()
+    await page.keyboard.type('Swim.')
+    await createHouseRule(request, 1, { text: 'No snacks.', sectionId: 2 })
+    await returnToTab(page)
+
+    await askToDeleteOpenSection(page)
+    await expect(deleteQuestion(page, 'Birds')).toContainText('Its 1 house rule isn\'t lost: it moves to the whole-game house rules at the top. This can\'t be undone.')
+
+    const [, cancelDeleting] = CANCEL_DELETING
+    await cancelDeleting(page)
+    await expect(deleteQuestion(page, 'Birds')).toBeHidden()
+    await expect(headingField(page)).toHaveValue('Fish')
+    await expect(textField(page)).toHaveText('Swim.')
+  })
+
+  test('no longer counts a House rule that was removed elsewhere', async ({ page, request }) => {
+    const { id } = await createHouseRule(request, 1, { text: 'No snacks.', sectionId: 2 })
+    await createHouseRule(request, 1, { text: 'Start with five.', sectionId: 2 })
+    await page.goto('/games/1/condensed-rules/2')
+    await expect(deleteButton(page)).toBeVisible()
+    await request.delete(`/api/games/1/house-rules/${id}`)
+    await returnToTab(page)
+
+    await askToDeleteOpenSection(page)
+    await expect(deleteQuestion(page, 'Birds')).toContainText('Its 1 house rule isn\'t lost')
+  })
+
+  test('goes by the last known House rules when the Game was deleted elsewhere', async ({ page, request }) => {
+    await page.getByRole('link', { name: 'Edit Birds' }).click()
+    await createHouseRule(request, 1, { text: 'No snacks.', sectionId: 2 })
+    await returnToTab(page)
+    await request.delete('/api/games/1')
+    await returnToTab(page)
+
+    await askToDeleteOpenSection(page)
+    await expect(deleteQuestion(page, 'Birds')).toContainText('Its 1 house rule isn\'t lost')
+  })
 
   test('keeps the sentence about its House rules until the question is gone', async ({ page, request }) => {
     await createHouseRule(request, 1, { text: 'No snacks.', sectionId: 2 })
