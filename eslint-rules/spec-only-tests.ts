@@ -1,26 +1,27 @@
 import type { Rule } from 'eslint'
 
 type CallExpression = Extract<Rule.Node, { type: 'CallExpression' }>
+type MemberExpression = Extract<Rule.Node, { type: 'MemberExpression' }>
 
-/** The first name in a callee: `test` for `test.describe`, `it` for `it.each([])`. */
-function rootName(callee: CallExpression['callee']): string | undefined {
+/** `test`, `describe` and `serial` for `test.describe.serial`; `it` and `each` for `it.each([])`. */
+function calleeNames(callee: CallExpression['callee'] | MemberExpression['property']): string[] {
   if (callee.type === 'Identifier')
-    return callee.name
-  if (callee.type === 'MemberExpression')
-    return rootName(callee.object)
+    return [callee.name]
+  if (callee.type === 'MemberExpression') {
+    return [
+      ...calleeNames(callee.object),
+      ...calleeNames(callee.property),
+    ]
+  }
   if (callee.type === 'CallExpression')
-    return rootName(callee.callee)
-}
-
-function isDescribe({ callee }: Pick<CallExpression, 'callee'>): boolean {
-  return rootName(callee) === 'describe'
-    || (callee.type === 'MemberExpression' && callee.property.type === 'Identifier' && callee.property.name === 'describe')
+    return calleeNames(callee.callee)
+  return []
 }
 
 /** Whether a node runs inside a test or hook, instead of directly in the file or a `describe`. */
 function isInsideTest(node: Rule.Node): boolean {
   for (let parent = node.parent; parent; parent = parent.parent) {
-    if (parent.type === 'CallExpression' && !isDescribe(parent))
+    if (parent.type === 'CallExpression' && !calleeNames(parent.callee).includes('describe'))
       return true
   }
   return false
@@ -31,16 +32,16 @@ export const specOnlyTests: Rule.RuleModule = {
     type: 'problem',
     schema: [],
     messages: {
-      helper: 'Move this to src/lib/test-utils/, or e2e/utils/ for Playwright (CODING_STANDARDS.md, "Spec files hold only tests").',
+      helper: 'Move this to src/lib/test-utils/, e2e/utils/ for Playwright, or eslint-rules/test-utils/ for the spec of a rule (CODING_STANDARDS.md, "Spec files hold only tests").',
     },
   },
   create(context) {
     return {
-      FunctionDeclaration(node) {
+      'FunctionDeclaration, ClassDeclaration': function (node: Rule.Node) {
         context.report({ node, messageId: 'helper' })
       },
       VariableDeclarator(node) {
-        const isMock = node.init?.type === 'CallExpression' && rootName(node.init.callee) === 'vi'
+        const isMock = node.init?.type === 'CallExpression' && calleeNames(node.init.callee)[0] === 'vi'
         if (node.init && !isMock && !isInsideTest(node))
           context.report({ node, messageId: 'helper' })
       },
