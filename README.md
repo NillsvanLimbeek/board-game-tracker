@@ -33,10 +33,15 @@ pnpm build
 
 ### Unit tests
 
-Vitest, in watch mode. Add `--run` to run them once.
+Vitest, in watch mode, on the frontend and the ESLint rules. Add `--run` to run them once.
 
 ```sh
 pnpm test:unit
+# One spec
+pnpm test:unit GameRow.spec.ts
+# Only the ESLint rules, or only the frontend
+pnpm test:unit --project=eslint-rules
+pnpm test:unit --project=frontend
 ```
 
 ### End-to-end tests
@@ -90,11 +95,13 @@ An error or a warning from lint blocks both. To skip the hooks once, add `--no-v
 
 ## Project layout
 
-A pnpm workspace with three packages. Run the scripts below from the repo root; they forward to the right package.
+A pnpm workspace with three packages. Run the scripts below from the repo root.
 
 - `frontend/`: the Vue SPA (Vite, Nuxt UI, vue-router, Vitest, Playwright).
 - `backend/`: the Cloudflare Worker API (`src/`), Drizzle schema (`src/db/schema.ts`), migrations (`drizzle/`) and `wrangler.jsonc`.
 - `contracts/`: the API contract, as Valibot schemas and types for each endpoint's requests and responses. Both other packages import it ([ADR 0008](docs/adr/0008-shared-valibot-contracts.md)).
+
+The custom ESLint rules sit outside the packages, in `eslint-rules/`.
 
 The SPA and the API ship as one Cloudflare Worker. Requests to `/api/*` go to the Worker; all other paths are served as static assets with SPA fallback. `frontend/vite.config.ts` points `@cloudflare/vite-plugin` at `backend/wrangler.jsonc`, so `pnpm dev` runs both. To run only the Worker, use `pnpm dev:backend` (`wrangler dev` on port 8787). It serves the last frontend build from `frontend/dist/client` and won't start without one, so run `pnpm build` first. Both modes share the local D1 database in `backend/.wrangler/state/`. The end-to-end tests start their own server, on a port that differs per checkout, with their own database in `backend/.wrangler/e2e-state/`, so they leave yours alone and can run beside `pnpm dev`.
 

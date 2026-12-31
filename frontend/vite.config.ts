@@ -19,6 +19,8 @@ export default defineConfig(({ command }) => ({
   plugins: [
     // must be placed before vue()
     VueRouter({
+      // Its default is the working directory, which is the repo root for `pnpm test:unit`.
+      root: fileURLToPath(new URL('./', import.meta.url)),
       routesFolder: 'src/pages',
       dts: 'typed-router.d.ts',
       caseSensitive: true,
