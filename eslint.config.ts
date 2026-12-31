@@ -67,6 +67,18 @@ export default antfu(
     },
   },
   {
+    files: [
+      'frontend/src/components/**/*.{vue,spec.ts}',
+      'frontend/src/lib/test-utils/fixtures/**/*.vue',
+    ],
+    rules: {
+      'unicorn/filename-case': [
+        'error',
+        { case: 'pascalCase', checkDirectories: false },
+      ],
+    },
+  },
+  {
     files: ['{frontend,backend,contracts}/src/**/*.{ts,vue}'],
     ignores: ['**/lib/{constants,test-utils}/**', '**/*.spec.ts'],
     rules: { 'standards/constants-in-lib': 'error' },
