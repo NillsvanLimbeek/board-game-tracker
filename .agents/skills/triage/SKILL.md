@@ -81,8 +81,8 @@ Show counts and a one-line summary per item. Let the maintainer pick.
    - `needs-info`: post triage notes (template below).
    - For `wontfix`, close the issue, with the comment depending on *why*:
      - **Already implemented**: the change already exists in the codebase. Point to where it lives; do **not** write to `.out-of-scope/` (that KB is for *rejected* requests, not built ones).
-     - **Rejected (bug)**: give a polite explanation, then close.
-     - **Rejected (enhancement)**: write to `.out-of-scope/`, link to it from a comment, then close ([OUT-OF-SCOPE.md](OUT-OF-SCOPE.md)).
+     - **Rejected (enhancement, or a bug that is an accepted limit)**: write to `.out-of-scope/`, link to it from a comment, then close ([OUT-OF-SCOPE.md](OUT-OF-SCOPE.md)). An **accepted limit** is behaviour of the app that the maintainer chooses to live with.
+     - **Rejected (any other bug)**: explain politely in a comment, including what would be a reason to reopen it, then close.
    - `needs-triage`: apply the role. Optional comment if there's partial progress.
 
 ## Quick state override

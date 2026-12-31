@@ -1,8 +1,8 @@
 # Out-of-Scope Knowledge Base
 
-The `.out-of-scope/` directory in a repo stores persistent records of rejected feature requests. It serves two purposes:
+The `.out-of-scope/` directory in a repo stores persistent records of rejected feature requests and **accepted limits**: bugs in how the app behaves that the maintainer chooses to live with. It serves two purposes:
 
-1. **Institutional memory**: why a feature was rejected, so the reasoning isn't lost when the issue is closed
+1. **Institutional memory**: why a request was rejected or a limit accepted, so the reasoning isn't lost when the issue is closed
 2. **Deduplication**: when a new issue comes in that matches a prior rejection, the skill can surface the previous decision instead of re-litigating it
 
 ## Directory structure
@@ -83,13 +83,18 @@ The maintainer may:
 
 ## When to write to `.out-of-scope/`
 
-Only when an **enhancement** (not a bug) is *rejected* as `wontfix`. This applies to enhancement PRs exactly as it does to issues: a rejected PR is recorded here so the same request doesn't return as fresh code.
+When one of these is *rejected* as `wontfix`, as an issue or as a PR:
+
+- **An enhancement.**
+- **A bug that is an accepted limit.** Reviews keep finding these again in the code, and the file lets triage recognise them. Say in the file what happens, when, and what a fix would take.
+
+Any other rejected bug, such as an unlikely problem in the test tooling that is worth fixing once it shows up in practice, gets only its closing comment.
 
 Do **not** write here when something is closed as `wontfix` because it's **already implemented**. That's a built feature, not a rejected one; recording it would poison the dedup checks with false rejections. Instead, the closing comment points to where the feature already lives.
 
 The flow:
 
-1. Maintainer decides a feature request is out of scope
+1. Maintainer decides a request is out of scope, or accepts a limit
 2. Check if a matching `.out-of-scope/` file already exists
 3. If yes: append the new issue to the "Prior requests" list
 4. If no: create a new file with the concept name, decision, reason, and first prior request
