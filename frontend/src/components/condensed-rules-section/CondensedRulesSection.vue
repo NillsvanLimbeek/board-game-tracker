@@ -16,21 +16,21 @@ defineProps<Props>()
 <template>
   <section class="py-6">
     <div class="flex items-start gap-3">
-      <h2
-        class="section min-w-0 flex-1 wrap-break-word"
-        :class="{
-          'text-game': hasText(section),
-          'text-muted/40': !hasText(section),
-        }"
+      <BaseLabelledHeading
+        :label="expansion?.name"
+        align="start"
+        class="min-w-0 flex-1"
       >
-        {{ section.heading }}
-      </h2>
-      <BasePill
-        v-if="expansion"
-        kind="expansion"
-        :label="expansion.name"
-        class="mt-1 max-w-1/2"
-      />
+        <h2
+          class="section"
+          :class="{
+            'text-game': hasText(section),
+            'text-muted/40': !hasText(section),
+          }"
+        >
+          {{ section.heading }}
+        </h2>
+      </BaseLabelledHeading>
       <BaseIconButton
         ghost
         :to="editPath"

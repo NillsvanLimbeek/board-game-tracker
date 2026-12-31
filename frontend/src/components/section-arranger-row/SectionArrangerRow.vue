@@ -22,6 +22,13 @@ const emit = defineEmits<{
 
 const hidden = computed(() => props.expansion?.active === false)
 
+const shownLabel = computed(() => {
+  if (hidden.value)
+    return undefined
+
+  return props.expansion?.name
+})
+
 const textLabel = computed(() => {
   if (props.expansion && hidden.value)
     return `Hidden · ${expansionsOffLabel([props.expansion])}`
@@ -66,20 +73,17 @@ const contents = computed(() => {
         />
       </button>
       <div class="min-w-0 flex-1 py-3">
-        <div class="flex items-center gap-3">
+        <BaseLabelledHeading
+          :label="shownLabel"
+          align="center"
+        >
           <p
             data-testid="section-heading"
-            class="min-w-0 flex-1 font-medium wrap-break-word"
+            class="font-medium"
           >
             {{ section.heading }}
           </p>
-          <BasePill
-            v-if="expansion && !hidden"
-            kind="expansion"
-            :label="expansion.name"
-            class="max-w-1/2"
-          />
-        </div>
+        </BaseLabelledHeading>
         <p
           data-testid="section-contents"
           class="text-sm wrap-break-word text-muted group-[.is-lifted]:hidden"

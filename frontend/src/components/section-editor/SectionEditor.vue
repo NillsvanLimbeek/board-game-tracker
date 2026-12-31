@@ -64,20 +64,15 @@ async function save(fields: SectionRequest): Promise<void> {
     @close="emit('close')"
   >
     <template #above="{ writing }">
-      <div
+      <BaseLabelledHeading
         v-if="headingIsCompact(writing)"
-        class="flex items-start gap-3"
+        :label="chosenExpansion?.name"
+        align="start"
       >
-        <p class="section min-w-0 flex-1 wrap-break-word">
+        <p class="section">
           {{ state.heading }}
         </p>
-        <BasePill
-          v-if="chosenExpansion"
-          kind="expansion"
-          :label="chosenExpansion.name"
-          class="mt-1 max-w-1/2"
-        />
-      </div>
+      </BaseLabelledHeading>
       <SectionHeadingField
         v-show="!headingIsCompact(writing)"
         ref="headingField"
