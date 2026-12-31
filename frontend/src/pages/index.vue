@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useGamesQuery } from '@/api/games'
-import { useQuickActions } from '@/composables/use-quick-actions'
+import { useItemSheet } from '@/composables/use-item-sheet'
 import { useTagFilter } from '@/composables/use-tag-filter'
 import { lastOpenedGameId } from '@/lib/utils/last-opened'
 import { compareByName } from '@/lib/utils/names'
 
 const { data: games, error, isPending, refetch } = useGamesQuery()
 const { tags, activeTagId, filteredGames, filterBy } = useTagFilter(games)
-const { item: quickActionsGame, open: openQuickActions, close: closeQuickActions } = useQuickActions(games)
+const { item: quickActionsGame, open: openQuickActions, close: closeQuickActions } = useItemSheet(games)
 
 const sortedGames = computed(() =>
   (filteredGames.value ?? []).slice().sort(compareByName),

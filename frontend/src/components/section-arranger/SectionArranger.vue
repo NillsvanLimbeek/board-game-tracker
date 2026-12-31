@@ -4,7 +4,7 @@ import { useSortable } from '@vueuse/integrations/useSortable'
 import Sortable from 'sortablejs'
 import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
 import { useDeleteSectionMutation, useOrderSectionsMutation } from '@/api/condensed-rules'
-import { useQuickActions } from '@/composables/use-quick-actions'
+import { useItemSheet } from '@/composables/use-item-sheet'
 import { useUnsavedChanges } from '@/composables/use-unsaved-changes'
 import { LIFTED_ROW_CLASS } from '@/lib/constants/arrange-sections'
 import { deleteSectionWarning } from '@/lib/utils/delete-warnings'
@@ -131,7 +131,7 @@ async function onEdit(sectionId: number): Promise<void> {
     emit('edit', sectionId)
 }
 
-const { item: chosenSection, isOpenInUrl: deleteSheetIsInUrl, open: askToDelete, close: closeDeleteSheet } = useQuickActions(
+const { item: chosenSection, isOpenInUrl: deleteSheetIsInUrl, open: askToDelete, close: closeDeleteSheet } = useItemSheet(
   computed(() => sections.value.map(({ id, heading }) => ({ id, name: heading }))),
 )
 

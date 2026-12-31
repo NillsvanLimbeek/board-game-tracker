@@ -1,13 +1,13 @@
 import type { ComputedRef, Ref } from 'vue'
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { QUICK_ACTIONS_QUERY_PARAM } from '@/lib/constants/quick-actions'
+import { ITEM_SHEET_QUERY_PARAM } from '@/lib/constants/item-sheet'
 
 /**
- * Kept in the URL so the back button closes them. A reload doesn't bring them back: UDrawer
+ * Kept in the URL so the back button closes it. A reload doesn't bring it back: UDrawer
  * reports itself closed when it mounts, clearing the parameter.
  */
-export function useQuickActions<T extends { id: number }>(items: Readonly<Ref<T[] | undefined>>): {
+export function useItemSheet<T extends { id: number }>(items: Readonly<Ref<T[] | undefined>>): {
   item: ComputedRef<T | undefined>
   isOpenInUrl: ComputedRef<boolean>
   open: (item: T) => void
@@ -16,7 +16,7 @@ export function useQuickActions<T extends { id: number }>(items: Readonly<Ref<T[
   const route = useRoute()
   const router = useRouter()
 
-  const openId = computed(() => route.query[QUICK_ACTIONS_QUERY_PARAM])
+  const openId = computed(() => route.query[ITEM_SHEET_QUERY_PARAM])
   // Going back takes a moment, and one swipe or tap can ask to close more than once:
   // only the first may go back, or the next would leave the page.
   const isClosing = ref(false)
@@ -33,7 +33,7 @@ export function useQuickActions<T extends { id: number }>(items: Readonly<Ref<T[
 
   function open({ id }: T): void {
     router.push({
-      query: { ...route.query, [QUICK_ACTIONS_QUERY_PARAM]: id },
+      query: { ...route.query, [ITEM_SHEET_QUERY_PARAM]: id },
     })
   }
 
@@ -47,7 +47,7 @@ export function useQuickActions<T extends { id: number }>(items: Readonly<Ref<T[
     }
     else {
       router.replace({
-        query: { ...route.query, [QUICK_ACTIONS_QUERY_PARAM]: undefined },
+        query: { ...route.query, [ITEM_SHEET_QUERY_PARAM]: undefined },
       })
     }
   }

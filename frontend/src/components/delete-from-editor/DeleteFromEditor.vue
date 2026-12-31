@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { useQuickActions } from '@/composables/use-quick-actions'
+import { useItemSheet } from '@/composables/use-item-sheet'
 
 interface Props {
   id: number
@@ -25,7 +25,7 @@ const shownWarning = computed<string | undefined>((previous) => {
   return props.warning
 })
 const item = computed(() => ({ id: props.id, name: props.name, deleteWarning: shownWarning.value }))
-const { item: itemToDelete, isOpenInUrl, open, close } = useQuickActions(computed(() => [item.value]))
+const { item: itemToDelete, isOpenInUrl, open, close } = useItemSheet(computed(() => [item.value]))
 const deleted = ref(false)
 
 async function onDelete(): Promise<void> {

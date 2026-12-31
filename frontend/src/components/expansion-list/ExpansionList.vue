@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { Expansion, Game } from 'contracts'
 import { computed, ref } from 'vue'
-import { useQuickActions } from '@/composables/use-quick-actions'
+import { useItemSheet } from '@/composables/use-item-sheet'
 
 interface Props {
   game: Game
@@ -9,7 +9,7 @@ interface Props {
 
 const props = defineProps<Props>()
 
-const { item: quickActionsExpansion, open: openQuickActions, close: closeQuickActions } = useQuickActions(computed(() => props.game.expansions))
+const { item: quickActionsExpansion, open: openQuickActions, close: closeQuickActions } = useItemSheet(computed(() => props.game.expansions))
 
 const renamingIds = ref(new Set<number>())
 const chosenToRename = ref<Expansion>()
