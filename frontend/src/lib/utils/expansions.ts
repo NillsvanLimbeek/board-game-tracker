@@ -30,7 +30,7 @@ export function expansionsOffLabel(expansions: Expansion[]): string {
   return `${names} are off`
 }
 
-export function ruleCountLabel(count: number): string {
+export function expansionContentsLabel(count: number): string {
   if (count === 0)
     return 'No rules yet'
   if (count === 1)
