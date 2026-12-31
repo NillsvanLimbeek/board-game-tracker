@@ -1,7 +1,7 @@
 <script setup lang="ts" generic="T extends { id: number, name: string, deleteWarning?: string }">
 import { computed, onScopeDispose, ref, shallowRef, useTemplateRef, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { MAX_TAP_MOVEMENT_PX } from '@/lib/constants/quick-actions'
+import { MAX_TAP_MOVEMENT_PX } from '@/lib/constants/item-sheet'
 
 // ADR 0010
 interface Props {

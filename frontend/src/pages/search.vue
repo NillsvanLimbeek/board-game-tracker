@@ -2,7 +2,7 @@
 import { computed, onMounted, useTemplateRef } from 'vue'
 import { useGamesQuery } from '@/api/games'
 import { useBackToLibrary } from '@/composables/use-back-to-library'
-import { useQuickActions } from '@/composables/use-quick-actions'
+import { useItemSheet } from '@/composables/use-item-sheet'
 import { useSearch } from '@/composables/use-search'
 import { useTagFilter } from '@/composables/use-tag-filter'
 import { searchGames } from '@/lib/utils/search'
@@ -10,7 +10,7 @@ import { searchGames } from '@/lib/utils/search'
 const { data: games, error, isPending, refetch } = useGamesQuery()
 const { text, tagId, clear } = useSearch()
 const { tags, activeTagId, filteredGames, filterBy } = useTagFilter(games, tagId)
-const { item: quickActionsGame, open: openQuickActions, close: closeQuickActions } = useQuickActions(games)
+const { item: quickActionsGame, open: openQuickActions, close: closeQuickActions } = useItemSheet(games)
 const backToLibrary = useBackToLibrary()
 
 const hasText = computed(() => text.value.trim() !== '')
