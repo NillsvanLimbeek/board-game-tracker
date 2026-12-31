@@ -21,6 +21,10 @@ const { mutateAsync: createSection } = useCreateSectionMutation()
 const { mutateAsync: updateSection } = useUpdateSectionMutation()
 const { mutateAsync: deleteSection } = useDeleteSectionMutation()
 
+// Only for the Expansions, whose choices and "is off" line follow the current Game from #96 on:
+// until then, a deleted one would stay chosen while missing from the choices.
+const openedGame = props.game
+
 const saved: SectionRequest = {
   heading: props.section?.heading ?? '',
   text: props.section?.text ?? '',
@@ -36,8 +40,8 @@ function headingIsCompact(writing: boolean): boolean {
   return writing && state.heading.trim() !== ''
 }
 
-const chosenExpansion = computed(() => expansionOf(props.game, state))
-const hiddenBy = computed(() => offExpansions(props.game, [state]))
+const chosenExpansion = computed(() => expansionOf(openedGame, state))
+const hiddenBy = computed(() => offExpansions(openedGame, [state]))
 
 async function save(fields: SectionRequest): Promise<void> {
   if (props.section)
@@ -80,10 +84,10 @@ async function save(fields: SectionRequest): Promise<void> {
         :autofocus="!section"
       />
       <ExpansionField
-        v-if="game.expansions.length > 0"
+        v-if="openedGame.expansions.length > 0"
         v-show="!headingIsCompact(writing)"
         v-model="state.expansionId"
-        :expansions="game.expansions"
+        :expansions="openedGame.expansions"
         hidden-item="section"
         :hidden-by="hiddenBy"
       />
