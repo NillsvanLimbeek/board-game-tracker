@@ -5,7 +5,10 @@ defineOptions({
 </script>
 
 <template>
-  <footer class="sticky bottom-0 border-t border-raised bg-bg px-5 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+  <footer
+    data-bottom-bar
+    class="sticky bottom-0 border-t border-raised bg-bg px-5 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]"
+  >
     <slot name="above" />
     <BasePrimaryButton
       v-bind="$attrs"

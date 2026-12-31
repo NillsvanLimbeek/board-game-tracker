@@ -65,6 +65,38 @@ export default defineConfig(({ command }) => ({
             },
           },
         },
+        toast: {
+          slots: {
+            root: 'gap-3 rounded-3xl py-2 pr-2 pl-5 shadow-xl ring-2',
+            title: 'py-2 text-base font-normal wrap-break-word',
+            icon: 'size-6',
+            close: 'size-11 justify-center text-muted',
+          },
+          variants: {
+            orientation: {
+              vertical: { root: 'items-center' },
+            },
+            color: {
+              error: {
+                root: 'bg-[color-mix(in_srgb,var(--color-stamp)_10%,var(--color-bg))] ring-stamp',
+                icon: 'text-stamp',
+              },
+            },
+          },
+        },
+        toaster: {
+          slots: {
+            // Its default width at `sm:` follows the window (ADR 0009).
+            viewport: 'w-[calc(100%-2.5rem)] sm:w-[calc(100%-2.5rem)]',
+          },
+          compoundVariants: [
+            {
+              position: 'bottom-center',
+              // Above ActionFooter, and above BottomBar with its raised search button.
+              class: { viewport: 'bottom-[max(1rem,env(safe-area-inset-bottom))] in-[[data-app-column]:has([data-bottom-bar])]:bottom-[calc(7.5rem+env(safe-area-inset-bottom))]' },
+            },
+          ],
+        },
       },
     }),
     vueDevTools(),

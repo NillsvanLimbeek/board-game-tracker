@@ -422,9 +422,24 @@ test.describe('switching a House rule', () => {
     await expect(houseRuleCard(page, 'No snacks.')).toContainText('Off · not used')
     answer()
 
-    await expect(page.getByRole('alert')).toHaveText('Couldn\'t save the switch. Try again.')
+    await expect(page.getByRole('alert')).toHaveText('Couldn\'t save the switch for a house rule. Try again.')
     await expect(houseRuleSwitch(page, 'No snacks.')).toBeChecked()
     await expect(houseRuleCard(page, 'No snacks.')).not.toContainText('Off · not used')
+  })
+
+  test('shows the error too when it fails after going back', async ({ page }) => {
+    await page.goto('/games/1')
+    await houseRulesCard(page).click()
+    await failHouseRuleRequests(page)
+    const answer = await holdRequests(page, '/api/games/*/house-rules/*')
+    await houseRuleSwitch(page, 'No snacks.').click()
+    await page.getByRole('button', { name: 'Back' }).click()
+    await expect(page.getByRole('heading', { name: 'Expansions owned' })).toBeVisible()
+    answer()
+
+    await expect(page.getByRole('alert')).toHaveText('Couldn\'t save the switch for a house rule. Try again.')
+    await houseRulesCard(page).click()
+    await expect(houseRuleSwitch(page, 'No snacks.')).toBeChecked()
   })
 
   test('off keeps it off when it\'s edited, on a screen without the switch', async ({ page, request }) => {

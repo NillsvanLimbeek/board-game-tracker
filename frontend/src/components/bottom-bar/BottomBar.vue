@@ -1,6 +1,7 @@
 <template>
   <nav
     aria-label="Main"
+    data-bottom-bar
     class="fixed inset-x-0 bottom-0 border-t border-raised bg-sheet px-5 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]"
   >
     <RouterLink

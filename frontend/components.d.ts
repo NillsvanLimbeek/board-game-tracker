@@ -118,6 +118,7 @@ declare module 'vue' {
     UInput: typeof import('./../node_modules/.pnpm/@nuxt+ui@4.13.2_c2d8bfda45705951e1d84bd6d3c9126e/node_modules/@nuxt/ui/dist/runtime/components/Input.vue')['default']
     UInputMenu: typeof import('./../node_modules/.pnpm/@nuxt+ui@4.13.2_c2d8bfda45705951e1d84bd6d3c9126e/node_modules/@nuxt/ui/dist/runtime/components/InputMenu.vue')['default']
     USwitch: typeof import('./../node_modules/.pnpm/@nuxt+ui@4.13.2_c2d8bfda45705951e1d84bd6d3c9126e/node_modules/@nuxt/ui/dist/runtime/components/Switch.vue')['default']
+    UTheme: typeof import('./../node_modules/.pnpm/@nuxt+ui@4.13.2_c2d8bfda45705951e1d84bd6d3c9126e/node_modules/@nuxt/ui/dist/runtime/components/Theme.vue')['default']
     WholeGameHouseRules: typeof import('./src/components/whole-game-house-rules/WholeGameHouseRules.vue')['default']
   }
 }
