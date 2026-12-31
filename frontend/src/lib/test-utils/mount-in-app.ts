@@ -25,11 +25,6 @@ export async function mountInApp(render: () => VNode): Promise<VueWrapper> {
   return wrapper
 }
 
-export async function leaveScreen(wrapper: VueWrapper): Promise<void> {
-  await wrapper.vm.$router.push('/elsewhere')
-  await flushPromises()
-}
-
 export function announcedErrors(): (string | undefined)[] {
   return [
     ...document.querySelectorAll('[role="alert"]'),

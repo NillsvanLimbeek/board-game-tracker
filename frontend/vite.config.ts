@@ -92,7 +92,7 @@ export default defineConfig(({ command }) => ({
           compoundVariants: [
             {
               position: 'bottom-center',
-              // Above ActionFooter, and above BottomBar with its raised search button.
+              // Above whatever a page marks with `data-bottom-bar`. The highest is BottomBar's raised search button.
               class: { viewport: 'bottom-[max(1rem,env(safe-area-inset-bottom))] in-[[data-app-column]:has([data-bottom-bar])]:bottom-[calc(7.5rem+env(safe-area-inset-bottom))]' },
             },
           ],

@@ -1,7 +1,7 @@
 import { onlineManager } from '@tanstack/vue-query'
 import { flushPromises } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { jsonResponse } from '@/lib/test-utils/fetch'
+import { failedResponse, jsonResponse } from '@/lib/test-utils/fetch'
 import { button } from '@/lib/test-utils/form'
 import { busyLabels, skeletonRows } from '@/lib/test-utils/game-list-skeleton'
 import { waitForTitle } from '@/lib/test-utils/game-page'
@@ -9,9 +9,9 @@ import { stubGamesApi } from '@/lib/test-utils/games-api'
 import { errorDetails, libraryLoadError, untilRetriesFail } from '@/lib/test-utils/library-load-error'
 import { addFirstGameButton, emptyLibrary, gamesNamed, hasHeroPlaceholder, heroGame, listedNames, mountDashboard, mountFailedDashboard, mountLoadedDashboard, mountLoadingDashboard, mountWaitingDashboard, tapRow, tileColor, tileColorIn } from '@/lib/test-utils/mount-dashboard'
 import { addGameButton, libraryCount } from '@/lib/test-utils/mount-library-header'
-import { goTo, mountPages, openGameEarlier } from '@/lib/test-utils/mount-pages'
+import { mountPages, openGameEarlier } from '@/lib/test-utils/mount-pages'
 import { clickInSheet, deleteGame, openQuickActions, openSheet, pressEscape, quickActionsSheet, sheetButton, sheetButtons, sheetTitle } from '@/lib/test-utils/quick-actions'
-import { currentPath } from '@/lib/test-utils/router'
+import { currentPath, goTo } from '@/lib/test-utils/router'
 import { searchButton } from '@/lib/test-utils/search-page'
 import { activeChips, chipLabels, hasChipPlaceholders, TAGGED_GAMES, tapChip } from '@/lib/test-utils/tag-chips'
 import { unmountPagesAfterEach } from '@/lib/test-utils/unmount-pages'
@@ -199,7 +199,7 @@ describe('dashboard', () => {
 
 describe('library load error', () => {
   it('replaces the Library with the API\'s status and message when the API fails', async () => {
-    fetchMock.mockImplementation(async () => jsonResponse({ error: 'Internal server error' }, 500))
+    fetchMock.mockImplementation(async () => failedResponse())
     const wrapper = await untilRetriesFail(() => mountPages('/'))
 
     expect(libraryLoadError(wrapper).get('h2').text()).toBe('Couldn\'t load your library')

@@ -1,7 +1,7 @@
 import type { CreateGameRequest, Expansion, Game, HouseRule, Section, Tag, UpdateGameRequest } from 'contracts'
 import type { Mock } from 'vitest'
 import { replaceById } from '@/lib/utils/lists'
-import { jsonResponse } from './fetch'
+import { failedResponse, jsonResponse } from './fetch'
 
 export interface LibraryGame extends CreateGameRequest {
   expansions?: (string | Pick<Expansion, 'name' | 'active'>)[]
@@ -85,7 +85,7 @@ export function stubGamesApi(fetchMock: Mock<typeof fetch>, library: (string | L
     await updatesHeld
     if (updateFails) {
       updateFails = false
-      return jsonResponse({ error: 'Internal server error' }, 500)
+      return failedResponse()
     }
     if (isTaken(games.filter(game => game.id !== id), body.name))
       return jsonResponse({ error: `${body.name} is already in your library` }, 409)
@@ -106,7 +106,7 @@ export function stubGamesApi(fetchMock: Mock<typeof fetch>, library: (string | L
     await deletesHeld
     if (deleteFails) {
       deleteFails = false
-      return jsonResponse({ error: 'Internal server error' }, 500)
+      return failedResponse()
     }
     if (!games.some(game => game.id === id))
       return jsonResponse({ error: 'This Game does not exist' }, 404)

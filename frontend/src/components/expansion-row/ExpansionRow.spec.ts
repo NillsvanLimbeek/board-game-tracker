@@ -1,8 +1,9 @@
 import { flushPromises } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { failedResponse } from '@/lib/test-utils/fetch'
-import { announcedErrors, leaveScreen } from '@/lib/test-utils/mount-in-app'
+import { announcedErrors } from '@/lib/test-utils/mount-in-app'
 import { mountExpansionRows, switches } from '@/lib/test-utils/mount-switch-rows'
+import { goTo } from '@/lib/test-utils/router'
 import { unmountPagesAfterEach } from '@/lib/test-utils/unmount-pages'
 
 const fetchMock = vi.fn<typeof fetch>()
@@ -26,7 +27,7 @@ describe('expansion row', () => {
     const wrapper = await mountExpansionRows(['Landmarks'])
 
     await switches(wrapper)[0]!.trigger('click')
-    await leaveScreen(wrapper)
+    await goTo(wrapper, '/elsewhere')
     expect(switches(wrapper)).toHaveLength(0)
     answer.resolve(failedResponse())
 

@@ -3,8 +3,8 @@ import { jsonResponse } from '@/lib/test-utils/fetch'
 import { button } from '@/lib/test-utils/form'
 import { hasHeaderPlaceholder, waitForTitle } from '@/lib/test-utils/game-page'
 import { stubGamesApi } from '@/lib/test-utils/games-api'
-import { goTo, mountPages } from '@/lib/test-utils/mount-pages'
-import { currentPath } from '@/lib/test-utils/router'
+import { mountPages } from '@/lib/test-utils/mount-pages'
+import { currentPath, goTo } from '@/lib/test-utils/router'
 import { unmountPagesAfterEach } from '@/lib/test-utils/unmount-pages'
 
 const fetchMock = vi.fn<typeof fetch>()

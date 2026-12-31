@@ -42,11 +42,6 @@ export async function mountPages(path: string): Promise<VueWrapper> {
   return wrapper
 }
 
-export async function goTo(wrapper: VueWrapper, path: string): Promise<void> {
-  await wrapper.vm.$router.push(path)
-  await flushPromises()
-}
-
 export async function openGameEarlier(fetchMock: Mock<typeof fetch>): Promise<void> {
   stubGamesApi(fetchMock, ['Brass'])
   const wrapper = await mountPages('/games/1')
