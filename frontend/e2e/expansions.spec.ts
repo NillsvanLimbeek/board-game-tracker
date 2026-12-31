@@ -147,6 +147,19 @@ test.describe('switching', () => {
     await expect(expansionSwitch(page, 'Landmarks')).toBeChecked()
   })
 
+  test('announces the error too when it fails while a sheet is open', async ({ page, request }) => {
+    await createExpansion(request, 1, 'Landmarks')
+    await page.goto('/games/1')
+    await failExpansionRequests(page)
+    const answer = await holdRequests(page, '/api/games/1/expansions/*')
+    await expansionSwitch(page, 'Landmarks').click()
+    await openQuickActions(page, 'Landmarks')
+    answer()
+
+    await expect(page.getByRole('alert')).toHaveText('Couldn\'t save the switch for Landmarks. Try again.')
+    await expect(quickActionsSheet(page)).toBeVisible()
+  })
+
   test('names each Expansion when two can\'t be saved', async ({ page, request }) => {
     await createExpansion(request, 1, 'Landmarks')
     await createExpansion(request, 1, 'Rivers')
