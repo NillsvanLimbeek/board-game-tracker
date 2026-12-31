@@ -1,5 +1,5 @@
 import type { Game } from 'contracts'
-import type { GameSearchResult, TextPart, TextRange } from '@/lib/types/search'
+import type { ExpansionMatch, GameSearchResult, TextPart, TextRange } from '@/lib/types/search'
 import Fuse from 'fuse.js'
 import { GAME_SEARCH_OPTIONS, PLAIN_LETTERS } from '@/lib/constants/search'
 import { compareByName } from '@/lib/utils/names'
@@ -11,6 +11,29 @@ function fold(text: string): string {
     .normalize('NFD')
     .replace(/\p{M}/gu, '')
     .replace(/[łđøħŧıß]/g, letter => PLAIN_LETTERS[letter] ?? letter)
+}
+
+function countMatchedWords(name: string, words: string[], threshold: number): number {
+  const fuse = new Fuse([name], { ...GAME_SEARCH_OPTIONS, threshold })
+  return words.filter(word => fuse.search(word).length > 0).length
+}
+
+// Fuse adds up the words matched by all of a Game's Expansions, without telling which one matched which.
+function closestExpansion(matches: ExpansionMatch[], query: string): ExpansionMatch | undefined {
+  const words = query.split(' ')
+  const [closest] = matches
+    .map(match => ({
+      match,
+      isExactName: fold(match.name) === fold(query),
+      matchedWords: countMatchedWords(match.name, words, GAME_SEARCH_OPTIONS.threshold),
+      wordsWithoutTypos: countMatchedWords(match.name, words, 0),
+    }))
+    .sort((a, b) =>
+      b.matchedWords - a.matchedWords
+      || Number(b.isExactName) - Number(a.isExactName)
+      || b.wordsWithoutTypos - a.wordsWithoutTypos
+      || compareByName(a.match, b.match))
+  return closest?.match
 }
 
 export function searchGames(
@@ -38,10 +61,12 @@ export function searchGames(
     if (nameMatch)
       return { game, nameMatches: nameMatch.indices }
 
-    const [viaExpansion] = matches
-      .map(({ value = '', indices }) => ({ name: value, matches: indices }))
-      .sort(compareByName)
-    return { game, nameMatches: [], viaExpansion }
+    const expansionMatches = matches.map(({ value = '', indices }) => ({ name: value, matches: indices }))
+    return {
+      game,
+      nameMatches: [],
+      viaExpansion: closestExpansion(expansionMatches, query),
+    }
   })
 
   // Fuse ranks "Wingspan" above "Spirit Island" for "sp".
