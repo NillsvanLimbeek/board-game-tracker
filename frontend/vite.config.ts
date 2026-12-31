@@ -1,3 +1,4 @@
+import type { ConfigEnv } from 'vite'
 import process from 'node:process'
 import { fileURLToPath, URL } from 'node:url'
 import { cloudflare } from '@cloudflare/vite-plugin'
@@ -11,6 +12,12 @@ import VueRouter from 'vue-router/vite'
 // their own database and can run beside `pnpm dev`.
 const ownStateDir = process.env.LOCAL_STATE_DIR
 
+// This build leaves the generated types alone. A build rewrites them in steps, so a type check
+// beside it could find components or routes missing.
+function isE2eBuild(command: ConfigEnv['command']): boolean {
+  return command === 'build' && !!ownStateDir
+}
+
 export default defineConfig(({ command }) => ({
   // Two servers sharing a cache could rebuild dependencies under each other.
   cacheDir: ownStateDir
@@ -20,16 +27,14 @@ export default defineConfig(({ command }) => ({
     // must be placed before vue()
     VueRouter({
       routesFolder: 'src/pages',
-      dts: 'typed-router.d.ts',
+      dts: !isE2eBuild(command) && 'typed-router.d.ts',
       caseSensitive: true,
     }),
     vue(),
     ui({
       // components.d.ts and auto-imports.d.ts describe the app. Under Vitest they'd
       // also pick up test-only components (and a build would then drop them again).
-      // A build rewrites them in steps, so the e2e tests' build leaves them alone: a type check
-      // beside it would find components missing.
-      dts: !process.env.VITEST && !(command === 'build' && ownStateDir),
+      dts: !process.env.VITEST && !isE2eBuild(command),
       // Bundle the icons that the templates name, so they show without a connection (ADR 0005)
       // instead of being fetched from the Iconify API. Nuxt UI's default icons (a chevron, the
       // loading spinner) are bundled either way, as long as @iconify-json/lucide is installed.
