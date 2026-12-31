@@ -14,3 +14,7 @@ export function requestedUrl(fetchMock: Mock<typeof fetch>, call = 0): string {
 
   return String(input)
 }
+
+export function failedResponse(): Response {
+  return jsonResponse({ error: 'Internal server error' }, 500)
+}

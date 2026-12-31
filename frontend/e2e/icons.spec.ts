@@ -1,11 +1,12 @@
 import { editButton, sectionHandle } from './utils/arrange-sections'
 import { createSection, startCondensedRules } from './utils/condensed-rules'
 import { createExpansion, switchExpansionOff } from './utils/expansions'
-import { createHouseRule } from './utils/house-rules'
+import { createHouseRule, failHouseRuleRequests, houseRuleSwitch } from './utils/house-rules'
 import { blockIconifyApi, iconBeside, iconIn } from './utils/icons'
 import { confirmDelete, openQuickActions } from './utils/quick-actions'
 import { enterTag } from './utils/tags'
 import { expect, test } from './utils/test'
+import { toasts } from './utils/toasts'
 
 test.describe('without the Iconify API', () => {
   test.use({
@@ -134,6 +135,18 @@ test.describe('without the Iconify API', () => {
     await houseRule.click()
     await expect(iconBeside(page.getByRole('banner').getByRole('heading'))).toBeVisible()
     await expect(iconIn(page.getByRole('button', { name: 'Delete house rule' }))).toBeVisible()
+    expect(requested).toEqual([])
+  })
+
+  test('shows the icons of a toast', async ({ page, request }) => {
+    const requested = await blockIconifyApi(page)
+    await createHouseRule(request, 1, { text: 'No snacks.' })
+    await failHouseRuleRequests(page)
+    await page.goto('/games/1/house-rules')
+    await houseRuleSwitch(page, 'No snacks.').click()
+
+    await expect(iconIn(toasts(page))).toHaveCount(2)
+    await expect(iconIn(toasts(page).getByRole('button', { name: 'Close' }))).toBeVisible()
     expect(requested).toEqual([])
   })
 

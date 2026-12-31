@@ -12,7 +12,7 @@ interface Props {
 
 const props = defineProps<Props>()
 
-const { mutate: switchHouseRule, variables, isPending, isError } = useSwitchHouseRuleMutation()
+const { mutate: switchHouseRule, variables, isPending } = useSwitchHouseRuleMutation()
 
 // Shows the tapped state while it's being saved, and falls back to the saved one if that fails.
 const active = computed(() => {
@@ -39,31 +39,22 @@ function switchTo(active: boolean): void {
 </script>
 
 <template>
-  <li>
-    <div class="flex items-start gap-3">
-      <HouseRuleCard
-        :house-rule="houseRule"
-        :edit-path="`/games/${game.id}/house-rules/${houseRule.id}`"
-        :text-id="textId"
-        :off="!active"
-        :expansion="expansionOf(game, houseRule)"
-        :hidden-by="hiddenBy"
-        class="min-w-0 flex-1"
-      />
-      <BaseSwitch
-        :kind="switchKind"
-        :model-value="active"
-        :aria-labelledby="textId"
-        class="mt-4"
-        @update:model-value="switchTo"
-      />
-    </div>
-    <p
-      v-if="isError"
-      role="alert"
-      class="pt-2 text-sm text-stamp"
-    >
-      Couldn't save the switch. Try again.
-    </p>
+  <li class="flex items-start gap-3">
+    <HouseRuleCard
+      :house-rule="houseRule"
+      :edit-path="`/games/${game.id}/house-rules/${houseRule.id}`"
+      :text-id="textId"
+      :off="!active"
+      :expansion="expansionOf(game, houseRule)"
+      :hidden-by="hiddenBy"
+      class="min-w-0 flex-1"
+    />
+    <BaseSwitch
+      :kind="switchKind"
+      :model-value="active"
+      :aria-labelledby="textId"
+      class="mt-4"
+      @update:model-value="switchTo"
+    />
   </li>
 </template>

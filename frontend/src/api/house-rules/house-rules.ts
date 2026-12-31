@@ -2,6 +2,7 @@ import type { CreateHouseRuleRequest, CreateHouseRuleResponse, Game, HouseRule, 
 import type { LibraryMutation } from '@/lib/types/library-mutation'
 import { del, patch, post, put } from '@/api/client'
 import { useLibraryMutation } from '@/api/use-library-mutation'
+import { useSwitchErrorToast } from '@/composables/use-switch-error-toast'
 import { changeGame } from '@/lib/utils/games'
 import { ignoreNotFound } from '@/lib/utils/ignore-not-found'
 import { replaceById, upsertById } from '@/lib/utils/lists'
@@ -33,6 +34,7 @@ export function useUpdateHouseRuleMutation(): LibraryMutation<UpdateHouseRuleRes
 
 export function useSwitchHouseRuleMutation(): LibraryMutation<SwitchHouseRuleResponse, { gameId: number, id: number, active: boolean }> {
   return useLibraryMutation({
+    ...useSwitchErrorToast('switch-house-rule', () => 'a house rule'),
     mutationFn: ({ gameId, id, active }) => patch(`/api/games/${gameId}/house-rules/${id}`, { active }),
     // One at a time, so quick taps on a switch reach the server in the order they were made.
     scope: { id: 'switch-house-rule' },

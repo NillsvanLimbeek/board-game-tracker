@@ -162,6 +162,7 @@ defineExpose({
 
     <div
       ref="footer"
+      data-bottom-bar
       class="sticky px-4 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))]"
       :style="{ bottom: `${keyboardHeight}px` }"
     >
