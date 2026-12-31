@@ -12,10 +12,12 @@ import VueRouter from 'vue-router/vite'
 // their own database and can run beside `pnpm dev`.
 const ownStateDir = process.env.LOCAL_STATE_DIR
 
-// A build rewrites the generated types in steps, so a type check beside an e2e run could find
-// components or routes missing.
-function isE2eBuild(command: ConfigEnv['command']): boolean {
-  return command === 'build' && !!ownStateDir
+// The generated types are rewritten in steps, so a type check beside a test run could find
+// components or routes missing. Vitest would also add test-only components to components.d.ts,
+// which a build would then drop again.
+function writesGeneratedTypes(command: ConfigEnv['command']): boolean {
+  const isE2eBuild = command === 'build' && !!ownStateDir
+  return !process.env.VITEST && !isE2eBuild
 }
 
 export default defineConfig(({ command }) => ({
@@ -29,14 +31,12 @@ export default defineConfig(({ command }) => ({
       // Its default is the working directory, which is the repo root for `pnpm test:unit`.
       root: fileURLToPath(new URL('./', import.meta.url)),
       routesFolder: 'src/pages',
-      dts: !isE2eBuild(command) && 'typed-router.d.ts',
+      dts: writesGeneratedTypes(command) && 'typed-router.d.ts',
       caseSensitive: true,
     }),
     vue(),
     ui({
-      // components.d.ts and auto-imports.d.ts describe the app. Under Vitest they'd
-      // also pick up test-only components (and a build would then drop them again).
-      dts: !process.env.VITEST && !isE2eBuild(command),
+      dts: writesGeneratedTypes(command),
       // Bundle the icons that the templates name, so they show without a connection (ADR 0005)
       // instead of being fetched from the Iconify API. Nuxt UI's default icons (a chevron, the
       // loading spinner) are bundled either way, as long as @iconify-json/lucide is installed.
