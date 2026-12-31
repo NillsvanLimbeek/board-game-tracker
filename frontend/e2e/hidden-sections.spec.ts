@@ -1,5 +1,7 @@
 import { createSection, expansionLabels, sectionChips } from './utils/condensed-rules'
 import { createExpansion, expansionRow, expansionSwitch, failExpansionRequests, rowNames, switchExpansionOff } from './utils/expansions'
+import { failRequests } from './utils/fail-requests'
+import { holdRequests } from './utils/hold-requests'
 import { expansionChip, expansionChoice, headingField, saveButton } from './utils/section-editor'
 import { expect, test } from './utils/test'
 
@@ -75,9 +77,22 @@ test.describe('when every Section is hidden', () => {
 
     await expansionSwitch(page, 'Jagged Earth').click()
 
-    await expect(page.getByRole('alert')).toHaveText('Couldn\'t save the switch. Try again.')
+    await expect(page.getByRole('alert')).toHaveText('Couldn\'t save the switch for Jagged Earth. Try again.')
     await expect(expansionSwitch(page, 'Jagged Earth')).not.toBeChecked()
     await expect(page.getByText('3 sections · all hidden')).toBeVisible()
+  })
+
+  test('names the second Expansion switched on when only that one can\'t be saved, over the Sections of the first', async ({ page }) => {
+    await failRequests(page, '/api/games/1/expansions/2')
+    const answer = await holdRequests(page, '/api/games/1/expansions/*')
+
+    await expansionSwitch(page, 'Jagged Earth').click()
+    await expansionSwitch(page, 'Branch & Claw').click()
+    await expect(expansionSwitch(page, 'Branch & Claw')).toBeChecked()
+    answer()
+
+    await expect(page.getByRole('alert')).toHaveText('Couldn\'t save the switch for Branch & Claw. Try again.')
+    await expect(sectionChips(page)).toHaveText(['Setup', 'Events'])
   })
 
   test('leads to writing a Section for the base game, which is then the only one shown', async ({ page }) => {

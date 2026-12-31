@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { Expansion, Game } from 'contracts'
 import { computed } from 'vue'
-import { useUpdateExpansionMutation } from '@/api/expansions'
+import { useSwitchExpansionMutation } from '@/api/expansions'
 import { houseRulesOfExpansion, ruleCountLabel, sectionsOfExpansion } from '@/lib/utils/expansions'
 import { sectionCount } from '@/lib/utils/sections'
 
@@ -19,12 +19,12 @@ const emit = defineEmits<{
   stopRenaming: []
 }>()
 
-const { mutate: updateExpansion, variables, isPending, isError } = useUpdateExpansionMutation()
+const { mutate: switchExpansion, variables, isPending } = useSwitchExpansionMutation()
 
 // Shows the tapped state while it's being saved, and falls back to the saved one if that fails.
 const active = computed(() => {
   if (isPending.value)
-    return variables.value?.changes.active
+    return variables.value?.active
 
   return props.expansion.active
 })
@@ -41,10 +41,11 @@ const description = computed(() => {
 })
 
 function switchTo(active: boolean): void {
-  updateExpansion({
+  switchExpansion({
     gameId: props.game.id,
     id: props.expansion.id,
-    changes: { active },
+    name: props.expansion.name,
+    active,
   })
 }
 </script>
@@ -76,16 +77,5 @@ function switchTo(active: boolean): void {
       :name="expansion.name"
       @click="emit('quickActions')"
     />
-    <template
-      v-if="isError"
-      #below
-    >
-      <p
-        role="alert"
-        class="pb-3 text-sm text-stamp"
-      >
-        Couldn't save the switch. Try again.
-      </p>
-    </template>
   </BaseExpansionRow>
 </template>
