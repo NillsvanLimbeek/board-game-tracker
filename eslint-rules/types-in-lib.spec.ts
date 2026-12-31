@@ -12,6 +12,8 @@ testRule('types-in-lib', typesInLib, {
       'export type Emits = { save: [game: Game] }',
       `import type { Game } from '@/lib/types/game'`,
       `function sortGames() { type Direction = 'asc' | 'desc' }`,
+      'type GameList = v.InferOutput<typeof GameSchema>[]',
+      'export type GameList = v.InferOutput<typeof GameSchema>[]',
     ],
     reported: [
       'interface GameFilter { difficulty: Difficulty }',
@@ -19,6 +21,8 @@ testRule('types-in-lib', typesInLib, {
       `type Direction = 'asc' | 'desc'`,
       `export type Direction = 'asc' | 'desc'`,
       'export type GameList = Array<Game>',
+      'type GameList = Game[]',
+      'export type GameList = Game[]',
     ],
   },
   vue: {
