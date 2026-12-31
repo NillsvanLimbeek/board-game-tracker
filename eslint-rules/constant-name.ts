@@ -10,7 +10,20 @@ type Value
     | ArrayExpression['elements'][number]
     | { type: 'TSAsExpression' | 'TSSatisfiesExpression', expression: Value }
 
-// An empty object or array is usually filled in later, so it doesn't count as fixed.
+function isEmpty(value: Value): boolean {
+  switch (value?.type) {
+    case 'ArrayExpression':
+      return value.elements.length === 0
+    case 'ObjectExpression':
+      return value.properties.length === 0
+    case 'TSAsExpression':
+    case 'TSSatisfiesExpression':
+      return isEmpty(value.expression)
+    default:
+      return false
+  }
+}
+
 function isFixed(value: Value): boolean {
   switch (value?.type) {
     case 'Literal':
@@ -20,9 +33,9 @@ function isFixed(value: Value): boolean {
     case 'TemplateLiteral':
       return value.expressions.length === 0
     case 'ArrayExpression':
-      return value.elements.length > 0 && value.elements.every(isFixed)
+      return value.elements.every(isFixed)
     case 'ObjectExpression':
-      return value.properties.length > 0 && value.properties.every(property =>
+      return value.properties.every(property =>
         property.type === 'Property'
         && (!property.computed || isFixed(property.key))
         && isFixed(property.value),
@@ -47,9 +60,17 @@ export const constantName: Rule.RuleModule = {
     // `<script setup>` runs for every component instance, so an object there is often a variable.
     const literalsOnly = context.filename.endsWith('.vue')
 
+    function isConstant(value: Value): boolean {
+      if (literalsOnly)
+        return value?.type === 'Literal'
+
+      // An empty object or array is usually filled in later.
+      return isFixed(value) && !isEmpty(value)
+    }
+
     return {
       ':matches(Program, Program > ExportNamedDeclaration) > VariableDeclaration[kind="const"] > VariableDeclarator[id.name=/[a-z]/]': function (node: VariableDeclarator) {
-        if (node.init?.type === 'Literal' || (!literalsOnly && isFixed(node.init)))
+        if (isConstant(node.init))
           context.report({ node, messageId: 'name' })
       },
     }
