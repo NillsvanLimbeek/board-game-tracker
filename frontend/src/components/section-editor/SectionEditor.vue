@@ -94,10 +94,10 @@ async function save(fields: SectionRequest): Promise<void> {
       />
     </template>
 
-    <template #below="{ writing, leave }">
+    <template #below="{ keyboardOpen, leave }">
       <DeleteFromEditor
         v-if="section"
-        v-show="!writing"
+        v-show="!keyboardOpen"
         :id="section.id"
         :name="section.heading"
         label="Delete section"

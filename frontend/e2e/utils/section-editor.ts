@@ -64,6 +64,10 @@ export async function openKeyboard(page: Page, height: number): Promise<void> {
   }, height)
 }
 
+export async function closeKeyboard(page: Page): Promise<void> {
+  await openKeyboard(page, 0)
+}
+
 export async function pasteText(page: Page, text: string): Promise<void> {
   await textField(page).evaluate((field, text) => {
     const clipboardData = new DataTransfer()
