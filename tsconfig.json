@@ -1,0 +1,11 @@
+// Covers the tooling at the repo root. Each workspace package has its own config.
+{
+  "extends": "@tsconfig/node26/tsconfig.json",
+  "compilerOptions": {
+    // ESLint loads its config and the rules through jiti, which resolves imports as a bundler does.
+    "module": "preserve",
+    "moduleResolution": "bundler",
+    "noEmit": true
+  },
+  "include": ["eslint.config.ts", "eslint-rules/**/*"]
+}
