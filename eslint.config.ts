@@ -135,7 +135,7 @@ export default antfu(
     rules: { 'no-ternary': 'error' },
   },
   {
-    files: ['frontend/{src,e2e}/**/*.spec.ts'],
+    files: ['{frontend/{src,e2e},eslint-rules}/**/*.spec.ts'],
     rules: { 'standards/spec-only-tests': 'error' },
   },
   {

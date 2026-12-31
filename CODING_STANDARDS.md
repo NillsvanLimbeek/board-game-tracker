@@ -161,8 +161,10 @@ Pages keep their place, because `vue-router/vite` turns every `.vue` file under 
 
 End-to-end tests live in `frontend/e2e/`.
 
+ESLint rules share one folder, each with its spec beside it: `eslint-rules/barrel-only.ts`, `eslint-rules/barrel-only.spec.ts`.
+
 ### Spec files hold only tests
 
 A spec file reads as a list of behaviours: `describe` and `it` blocks, the hooks around them, and the test state they share (`vi.fn()` mocks, stubs set up in `beforeEach`), so a reader sees what each test runs under.
 
-Helpers that build inputs, mount components or inspect results live in `src/lib/test-utils/`, one `kebab-case` file per concern (`mount-dashboard.ts`), and the spec imports them. Every spec draws from this one folder, so check it for an existing helper before writing a new one. Test-only components (fixtures) go in `src/lib/test-utils/fixtures/`. Playwright helpers live in `frontend/e2e/utils/`.
+Helpers that build inputs, mount components or inspect results live in `src/lib/test-utils/`, one `kebab-case` file per concern (`mount-dashboard.ts`), and the spec imports them. Every spec draws from this one folder, so check it for an existing helper before writing a new one. Test-only components (fixtures) go in `src/lib/test-utils/fixtures/`. Playwright helpers live in `frontend/e2e/utils/`, those for the ESLint rules in `eslint-rules/test-utils/`.
