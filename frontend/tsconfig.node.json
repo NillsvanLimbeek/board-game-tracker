@@ -23,7 +23,6 @@
     "vitest.config.*",
     "cypress.config.*",
     "playwright.config.*",
-    "eslint.config.*",
     "scripts/**/*"
   ]
 }
