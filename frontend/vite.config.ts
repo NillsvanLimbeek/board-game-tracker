@@ -12,8 +12,8 @@ import VueRouter from 'vue-router/vite'
 // their own database and can run beside `pnpm dev`.
 const ownStateDir = process.env.LOCAL_STATE_DIR
 
-// This build leaves the generated types alone. A build rewrites them in steps, so a type check
-// beside it could find components or routes missing.
+// A build rewrites the generated types in steps, so a type check beside an e2e run could find
+// components or routes missing.
 function isE2eBuild(command: ConfigEnv['command']): boolean {
   return command === 'build' && !!ownStateDir
 }
