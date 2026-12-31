@@ -8,11 +8,16 @@ testRule('folder-imports', folderImports, {
       `import { matchesSearch } from '@/lib/utils/search'`,
       `import { MAX_QUERY_RETRIES } from '@/lib/constants/query'`,
       `import { useGames } from './games'`,
+      `import { useGames } from '../games'`,
+      `import { countLabel } from './counts'`,
     ],
     reported: [
       `import { useGames } from '@/api/games/games'`,
       `import { useScrollRestoration } from '@/composables/use-scroll-restoration/use-scroll-restoration'`,
       `import { matchesSearch } from '@/lib/utils/search/search'`,
+      `import { useGames } from '../games/games'`,
+      `import { renderMarkdown } from './markdown/markdown'`,
+      `import { matchesSearch } from '../lib/utils/search/search'`,
     ],
   },
   vue: {
