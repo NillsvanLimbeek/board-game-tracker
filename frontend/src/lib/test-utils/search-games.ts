@@ -35,3 +35,18 @@ export function matchedParts(results: GameSearchResult[]): string[][] {
   return results.map(({ game, nameMatches }) =>
     nameMatches.map(([start, end]) => game.name.slice(start, end + 1)))
 }
+
+export function viaExpansionShown(expansions: string[], text: string): string | undefined {
+  const [result] = searchGames(gamesNamed('Zoo Vadis'), text, new Map([
+    [1, expansions],
+  ]))
+  return result?.viaExpansion?.name
+}
+
+export function matchedExpansionParts(expansions: string[], text: string): string[] | undefined {
+  const [result] = searchGames(gamesNamed('Zoo Vadis'), text, new Map([
+    [1, expansions],
+  ]))
+  const via = result?.viaExpansion
+  return via?.matches.map(([start, end]) => via.name.slice(start, end + 1))
+}
