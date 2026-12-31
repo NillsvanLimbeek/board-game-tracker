@@ -142,7 +142,6 @@ checked for matches.
 **Out of scope:**
 - Automated matching (human confirms the match)
 - Reopening previously rejected features
-- Bug reports (only enhancement rejections go to `.out-of-scope/`)
 ```
 
 ### Good agent brief (PR)
