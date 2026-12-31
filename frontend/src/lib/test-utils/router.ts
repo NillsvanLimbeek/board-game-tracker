@@ -18,6 +18,11 @@ export async function currentUrl(wrapper: VueWrapper): Promise<string> {
   return wrapper.vm.$router.currentRoute.value.fullPath
 }
 
+export async function goTo(wrapper: VueWrapper, path: string): Promise<void> {
+  await wrapper.vm.$router.push(path)
+  await flushPromises()
+}
+
 export async function goBack(wrapper: VueWrapper): Promise<void> {
   wrapper.vm.$router.back()
   await flushPromises()

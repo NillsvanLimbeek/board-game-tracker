@@ -1,6 +1,7 @@
 import type { VueWrapper } from '@vue/test-utils'
 import { vi } from 'vitest'
-import { goTo, mountPages } from './mount-pages'
+import { mountPages } from './mount-pages'
+import { goTo } from './router'
 
 /** Through the dashboard, as in the app, so the Library is loaded first. */
 export async function mountAddGame(): Promise<VueWrapper> {
