@@ -33,10 +33,10 @@ function lockCheckout(): void {
   process.on('exit', () => lock.close())
 }
 
-function removeOldResults(runDir: string): void {
+function removeOldResults(runFolder: string): void {
   mkdirSync(RESULTS_PATH, { recursive: true })
   for (const entry of readdirSync(RESULTS_PATH)) {
-    if (entry !== runDir && entry !== LAST_RUN_FILE) {
+    if (entry !== runFolder && entry !== LAST_RUN_FILE) {
       rmSync(join(RESULTS_PATH, entry), { recursive: true, force: true })
     }
   }
@@ -48,12 +48,12 @@ process.stdin.on('close', () => process.exit()).resume()
 const { values: options } = parseArgs({
   options: {
     'port': { type: 'string' },
-    'run-dir': { type: 'string' },
+    'run-folder': { type: 'string' },
   },
 })
-const runDir = options['run-dir']
-if (!runDir) {
-  throw new Error('Pass the output folder of this run as --run-dir')
+const runFolder = options['run-folder']
+if (!runFolder) {
+  throw new Error('Pass the name of this run\'s output folder as --run-folder')
 }
 
 lockCheckout()
@@ -62,7 +62,7 @@ lockCheckout()
 const builder = await createBuilder()
 await builder.buildApp()
 // After the build, since the previous run still copies its traces into the report once its lock is gone.
-removeOldResults(runDir)
+removeOldResults(runFolder)
 await preview({
   preview: {
     port: Number(options.port),
