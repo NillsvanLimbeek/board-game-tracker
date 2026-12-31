@@ -1,10 +1,10 @@
 ---
 name: merge-pr
-description: Merge a PR, update the local main, and delete the PR's branch locally and on GitHub.
+description: Merge a PR, update the local main, and delete the PR's branch, locally and on GitHub, with its agent worktree.
 disable-model-invocation: true
 ---
 
-Land a PR and leave the clone on an up-to-date `main`. Invoking this is the user's go-ahead to merge and to delete the PR's branch in both places, so run every step without asking again. Anything typed after the command (a PR number, a branch name, "despite the failing check") overrides the defaults below.
+Land a PR and leave the clone on an up-to-date `main`. Invoking this is the user's go-ahead to merge and to delete the PR's branch in both places and its agent worktree, so run every step without asking again. Anything typed after the command (a PR number, a branch name, "despite the failing check") overrides the defaults below.
 
 ## 1. Pick the PR
 
@@ -60,11 +60,23 @@ This keeps unpushed commits on `main`, on top of the merged ones. On a conflict,
 
 Done when `git merge-base --is-ancestor origin/main main` succeeds and `origin/main` contains the PR's `mergeCommit`.
 
-## 4. Delete the branch
+## 4. Delete the branch and its worktree
 
 First retarget any PR stacked on this branch, because GitHub closes a PR when its base branch is deleted: `gh pr list --base <branch>`, then `gh pr edit <m> --base main` for each.
 
-Then delete each copy that still points at the reviewed tip:
+Next remove the agent worktree that has the branch checked out, if `git worktree list` shows one under `.claude/worktrees/`. Git refuses to delete a branch while a worktree has it checked out.
+
+```sh
+git -C <worktree> status --short --ignored
+pgrep -fl <worktree>
+git worktree remove <worktree>
+git branch -d worktree-<worktree folder name>
+```
+
+- **Remove it** when the branch points at the reviewed tip, the status lists only ignored, generated files (`node_modules`, `dist`, `.wrangler`, `migrations`, test reports), and `pgrep` finds no process. Otherwise keep the worktree and its local branch, and report what is in it.
+- **`worktree-*` branch:** an agent worktree starts on this branch, which stays behind when the agent switches to the PR branch. `-d` keeps it if it holds unmerged commits.
+
+Then delete each copy of the branch that still points at the reviewed tip:
 
 ```sh
 git push --no-verify --force-with-lease=<branch>:<reviewed tip> origin --delete <branch>
@@ -77,8 +89,8 @@ git fetch --prune origin
 - **`--no-verify`:** the pre-push hook checks code, and a delete pushes none.
 - **A copy that is already gone** counts as deleted.
 
-Done when `git branch -a --list '*<branch>'` shows only copies you kept on purpose.
+Done when `git branch -a --list '*<branch>'` shows only copies you kept on purpose, and `git worktree list` shows the PR's worktree only if you kept it on purpose.
 
 ## 5. Report
 
-Give the PR's title and URL, the commit `main` is now on, which branches were deleted or kept and why, and any PRs you retargeted. Say whether the combined test ran; it leaves e2e to the CI run on `main`. If other open PRs now conflict with `main`, name them.
+Give the PR's title and URL, the commit `main` is now on, which branches and worktrees were deleted or kept and why, and any PRs you retargeted. Say whether the combined test ran; it leaves e2e to the CI run on `main`. If other open PRs now conflict with `main`, name them.
