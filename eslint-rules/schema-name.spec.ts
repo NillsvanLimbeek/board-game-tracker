@@ -13,12 +13,14 @@ testRule('schema-name', schemaName, {
       `export const games = db.object({ name: 'games' })`,
       `const app = new Hono()\nconst games = app.basePath('/api/games')`,
       'function validate() { const name = v.string() }',
+      'const issues = v.flatten(result.issues)',
     ],
     reported: [
       'const Game = v.object({ name: v.string() })',
       'export const Game = v.object({ name: v.string() })',
       'const gameSchema = v.object({ name: v.string() })',
       'export const GAME_SCHEMA = v.pipe(v.string(), v.minLength(1))',
+      'const names = v.array(v.string())',
     ],
   },
   vue: {
