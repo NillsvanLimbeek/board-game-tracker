@@ -5,7 +5,7 @@ export const typesInLib = restrictSyntax(
   [
     'Program > TSInterfaceDeclaration[id.name!=/^(Props|Emits)$/]',
     'Program > ExportNamedDeclaration > TSInterfaceDeclaration[id.name!=/^(Props|Emits)$/]',
-    'Program > TSTypeAliasDeclaration[id.name!=/^(Props|Emits)$/][typeAnnotation.typeName.left.name!="v"]',
-    'Program > ExportNamedDeclaration > TSTypeAliasDeclaration[id.name!=/^(Props|Emits)$/][typeAnnotation.typeName.left.name!="v"]',
+    'Program > TSTypeAliasDeclaration[id.name!=/^(Props|Emits)$/][typeAnnotation.typeName.left.name!="v"][typeAnnotation.elementType.typeName.left.name!="v"]',
+    'Program > ExportNamedDeclaration > TSTypeAliasDeclaration[id.name!=/^(Props|Emits)$/][typeAnnotation.typeName.left.name!="v"][typeAnnotation.elementType.typeName.left.name!="v"]',
   ],
 )
