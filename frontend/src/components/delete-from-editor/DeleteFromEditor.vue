@@ -16,13 +16,28 @@ const emit = defineEmits<{
   deleted: []
 }>()
 
-const item = computed(() => ({ id: props.id, name: props.name, deleteWarning: props.warning }))
+const deleting = ref(false)
+// Deleting changes what the warning is about, while the sheet still shows it.
+const shownWarning = computed<string | undefined>((previous) => {
+  if (deleting.value)
+    return previous
+
+  return props.warning
+})
+const item = computed(() => ({ id: props.id, name: props.name, deleteWarning: shownWarning.value }))
 const { item: itemToDelete, isOpenInUrl, open, close } = useQuickActions(computed(() => [item.value]))
 const deleted = ref(false)
 
 async function onDelete(): Promise<void> {
-  await props.deleteItem(props.id)
-  deleted.value = true
+  deleting.value = true
+  try {
+    await props.deleteItem(props.id)
+    deleted.value = true
+  }
+  catch (error) {
+    deleting.value = false
+    throw error
+  }
 }
 
 // Leaving goes back in the history, so the sheet's own entry has to be gone first.
