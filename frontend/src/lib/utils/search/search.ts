@@ -25,13 +25,13 @@ function closestExpansion(matches: ExpansionMatch[], query: string): ExpansionMa
     .map(match => ({
       match,
       isExactName: fold(match.name) === fold(query),
-      matchedWords: countMatchedWords(match.name, words, GAME_SEARCH_OPTIONS.threshold),
-      wordsWithoutTypos: countMatchedWords(match.name, words, 0),
+      matchedWordCount: countMatchedWords(match.name, words, GAME_SEARCH_OPTIONS.threshold),
+      exactWordCount: countMatchedWords(match.name, words, 0),
     }))
     .sort((a, b) =>
-      b.matchedWords - a.matchedWords
+      b.matchedWordCount - a.matchedWordCount
       || Number(b.isExactName) - Number(a.isExactName)
-      || b.wordsWithoutTypos - a.wordsWithoutTypos
+      || b.exactWordCount - a.exactWordCount
       || compareByName(a.match, b.match))
   return closest?.match
 }
