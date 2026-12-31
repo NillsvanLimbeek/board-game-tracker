@@ -1,4 +1,4 @@
-import type { GameSearchResult } from '@/lib/types/search'
+import type { ExpansionMatch, GameSearchResult } from '@/lib/types/search'
 import { searchGames } from '@/lib/utils/search'
 import { gamesNamed } from './mount-dashboard'
 
@@ -36,17 +36,18 @@ export function matchedParts(results: GameSearchResult[]): string[][] {
     nameMatches.map(([start, end]) => game.name.slice(start, end + 1)))
 }
 
-export function viaExpansionShown(expansions: string[], text: string): string | undefined {
+function searchViaExpansion(expansions: string[], text: string): ExpansionMatch | undefined {
   const [result] = searchGames(gamesNamed('Zoo Vadis'), text, new Map([
     [1, expansions],
   ]))
-  return result?.viaExpansion?.name
+  return result?.viaExpansion
+}
+
+export function viaExpansionShown(expansions: string[], text: string): string | undefined {
+  return searchViaExpansion(expansions, text)?.name
 }
 
 export function matchedExpansionParts(expansions: string[], text: string): string[] | undefined {
-  const [result] = searchGames(gamesNamed('Zoo Vadis'), text, new Map([
-    [1, expansions],
-  ]))
-  const via = result?.viaExpansion
+  const via = searchViaExpansion(expansions, text)
   return via?.matches.map(([start, end]) => via.name.slice(start, end + 1))
 }
