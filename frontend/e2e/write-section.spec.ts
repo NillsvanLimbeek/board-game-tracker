@@ -3,7 +3,9 @@ import { createSection, expansionLabels, scrollToSection, sectionChips, startCon
 import { createExpansion } from './utils/expansions'
 import { readGame } from './utils/games'
 import { holdRequests } from './utils/hold-requests'
+import { createHouseRule } from './utils/house-rules'
 import { WAYS_TO_CLOSE_SHEET } from './utils/quick-actions'
+import { recordTexts } from './utils/record-texts'
 import { askToDeleteOpenSection, caretAboveToolbar, closeKeyboard, deleteButton, expansionChip, expansionChoice, failSaving, formattingButton, headingField, leaveQuestion, openKeyboard, pasteText, saveButton, shownText, textField } from './utils/section-editor'
 import { HOUSE_COLOR, pressAndReadBackground, settledBackground, YOURS_COLOR } from './utils/settled-background'
 import { expect, test } from './utils/test'
@@ -474,6 +476,18 @@ test.describe('deleting a Section', () => {
       expect((await readGame(request, 1))?.sections).toHaveLength(2)
     })
   }
+
+  test('keeps the sentence about its House rules until the question is gone', async ({ page, request }) => {
+    await createHouseRule(request, 1, { text: 'No snacks.', sectionId: 2 })
+    await page.goto('/games/1/condensed-rules/2')
+    await askToDeleteOpenSection(page)
+    const shownTexts = await recordTexts(deleteQuestion(page, 'Birds'))
+
+    await confirmDeletingSection(page)
+    await expect(page).toHaveURL('/games/1/condensed-rules')
+
+    expect((await shownTexts()).filter(text => !text.includes('Its 1 house rule isn\'t lost'))).toEqual([])
+  })
 
   test('shows an error when it fails, until trying again works', async ({ page, request }) => {
     await page.getByRole('link', { name: 'Edit Birds' }).click()
