@@ -36,7 +36,7 @@ const ui = computed(() => {
     :class="{
       'bg-raised text-text hover:bg-card': kind === 'neutral',
       'bg-transparent text-stamp ring-2 ring-stamp/30 hover:bg-stamp/10': kind === 'danger',
-      'bg-stamp text-bg hover:bg-stamp/90 active:bg-stamp/90 disabled:bg-stamp': kind === 'solid-danger',
+      'bg-stamp text-bg hover:bg-stamp/90 active:bg-stamp/90 disabled:bg-stamp aria-disabled:bg-stamp': kind === 'solid-danger',
     }"
     :ui="ui"
   >
