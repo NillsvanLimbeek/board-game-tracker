@@ -6,6 +6,7 @@ import { createHouseRule, houseRulesCard, listedHouseRules, switchHouseRuleOff }
 import { openQuickActions, quickActionsSheet } from './utils/quick-actions'
 import { settledBackground, YOURS_COLOR } from './utils/settled-background'
 import { expect, test } from './utils/test'
+import { toasts } from './utils/toasts'
 
 test.use({
   library: ['Cascadia', 'Spirit Island'],
@@ -109,7 +110,7 @@ test.describe('switching', () => {
 
     await expansionSwitch(page, 'Landmarks').click()
 
-    await expect(page.getByRole('alert')).toHaveText('Couldn\'t save the switch. Try again.')
+    await expect(page.getByRole('alert')).toHaveText('Couldn\'t save the switch for Landmarks. Try again.')
     await expect(expansionSwitch(page, 'Landmarks')).toBeChecked()
     answer()
   })
@@ -125,10 +126,42 @@ test.describe('switching', () => {
     await expect(nameField(page)).toBeVisible()
     answer()
 
+    await expect(page.getByRole('alert')).toHaveText('Couldn\'t save the switch for Landmarks. Try again.')
     await page.getByRole('button', { name: 'Cancel' }).click()
-
-    await expect(page.getByRole('alert')).toHaveText('Couldn\'t save the switch. Try again.')
     await expect(expansionSwitch(page, 'Landmarks')).toBeChecked()
+  })
+
+  test('shows the error too when it fails after opening the House rules', async ({ page, request }) => {
+    await createExpansion(request, 1, 'Landmarks')
+    await page.goto('/games/1')
+    await failExpansionRequests(page)
+    const answer = await holdRequests(page, '/api/games/1/expansions/*')
+    await expansionSwitch(page, 'Landmarks').click()
+    await expect(expansionSwitch(page, 'Landmarks')).not.toBeChecked()
+    await houseRulesCard(page).click()
+    await expect(page.getByRole('heading', { name: 'House rules', level: 1 })).toBeVisible()
+    answer()
+
+    await expect(page.getByRole('alert')).toHaveText('Couldn\'t save the switch for Landmarks. Try again.')
+    await page.getByRole('button', { name: 'Back' }).click()
+    await expect(expansionSwitch(page, 'Landmarks')).toBeChecked()
+  })
+
+  test('names each Expansion when two can\'t be saved', async ({ page, request }) => {
+    await createExpansion(request, 1, 'Landmarks')
+    await createExpansion(request, 1, 'Rivers')
+    await page.goto('/games/1')
+    await failExpansionRequests(page)
+    const answer = await holdRequests(page, '/api/games/1/expansions/*')
+
+    await expansionSwitch(page, 'Landmarks').click()
+    await expansionSwitch(page, 'Rivers').click()
+    answer()
+
+    await expect(page.getByRole('alert')).toHaveText([
+      'Couldn\'t save the switch for Landmarks. Try again.',
+      'Couldn\'t save the switch for Rivers. Try again.',
+    ])
   })
 
   test('saves quick taps in the order they were made', async ({ page, request }) => {
@@ -203,6 +236,7 @@ test.describe('renaming', () => {
     await nameField(page).fill('Sights')
     await page.getByRole('button', { name: 'Save' }).click()
     await expect(page.getByRole('alert')).toHaveText('Couldn\'t rename the Expansion. Try again.')
+    await expect(toasts(page)).toHaveCount(0)
     await expect(nameField(page)).toHaveValue('Sights')
 
     await page.getByRole('button', { name: 'Cancel' }).click()

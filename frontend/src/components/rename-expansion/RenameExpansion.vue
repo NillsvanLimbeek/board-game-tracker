@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { Expansion, Game } from 'contracts'
-import { useUpdateExpansionMutation } from '@/api/expansions'
+import { useRenameExpansionMutation } from '@/api/expansions'
 
 interface Props {
   game: Game
@@ -13,14 +13,10 @@ const emit = defineEmits<{
   close: []
 }>()
 
-const { mutateAsync: updateExpansion } = useUpdateExpansionMutation()
+const { mutateAsync: renameExpansion } = useRenameExpansionMutation()
 
 async function rename(name: string): Promise<void> {
-  await updateExpansion({
-    gameId: props.game.id,
-    id: props.expansion.id,
-    changes: { name },
-  })
+  await renameExpansion({ gameId: props.game.id, id: props.expansion.id, name })
   emit('close')
 }
 </script>
