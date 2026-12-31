@@ -1,4 +1,4 @@
-import { mkdirSync } from 'node:fs'
+import { mkdirSync, readdirSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 import process from 'node:process'
 import { DatabaseSync } from 'node:sqlite'
@@ -6,8 +6,10 @@ import { parseArgs } from 'node:util'
 import { createBuilder, preview } from 'vite'
 import { E2E_STATE_DIR } from '../e2e/utils/local-state.ts'
 import { SERVER_READY_MESSAGE } from '../e2e/utils/server-ready.ts'
+import { LAST_RUN_FILE, TEST_RESULTS_DIR } from '../e2e/utils/test-results.ts'
 
 const STATE_PATH = join(import.meta.dirname, '../../backend', E2E_STATE_DIR)
+const RESULTS_PATH = join(import.meta.dirname, '..', TEST_RESULTS_DIR)
 const LOCK_FILE = join(STATE_PATH, 'run-lock.sqlite')
 // Two runs that reach for the lock at the same moment can both find it busy, unless they retry.
 const LOCK_TIMEOUT_MS = 1000
@@ -31,20 +33,36 @@ function lockCheckout(): void {
   process.on('exit', () => lock.close())
 }
 
+function removeOldResults(runDir: string): void {
+  mkdirSync(RESULTS_PATH, { recursive: true })
+  for (const entry of readdirSync(RESULTS_PATH)) {
+    if (entry !== runDir && entry !== LAST_RUN_FILE) {
+      rmSync(join(RESULTS_PATH, entry), { recursive: true, force: true })
+    }
+  }
+}
+
 // Playwright holds the other end of stdin, also when it is killed and can't stop this server.
 process.stdin.on('close', () => process.exit()).resume()
 
 const { values: options } = parseArgs({
   options: {
-    port: { type: 'string' },
+    'port': { type: 'string' },
+    'run-dir': { type: 'string' },
   },
 })
+const runDir = options['run-dir']
+if (!runDir) {
+  throw new Error('Pass the output folder of this run as --run-dir')
+}
 
 lockCheckout()
 
 // In this process, so that a build never outlives the lock.
 const builder = await createBuilder()
 await builder.buildApp()
+// After the build, since the previous run still copies its traces into the report once its lock is gone.
+removeOldResults(runDir)
 await preview({
   preview: {
     port: Number(options.port),

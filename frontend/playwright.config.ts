@@ -1,14 +1,24 @@
+import { join } from 'node:path'
 import process from 'node:process'
 import { defineConfig, devices } from '@playwright/test'
 import { E2E_STATE_DIR } from './e2e/utils/local-state'
 import { serverPort } from './e2e/utils/server-port'
 import { SERVER_READY_MESSAGE } from './e2e/utils/server-ready'
+import { LAST_RUN_FILE, TEST_RESULTS_DIR } from './e2e/utils/test-results'
 
 const port = serverPort(import.meta.dirname)
 const API_SPECS = '**/*-api.spec.ts'
 
+// Playwright empties its output folder before the server can refuse a second run, so each run
+// has its own. The workers load this config too, and inherit the name through the environment.
+process.env.E2E_RUN_DIR ??= `run-${process.pid}`
+const runDir = process.env.E2E_RUN_DIR
+// Outside the run's folder, where --last-failed finds it in the next run.
+process.env.PLAYWRIGHT_LAST_RUN_OUTPUT_FILE ??= join(import.meta.dirname, TEST_RESULTS_DIR, LAST_RUN_FILE)
+
 export default defineConfig({
   testDir: './e2e',
+  outputDir: join(TEST_RESULTS_DIR, runDir),
   timeout: 30 * 1000,
   expect: {
     timeout: 5000,
@@ -69,7 +79,7 @@ export default defineConfig({
 
   webServer: {
     // Tests a build, so the app's source can change during a run.
-    command: `node scripts/serve-e2e-build.ts --port ${port}`,
+    command: `node scripts/serve-e2e-build.ts --port ${port} --run-dir ${runDir}`,
     // With `port`, a second run could take the first run's server for its own.
     wait: {
       stdout: new RegExp(SERVER_READY_MESSAGE),
