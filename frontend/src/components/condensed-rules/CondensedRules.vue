@@ -53,7 +53,6 @@ watch(sections, updateCurrentSection, { flush: 'post' })
         :key="section.id"
         :game="game"
         :section="section"
-        :edit-path="`/games/${game.id}/condensed-rules/${section.id}`"
         class="scroll-mt-[calc(var(--spacing-rules-bar)+var(--spacing-rules-chips))] last:min-h-[calc(100dvh-var(--spacing-rules-bar)-var(--spacing-rules-chips))]"
       />
     </div>

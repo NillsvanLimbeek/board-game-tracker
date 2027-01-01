@@ -17,7 +17,7 @@ export function expansionsHiding(game: Game, houseRule: Pick<HouseRule, 'section
   return offExpansions(game, [houseRule, ...itsSection])
 }
 
-export function expansionToLabel(game: Game, houseRule: HouseRule): Expansion | undefined {
+export function expansionUnlessOfSection(game: Game, houseRule: HouseRule): Expansion | undefined {
   const expansion = expansionOf(game, houseRule)
   if (expansion?.id === sectionOf(game, houseRule)?.expansionId)
     return undefined
