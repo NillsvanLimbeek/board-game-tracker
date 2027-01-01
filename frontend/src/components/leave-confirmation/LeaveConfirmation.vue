@@ -1,7 +1,6 @@
 <script setup lang="ts">
 interface Props {
   open: boolean
-  description: string
 }
 
 defineProps<Props>()
@@ -10,15 +9,21 @@ const emit = defineEmits<{
   stay: []
   discard: []
 }>()
+
+defineSlots<{
+  default: () => unknown
+}>()
 </script>
 
 <template>
   <BaseSheet
     :open="open"
     title="Leave without saving?"
-    :description="description"
     @close="emit('stay')"
   >
+    <template #description>
+      <slot />
+    </template>
     <div class="flex flex-col gap-3">
       <div
         aria-hidden="true"
@@ -28,9 +33,7 @@ const emit = defineEmits<{
           Leave without saving?
         </p>
         <p class="mt-1 wrap-break-word text-muted">
-          <slot>
-            {{ description }}
-          </slot>
+          <slot />
         </p>
       </div>
       <BasePrimaryButton

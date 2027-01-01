@@ -70,7 +70,6 @@ async function save(fields: SectionRequest): Promise<void> {
     text-label="Text"
     text-placeholder="Write the rule as you'd explain it at the table…"
     text-class="min-h-60"
-    :leave-description="`Your changes to ${currentHeading || 'this section'} will be lost.`"
     @invalid="headingField?.focus()"
     @close="emit('close')"
   >
@@ -114,12 +113,15 @@ async function save(fields: SectionRequest): Promise<void> {
       />
     </template>
 
-    <template
-      v-if="currentHeading"
-      #leaveDescription
-    >
+    <template #leaveDescription>
       Your changes to
-      <strong class="font-semibold text-text">{{ currentHeading }}</strong>
+      <strong
+        v-if="currentHeading"
+        class="font-semibold text-text"
+      >{{ currentHeading }}</strong>
+      <template v-else>
+        this section
+      </template>
       will be lost.
     </template>
   </BaseMarkdownEditor>

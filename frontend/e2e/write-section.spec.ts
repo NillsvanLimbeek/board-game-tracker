@@ -659,6 +659,7 @@ test.describe('leaving', () => {
 
     await page.getByRole('button', { name: 'Cancel' }).click()
     await expect(leaveQuestion(page)).toContainText('Your changes to Setup will be lost.')
+    await expect(leaveQuestion(page)).toHaveAccessibleDescription('Your changes to Setup will be lost.')
     await page.getByRole('button', { name: 'Keep editing' }).click()
     await expect(leaveQuestion(page)).toBeHidden()
     await expect(textField(page)).toHaveText('Shuffle.')

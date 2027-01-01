@@ -20,7 +20,6 @@ interface Props {
   textClass: string
   textError?: string
   autofocusText?: boolean
-  leaveDescription: string
 }
 
 const props = defineProps<Props>()
@@ -33,7 +32,7 @@ const emit = defineEmits<{
 defineSlots<{
   above?: (props: { writing: boolean }) => unknown
   below?: (props: { writing: boolean, keyboardOpen: boolean, leave: () => void }) => unknown
-  leaveDescription?: () => unknown
+  leaveDescription: () => unknown
 }>()
 
 const text = defineModel<string>('text', { required: true })
@@ -176,12 +175,9 @@ defineExpose({
 
   <LeaveConfirmation
     :open="asking"
-    :description="leaveDescription"
     @stay="stay"
     @discard="leave"
   >
-    <slot name="leaveDescription">
-      {{ leaveDescription }}
-    </slot>
+    <slot name="leaveDescription" />
   </LeaveConfirmation>
 </template>

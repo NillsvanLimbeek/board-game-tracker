@@ -234,8 +234,9 @@ watch(() => sections.value.length === 0 && !deleteSheetIsInUrl.value, (nothingLe
 
   <LeaveConfirmation
     :open="asking"
-    description="Your new order will be lost."
     @stay="stay"
     @discard="discard"
-  />
+  >
+    Your new order will be lost.
+  </LeaveConfirmation>
 </template>

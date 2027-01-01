@@ -113,7 +113,6 @@ async function save(fields: HouseRuleRequest): Promise<void> {
     text-class="min-h-40"
     :text-error="textError"
     :autofocus-text="!houseRule"
-    leave-description="Your changes to this house rule will be lost."
     @invalid="showMissingText"
     @close="emit('close')"
   >
@@ -172,6 +171,10 @@ async function save(fields: HouseRuleRequest): Promise<void> {
         class="mt-2"
         @deleted="leave"
       />
+    </template>
+
+    <template #leaveDescription>
+      Your changes to this house rule will be lost.
     </template>
   </BaseMarkdownEditor>
 </template>
