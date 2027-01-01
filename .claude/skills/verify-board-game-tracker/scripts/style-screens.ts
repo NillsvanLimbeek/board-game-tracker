@@ -124,6 +124,11 @@ async function askToDelete(page: Page, label: string, question: string): Promise
   await page.getByRole('dialog', { name: question }).waitFor()
 }
 
+async function cancelWithChanges(page: Page): Promise<void> {
+  await button(page, 'Cancel').click()
+  await page.getByRole('dialog', { name: 'Leave without saving?' }).waitFor()
+}
+
 export const SCREENS: Screen[] = [
   { name: 'library', reach: openLibrary },
   {
@@ -446,8 +451,7 @@ export const SCREENS: Screen[] = [
     reach: async (page) => {
       await openSection(page)
       await heading(page).fill('Battle')
-      await button(page, 'Cancel').click()
-      await page.getByRole('dialog', { name: 'Leave without saving?' }).waitFor()
+      await cancelWithChanges(page)
     },
   },
   {
@@ -500,8 +504,7 @@ export const SCREENS: Screen[] = [
     reach: async (page) => {
       await openArranging(page)
       await button(page, 'Move Setup').press('ArrowDown')
-      await button(page, 'Cancel').click()
-      await page.getByRole('dialog', { name: 'Leave without saving?' }).waitFor()
+      await cancelWithChanges(page)
     },
   },
   {
@@ -542,8 +545,7 @@ export const SCREENS: Screen[] = [
     reach: async (page) => {
       await openHouseRule(page)
       await houseRuleText(page).fill('No snacks.')
-      await button(page, 'Cancel').click()
-      await page.getByRole('dialog', { name: 'Leave without saving?' }).waitFor()
+      await cancelWithChanges(page)
     },
   },
   {

@@ -24,7 +24,7 @@ const props = defineProps<Props>()
 
 const emit = defineEmits<{
   close: []
-  invalid: []
+  otherFieldInvalid: []
 }>()
 
 defineSlots<{
@@ -33,6 +33,7 @@ defineSlots<{
   leaveDescription: () => unknown
 }>()
 
+// Changed in place, so the caller has to pass a reactive object.
 const state = defineModel<InferInput<S>>('state', { required: true })
 
 const saving = ref(false)
@@ -59,7 +60,7 @@ function onInvalid({ errors }: FormErrorEvent): void {
   if (error)
     textField.value?.focus()
   else
-    emit('invalid')
+    emit('otherFieldInvalid')
 }
 
 const keyboardHeight = useKeyboardHeight()

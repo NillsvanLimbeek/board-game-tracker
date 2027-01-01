@@ -69,7 +69,7 @@ async function save(fields: SectionRequest): Promise<void> {
     text-label="Text"
     text-placeholder="Write the rule as you'd explain it at the table…"
     text-class="min-h-60"
-    @invalid="headingField?.focus()"
+    @other-field-invalid="headingField?.focus()"
     @close="emit('close')"
   >
     <template #above="{ writing }">
