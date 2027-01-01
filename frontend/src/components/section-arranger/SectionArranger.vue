@@ -44,7 +44,7 @@ function reorder(from: number, to: number): void {
   sections.value.splice(to, 0, ...sections.value.splice(from, 1))
 }
 
-const { draggedId } = useDragToReorder({ list, items: sections, reorder })
+const { draggedId } = useDragToReorder({ list, sections, reorder })
 
 async function move(section: Section, step: -1 | 1, handle: HTMLElement): Promise<void> {
   const from = sections.value.findIndex(({ id }) => id === section.id)

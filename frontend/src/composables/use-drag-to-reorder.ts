@@ -1,3 +1,4 @@
+import type { Section } from 'contracts'
 import type { Ref } from 'vue'
 import { useSortable } from '@vueuse/integrations/useSortable'
 import Sortable from 'sortablejs'
@@ -11,9 +12,9 @@ function showPosition(index: number): void {
     position.textContent = `Moving to position ${index + 1}`
 }
 
-export function useDragToReorder<T extends { id: number }>({ list, items, reorder }: {
+export function useDragToReorder({ list, sections, reorder }: {
   list: Readonly<Ref<HTMLElement | null>>
-  items: Ref<T[]>
+  sections: Ref<Section[]>
   reorder: (from: number, to: number) => void
 }): {
   draggedId: Ref<number | undefined>
@@ -21,7 +22,7 @@ export function useDragToReorder<T extends { id: number }>({ list, items, reorde
   const draggedId = ref<number>()
   let nodeAfterDragged: Node | null = null
 
-  useSortable(list, items, {
+  useSortable(list, sections, {
     handle: '[data-handle]',
     animation: 150,
     // The browser's own dragging can't style the lifted row, and doesn't work by touch.
@@ -30,7 +31,7 @@ export function useDragToReorder<T extends { id: number }>({ list, items, reorde
     scrollSensitivity: 80,
     onStart: ({ item, oldIndex }) => {
       nodeAfterDragged = item.nextSibling
-      draggedId.value = items.value[oldIndex!]?.id
+      draggedId.value = sections.value[oldIndex!]?.id
       showPosition(oldIndex!)
     },
     onChange: ({ newIndex }) => showPosition(newIndex!),
