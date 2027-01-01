@@ -22,6 +22,10 @@ export function formattingButton(page: Page, name: string): Locator {
   return page.getByRole('toolbar', { name: 'Formatting' }).getByRole('button', { name })
 }
 
+export function hideKeyboardButton(page: Page): Locator {
+  return page.getByRole('button', { name: 'Hide keyboard' })
+}
+
 export function saveButton(page: Page): Locator {
   return page.getByRole('button', { name: 'Save' })
 }
