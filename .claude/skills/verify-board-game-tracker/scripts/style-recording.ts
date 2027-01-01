@@ -55,6 +55,7 @@ const SCREENS_AT_ONCE = 6
 const REACH_TIMEOUT_MS = 10_000
 const SETTLE_INTERVAL_MS = 150
 const SETTLE_ATTEMPTS = 30
+const MAX_TEXT_LENGTH = 40
 const VALUE_SEPARATOR = '\u0001'
 const WARM_UP_PATHS = [
   '/',
@@ -65,18 +66,24 @@ const WARM_UP_PATHS = [
 const BUTTONS = 'button, a[href]'
 
 /** Runs in the page, so it can't use anything from this file. */
-function readPage(separator: string): Reading {
+function readPage({ separator, maxTextLength }: { separator: string, maxTextLength: number }): Reading {
   const styles = new Map<string, number>()
-  // Left out: the browser's second names for the same value, and what `box` already says.
+  // Left out: the browser's second names for the same value, and what only follows from the size.
   const properties = [
     ...getComputedStyle(document.body),
   ].filter(property =>
-    !/^--|(?:^|-)(?:block|inline)(?:-|$)|^(?:width|height|perspective-origin|transform-origin)$/.test(property))
+    !/^--|(?:^|-)(?:block|inline)(?:-|$)|^(?:perspective-origin|transform-origin)$/.test(property))
 
   function styleOf(element: Element, pseudo?: string): number {
     const computed = getComputedStyle(element, pseudo)
     const values = properties
-      .map(property => computed.getPropertyValue(property))
+      .map((property) => {
+        // An element has these in its `box`. A pseudo-element has no box.
+        if (!pseudo && ['width', 'height'].includes(property))
+          return ''
+
+        return computed.getPropertyValue(property)
+      })
       .join(separator)
       .replaceAll(location.origin, '')
       .replace(/\?t=\d+/g, '')
@@ -91,6 +98,8 @@ function readPage(separator: string): Reading {
       if (!['none', 'normal'].includes(getComputedStyle(element, pseudo).content))
         pseudos[pseudo] = styleOf(element, pseudo)
     }
+    if (getComputedStyle(element).display === 'list-item')
+      pseudos['::marker'] = styleOf(element, '::marker')
     if (element.matches('input, textarea'))
       pseudos['::placeholder'] = styleOf(element, '::placeholder')
     return pseudos
@@ -129,7 +138,7 @@ function readPage(separator: string): Reading {
         tag: element.tagName.toLowerCase(),
         label: labelOf(element),
         ownText: written(ownText),
-        contentStart: written(element.textContent).slice(0, 40),
+        contentStart: written(element.textContent).slice(0, maxTextLength),
         box: [x, y, width, height].map(value => Math.round(value * 10) / 10) as Look['box'],
         style: styleOf(element),
         pseudos: pseudosOf(element),
@@ -144,12 +153,11 @@ function readPage(separator: string): Reading {
   }
 }
 
-/** Once two readings in a row are equal. */
 async function readSettled(page: Page): Promise<Reading> {
   await page.evaluate(() => document.fonts.ready.then(() => {}))
   let previous = ''
   for (let attempt = 0; attempt < SETTLE_ATTEMPTS; attempt++) {
-    const reading = await page.evaluate(readPage, VALUE_SEPARATOR)
+    const reading = await page.evaluate(readPage, { separator: VALUE_SEPARATOR, maxTextLength: MAX_TEXT_LENGTH })
     const current = JSON.stringify(reading)
     if (current === previous)
       return reading
