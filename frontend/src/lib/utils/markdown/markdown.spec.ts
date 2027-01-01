@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { visibleHtml } from '@/lib/test-utils/visible-html'
-import { renderMarkdown, toMarkdown } from './markdown'
+import { renderEditorHtml, renderMarkdown, toMarkdown } from './markdown'
 
 describe('toMarkdown', () => {
   it.each([
@@ -18,6 +18,9 @@ describe('toMarkdown', () => {
   it.each([
     ['a nested list', '<ol><li><p>One</p><ul><li><p>Deep</p><ol><li><p>Deeper</p></li></ol></li></ul></li><li><p>Two</p></li></ol>'],
     ['a list inside an item from 10 on', '<ol start="10"><li><p>Ten</p><ul><li><p>Deep</p></li></ul></li></ol>'],
+    ['a list under an empty item', '<ol><li><p>One</p></li><li><p></p><ul><li><p></p><ol><li><p>Deep</p></li></ol></li></ul></li><li><p>Three</p></li></ol>'],
+    ['a list under an empty item that starts with an empty item', '<ol><li><p></p><ol><li><p></p></li><li><p>Deep</p></li></ol></li></ol>'],
+    ['two lists in a row under an empty item', '<ul><li><p></p><ul><li><p>One</p></li></ul><ul><li><p>Other</p></li></ul></li></ul>'],
     ['two numbered lists in a row', '<ol><li><p>One</p></li></ol><ol><li><p>One again</p></li></ol>'],
     ['two bulleted lists in a row', '<ul><li><p>One</p></li></ul><ul><li><p>Other</p></li></ul>'],
     ['bold with italic inside', '<p><strong>Pay <em>1 food</em> each</strong></p>'],
@@ -38,5 +41,21 @@ describe('toMarkdown', () => {
 
   it('leaves spaces at the edges of bold text out of the bold', () => {
     expect(toMarkdown('<p>Pay<strong> 1 food </strong>each<strong> </strong>turn</p>')).toBe('Pay **1 food** each turn')
+  })
+})
+
+describe('renderEditorHtml', () => {
+  it.each([
+    ['1. - Food\n2. Discard', '<ol><li><p></p><ul><li>Food</li></ul></li><li>Discard</li></ol>'],
+    ['- 3. Pay', '<ul><li><p></p><ol start="3"><li>Pay</li></ol></li></ul>'],
+  ])('starts an item that only holds a list with an empty paragraph, in %j', (markdown, html) => {
+    expect(renderEditorHtml(markdown).replaceAll('\n', '')).toBe(html)
+  })
+
+  it.each([
+    'Deal **5** cards.\n\n1. One\n\n   - Deep\n2.\n3. Three',
+    '<li><ol>',
+  ])('renders %j like the reading page', (markdown) => {
+    expect(renderEditorHtml(markdown)).toBe(renderMarkdown(markdown))
   })
 })

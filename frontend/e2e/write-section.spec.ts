@@ -182,6 +182,49 @@ test.describe('editing a Section', () => {
     expect(await shownText(textField(page))).toBe(written)
   })
 
+  test('keeps a sub-step under an empty step when editing again', { tag: '@also-desktop' }, async ({ page, request }) => {
+    await createSection(request, 1, { heading: 'A turn', text: '1. Draw\n2. Choose one\n\n   1. Pay 1 food\n3. Discard' })
+    await page.goto('/games/1/condensed-rules/1')
+    await textField(page).getByText('Choose one').click()
+    await page.keyboard.press('End')
+    await page.keyboard.press('Enter')
+    const withEmptyStep = '<ol><li>Draw</li><li>Choose one</li><li><ol><li>Pay 1 food</li></ol></li><li>Discard</li></ol>'
+    expect(await shownText(textField(page))).toBe(withEmptyStep)
+    await saveButton(page).click()
+
+    await page.getByRole('link', { name: 'Edit A turn' }).click()
+    await expect(textField(page)).toBeVisible()
+    expect(await shownText(textField(page))).toBe(withEmptyStep)
+    await textField(page).getByText('Discard').click()
+    await page.keyboard.press('End')
+    await page.keyboard.type(' 1 card')
+    await saveButton(page).click()
+
+    await expect(page.getByTestId('section-text')).toContainText('Discard 1 card')
+    expect(await shownText(page.getByTestId('section-text'))).toBe(withEmptyStep.replace('Discard', 'Discard 1 card'))
+  })
+
+  for (const { name, text, shown } of [
+    { name: 'bullets under an empty step', text: '1. Draw\n2. - Food\n   - Eggs\n3. Discard', shown: '<ol><li>Draw</li><li><ul><li>Food</li><li>Eggs</li></ul></li><li>Discard</li></ol>' },
+    { name: 'bullets under an empty bullet', text: '- Birds\n- - Food\n- Eggs', shown: '<ul><li>Birds</li><li><ul><li>Food</li></ul></li><li>Eggs</li></ul>' },
+    { name: 'steps under an empty step in an empty step', text: '1. 1. 1. Draw\n2. Discard', shown: '<ol><li><ol><li><ol><li>Draw</li></ol></li></ol></li><li>Discard</li></ol>' },
+  ]) {
+    test(`opens a saved text with ${name}, and keeps it after a change`, async ({ page, request }) => {
+      await createSection(request, 1, { heading: 'A turn', text })
+      await page.goto('/games/1/condensed-rules/1')
+      await expect(textField(page)).toBeVisible()
+      expect(await shownText(textField(page))).toBe(shown)
+
+      await textField(page).getByRole('listitem').last().click()
+      await page.keyboard.press('End')
+      await page.keyboard.type('!')
+      await saveButton(page).click()
+
+      await expect(page.getByTestId('section-text')).toContainText('!')
+      expect((await readGame(request, 1))?.sections[0]?.text).toBe(`${text}!`)
+    })
+  }
+
   test('keeps asterisks and underscores as they were typed', { tag: '@also-desktop' }, async ({ page, request }) => {
     await createSection(request, 1, { heading: 'Scoring', text: '' })
     await page.goto('/games/1/condensed-rules/1')
