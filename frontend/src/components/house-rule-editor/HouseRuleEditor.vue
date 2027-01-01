@@ -43,9 +43,12 @@ const hiddenBy = computed(() => expansionsHiding(props.game, state))
 
 watch(() => [props.game, props.houseRule], () => {
   followNewest(newestFields())
+  // Otherwise choosing "Whole game" would take off an Expansion that was saved elsewhere.
+  if (state.expansionId === saved.expansionId)
+    expansionFilledIn.value = false
   // Saving it with a deleted Section or Expansion would keep failing.
-  if (expansionFilledIn.value || !chosenSection.value)
-    chooseSection(chosenSection.value?.id ?? null)
+  if (!chosenSection.value)
+    chooseSection(null)
   if (!chosenExpansion.value)
     state.expansionId = null
 })

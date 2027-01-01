@@ -313,12 +313,12 @@ test.describe('when saving fails', () => {
 })
 
 test.describe('when the Section was changed elsewhere', () => {
-  test('keeps the newer text when only the heading was changed', async ({ page, request }) => {
+  test('keeps the heading you typed, and takes over the newer text', async ({ page, request }) => {
     const setup = await createSection(request, 1, { heading: 'Setup', text: 'Deal 5 bird cards.' })
     await page.goto('/games/1/condensed-rules')
     await page.getByRole('link', { name: 'Edit Setup' }).click()
     await headingField(page).fill('Getting ready')
-    await changeSection(request, 1, { ...setup, text: 'Deal **6** bird cards.' })
+    await changeSection(request, 1, { ...setup, heading: 'Preparing', text: 'Deal **6** bird cards.' })
     await returnToTab(page)
 
     await expect.poll(() => shownText(textField(page))).toBe('<p>Deal <strong>6</strong> bird cards.</p>')
