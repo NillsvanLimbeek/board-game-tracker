@@ -13,7 +13,12 @@ const lastGameWithSections = useLastDefined(() => {
   if (game.value && game.value.sections.length > 0)
     return game.value
 })
-const shownGame = computed(() => lastGameWithSections.value && (game.value ?? lastGameWithSections.value))
+const shownGame = computed(() => {
+  if (!lastGameWithSections.value)
+    return undefined
+
+  return game.value ?? lastGameWithSections.value
+})
 const backToRules = useBack(() => `/games/${route.params.id}/condensed-rules`)
 </script>
 
