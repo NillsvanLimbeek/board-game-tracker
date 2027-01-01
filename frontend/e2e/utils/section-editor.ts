@@ -81,15 +81,15 @@ export async function closeKeyboard(page: Page): Promise<void> {
   await openKeyboard(page, 0)
 }
 
-export async function pasteText(page: Page, text: string): Promise<void> {
-  await textField(page).evaluate((field, text) => {
+export async function pasteText(page: Page, text: string, type = 'text/plain'): Promise<void> {
+  await textField(page).evaluate((field, { text, type }) => {
     const clipboardData = new DataTransfer()
-    clipboardData.setData('text/plain', text)
+    clipboardData.setData(type, text)
     const paste = new Event('paste', { bubbles: true, cancelable: true })
     // Firefox leaves the data out of a ClipboardEvent made by a script.
     Object.defineProperty(paste, 'clipboardData', { value: clipboardData })
     field.dispatchEvent(paste)
-  }, text)
+  }, { text, type })
 }
 
 export function caretAboveToolbar(page: Page): Promise<number> {
