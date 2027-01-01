@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { nestedListHtml } from '@/lib/test-utils/nested-list'
 import { visibleHtml } from '@/lib/test-utils/visible-html'
 import { renderEditorHtml, renderMarkdown, toMarkdown } from './markdown'
 
@@ -17,6 +18,10 @@ describe('toMarkdown', () => {
 
   it.each([
     ['a nested list', '<ol><li><p>One</p><ul><li><p>Deep</p><ol><li><p>Deeper</p></li></ol></li></ul></li><li><p>Two</p></li></ol>'],
+    [
+      'a list of 11 levels',
+      nestedListHtml(11),
+    ],
     ['a list inside an item from 10 on', '<ol start="10"><li><p>Ten</p><ul><li><p>Deep</p></li></ul></li></ol>'],
     ['a list under an empty item', '<ol><li><p>One</p></li><li><p></p><ul><li><p></p><ol><li><p>Deep</p></li></ol></li></ul></li><li><p>Three</p></li></ol>'],
     ['a list under an empty item that starts with an empty item', '<ol><li><p></p><ol><li><p></p></li><li><p>Deep</p></li></ol></li></ol>'],

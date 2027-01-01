@@ -7,7 +7,7 @@ import { createHouseRule } from './utils/house-rules'
 import { WAYS_TO_CLOSE_SHEET } from './utils/quick-actions'
 import { recordTexts } from './utils/record-texts'
 import { returnToTab } from './utils/return-to-tab'
-import { askToDeleteOpenSection, caretAboveToolbar, closeKeyboard, deleteButton, expansionChip, expansionChoice, failSaving, formattingButton, headingField, leaveQuestion, openKeyboard, pasteText, saveButton, shownText, textField } from './utils/section-editor'
+import { askToDeleteOpenSection, caretAboveToolbar, closeKeyboard, deleteButton, expansionChip, expansionChoice, failSaving, formattingButton, headingField, leaveQuestion, nestedListText, openKeyboard, pasteText, saveButton, shownText, textField, typeNestedList } from './utils/section-editor'
 import { HOUSE_COLOR, pressAndReadBackground, settledBackground, YOURS_COLOR } from './utils/settled-background'
 import { expect, test } from './utils/test'
 
@@ -225,6 +225,57 @@ test.describe('editing a Section', () => {
     })
   }
 
+  test('keeps a list of 11 levels when editing again', { tag: '@also-desktop' }, async ({ page, request }) => {
+    await createSection(request, 1, { heading: 'A turn' })
+    await page.goto('/games/1/condensed-rules/1')
+    await textField(page).click()
+    await typeNestedList(page, 11)
+    await saveButton(page).click()
+
+    await expect(page.getByTestId('section-text').getByText('L11', { exact: true })).toBeInViewport()
+    expect((await readGame(request, 1))?.sections[0]?.text).toBe(nestedListText(11))
+
+    await page.getByRole('link', { name: 'Edit A turn' }).click()
+    await textField(page).getByText('L11', { exact: true }).click()
+    await page.keyboard.press('End')
+    await page.keyboard.type('!')
+    await saveButton(page).click()
+
+    await expect(page.getByTestId('section-text')).toContainText('L11!')
+    expect((await readGame(request, 1))?.sections[0]?.text).toBe(`${nestedListText(11)}!`)
+  })
+
+  test('doesn\'t nest a list deeper than 11 levels', { tag: '@also-desktop' }, async ({ page, request }) => {
+    await createSection(request, 1, { heading: 'A turn' })
+    await page.goto('/games/1/condensed-rules/1')
+    await textField(page).click()
+    await typeNestedList(page, 12)
+    await saveButton(page).click()
+
+    await expect(page.getByTestId('section-text')).toContainText('L12')
+    expect((await readGame(request, 1))?.sections[0]?.text).toBe(`${nestedListText(11)}\n${'  '.repeat(10)}- L12`)
+  })
+
+  test('keeps a saved list that is deeper than you can nest, also after undoing', async ({ page, request }) => {
+    await createSection(request, 1, {
+      heading: 'A turn',
+      text: nestedListText(13),
+    })
+    await page.goto('/games/1/condensed-rules/1')
+    await textField(page).getByText('L13', { exact: true }).click()
+    await page.keyboard.press('Shift+Tab')
+    await expect(textField(page).locator('ul')).toHaveCount(12)
+    await page.keyboard.press('ControlOrMeta+z')
+    await expect(textField(page).locator('ul')).toHaveCount(13)
+    await textField(page).getByText('L1', { exact: true }).click()
+    await page.keyboard.press('End')
+    await page.keyboard.type('!')
+    await saveButton(page).click()
+
+    await expect(page.getByTestId('section-text')).toContainText('L1!')
+    expect((await readGame(request, 1))?.sections[0]?.text).toBe(nestedListText(13).replace('L1', 'L1!'))
+  })
+
   test('keeps asterisks and underscores as they were typed', { tag: '@also-desktop' }, async ({ page, request }) => {
     await createSection(request, 1, { heading: 'Scoring', text: '' })
     await page.goto('/games/1/condensed-rules/1')
@@ -404,6 +455,19 @@ test.describe('when the Section was changed elsewhere', () => {
         expansionId,
       },
     ])
+  })
+
+  test('takes over a newer list that is deeper than you can nest', async ({ page, request }) => {
+    const setup = await createSection(request, 1, { heading: 'Setup', text: 'Deal 5 bird cards.' })
+    await page.goto('/games/1/condensed-rules/1')
+    await expect(textField(page)).toHaveText('Deal 5 bird cards.')
+    await changeSection(request, 1, {
+      ...setup,
+      text: nestedListText(13),
+    })
+    await returnToTab(page)
+
+    await expect(textField(page).locator('ul')).toHaveCount(13)
   })
 
   test('doesn\'t ask before leaving when nothing was typed', async ({ page, request }) => {
