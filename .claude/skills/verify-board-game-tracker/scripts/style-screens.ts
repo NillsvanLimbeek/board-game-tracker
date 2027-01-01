@@ -21,7 +21,7 @@ function heading(page: Page): Locator {
   return page.getByRole('textbox', { name: 'Heading' })
 }
 
-function rule(page: Page): Locator {
+function houseRuleText(page: Page): Locator {
   return page.getByRole('textbox', { name: 'Rule' })
 }
 
@@ -64,7 +64,7 @@ async function openGame(page: Page): Promise<void> {
   await open(page, GAME, button(page, 'Add expansion'))
 }
 
-async function openRules(page: Page): Promise<void> {
+async function openCondensedRules(page: Page): Promise<void> {
   await open(page, `${GAME}/condensed-rules`, page.getByRole('link', { name: 'Edit Setup' }))
 }
 
@@ -81,7 +81,7 @@ async function openArranging(page: Page): Promise<void> {
 }
 
 async function openNewHouseRule(page: Page): Promise<void> {
-  await open(page, `${GAME}/house-rules/new`, rule(page))
+  await open(page, `${GAME}/house-rules/new`, houseRuleText(page))
 }
 
 async function openHouseRule(page: Page): Promise<void> {
@@ -90,6 +90,14 @@ async function openHouseRule(page: Page): Promise<void> {
 
 async function openNewGame(page: Page): Promise<void> {
   await open(page, '/games/new', page.getByLabel('Difficulty'))
+}
+
+async function openSearch(page: Page): Promise<void> {
+  await open(page, '/search', page.getByLabel('Search games'))
+}
+
+async function submit(page: Page): Promise<void> {
+  await page.locator('button[type=submit]').click()
 }
 
 async function openGameActions(page: Page): Promise<void> {
@@ -182,12 +190,12 @@ export const SCREENS: Screen[] = [
   },
   {
     name: 'search',
-    reach: page => open(page, '/search', page.getByLabel('Search games')),
+    reach: page => openSearch(page),
   },
   {
     name: 'search-results',
     reach: async (page) => {
-      await open(page, '/search', page.getByLabel('Search games'))
+      await openSearch(page)
       await page.getByLabel('Search games').fill('earth')
       await page.getByText('Spirit Island').first().waitFor()
     },
@@ -195,7 +203,7 @@ export const SCREENS: Screen[] = [
   {
     name: 'search-no-match',
     reach: async (page) => {
-      await open(page, '/search', page.getByLabel('Search games'))
+      await openSearch(page)
       await page.getByLabel('Search games').fill('zzzzzz')
       await button(page, 'Clear search').waitFor()
     },
@@ -222,7 +230,7 @@ export const SCREENS: Screen[] = [
       await openNewGame(page)
       await page.getByLabel('Name', { exact: true }).fill('Everdell')
       await page.getByLabel('Difficulty').fill('9')
-      await page.locator('button[type=submit]').click()
+      await submit(page)
       await page.getByText('Enter a number from 1 to 5').waitFor()
     },
   },
@@ -232,7 +240,7 @@ export const SCREENS: Screen[] = [
       await failSaves(page)
       await openNewGame(page)
       await page.getByLabel('Name', { exact: true }).fill('Brass')
-      await page.locator('button[type=submit]').click()
+      await submit(page)
       await page.getByText('Couldn\'t add the Game. Try again.').waitFor()
     },
   },
@@ -259,7 +267,7 @@ export const SCREENS: Screen[] = [
       })
       await openNewGame(page)
       await page.getByLabel('Name', { exact: true }).fill('Brass')
-      await page.locator('button[type=submit]').click()
+      await submit(page)
       await page.getByTestId('game-added').waitFor()
     },
   },
@@ -318,11 +326,11 @@ export const SCREENS: Screen[] = [
       await page.getByText('Couldn\'t save the switch for Jagged Earth. Try again.').first().waitFor()
     },
   },
-  { name: 'rules', reach: openRules },
+  { name: 'rules', reach: openCondensedRules },
   {
     name: 'rules-scrolled',
     reach: async (page) => {
-      await openRules(page)
+      await openCondensedRules(page)
       await page.locator('[data-app-content]').evaluate((content) => {
         content.scrollTop = 900
       })
@@ -355,7 +363,21 @@ export const SCREENS: Screen[] = [
       await page.getByText('Add a heading').first().waitFor()
     },
   },
+  {
+    name: 'section-new-save-failed',
+    reach: async (page) => {
+      await failSaves(page)
+      await openNewSection(page)
+      await heading(page).fill('Battle')
+      await button(page, 'Save').click()
+      await button(page, 'Try again').waitFor()
+    },
+  },
   { name: 'section-edit', reach: openSection },
+  {
+    name: 'section-edit-list',
+    reach: page => open(page, `${GAME}/condensed-rules/7`, page.getByRole('textbox', { name: 'Text' }).getByText('Pay 1 food')),
+  },
   {
     name: 'section-saving',
     reach: async (page) => {
@@ -430,7 +452,7 @@ export const SCREENS: Screen[] = [
     name: 'house-rule-writing',
     reach: async (page) => {
       await openHouseRule(page)
-      await rule(page).click()
+      await houseRuleText(page).click()
       await page.getByRole('toolbar', { name: 'Formatting' }).waitFor()
     },
   },

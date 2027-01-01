@@ -363,7 +363,7 @@ async function proof(name: string | undefined): Promise<void> {
   console.log(`PROOF ${relative(ROOT, run.evidenceDir)}/${name}.{png,aria.yml,api.json}`)
 }
 
-function readRecording(when: string): Recording | undefined {
+function readRecording(when: 'before' | 'after'): Recording | undefined {
   const file = join(STYLES_DIR, `${when}.json`)
   if (existsSync(file))
     return JSON.parse(readFileSync(file, 'utf8'))
@@ -373,18 +373,18 @@ function readRecording(when: string): Recording | undefined {
 
 function printDifferences(before: Recording, after: Recording): number {
   const differences = compareStyles(before, after)
-  const report = differences.map(({ screen, descriptions }) => [screen, ...descriptions].join('\n')).join('\n\n')
+  const report = differences.map(({ screen, details }) => [screen, ...details].join('\n')).join('\n\n')
   const reportFile = join(STYLES_DIR, 'differences.txt')
   writeFileSync(reportFile, `${report}\n`)
 
   const printed = new Set<string>()
-  for (const { screen, descriptions } of differences) {
-    const unseen = descriptions.filter(description => !printed.has(description))
+  for (const { screen, summaries } of differences) {
+    const unseen = summaries.filter(summary => !printed.has(summary))
     const shown = unseen.slice(0, MAX_PRINTED_PER_SCREEN)
-    shown.forEach(description => printed.add(description))
+    shown.forEach(summary => printed.add(summary))
     console.log([`DIFF ${screen}`, ...shown].join('\n'))
-    if (unseen.length < descriptions.length)
-      console.log(`  ${descriptions.length - unseen.length} more, the same as on a screen above`)
+    if (unseen.length < summaries.length)
+      console.log(`  ${summaries.length - unseen.length} more, the same as on a screen above`)
     if (shown.length < unseen.length)
       console.log(`  ${unseen.length - shown.length} more, only in the report`)
   }

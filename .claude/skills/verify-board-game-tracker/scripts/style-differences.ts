@@ -15,14 +15,15 @@ interface Side {
 
 // Elements that changed in the same way, such as everything that a taller header pushes down.
 interface ChangeGroup {
-  elements: string[]
-  changes: Change[]
+  elements: { name: string, boxChanges: Change[] }[]
+  styleChanges: Change[]
 }
 
-// A description for each group, and for each element that was added or removed.
+// The details name every element of a group. The summaries name a few.
 export interface ScreenDifferences {
   screen: string
-  descriptions: string[]
+  summaries: string[]
+  details: string[]
 }
 
 const BOX_PROPERTIES = ['x', 'y', 'width', 'height']
@@ -86,7 +87,7 @@ function lookChanges(before: Side, beforeLook: Look, after: Side, afterLook: Loo
   ]
 }
 
-/** How much two elements look like the same one. 0 when they can't be. */
+/** Text and label weigh most, since a refactor is the least likely to change those. */
 function similarity(before: Side, beforeElement: RecordedElement, after: Side, afterElement: RecordedElement): number {
   if (beforeElement.tag !== afterElement.tag)
     return 0
@@ -129,10 +130,10 @@ function alignElements(before: Side, after: Side): [number | undefined, number |
   const width = after.elements.length + 1
   const scores = new Int32Array((before.elements.length + 1) * width)
   const similarities = new Int32Array(scores.length)
-  for (let b = before.elements.length - 1; b >= 0; b--) {
-    for (let a = after.elements.length - 1; a >= 0; a--) {
-      const at = b * width + a
-      const similar = similarity(before, before.elements[b]!, after, after.elements[a]!)
+  for (let beforeIndex = before.elements.length - 1; beforeIndex >= 0; beforeIndex--) {
+    for (let afterIndex = after.elements.length - 1; afterIndex >= 0; afterIndex--) {
+      const at = beforeIndex * width + afterIndex
+      const similar = similarity(before, before.elements[beforeIndex]!, after, after.elements[afterIndex]!)
       similarities[at] = similar
       let score = Math.max(scores[at + width]!, scores[at + 1]!)
       if (similar > 0)
@@ -142,21 +143,21 @@ function alignElements(before: Side, after: Side): [number | undefined, number |
   }
 
   const pairs: [number | undefined, number | undefined][] = []
-  let b = 0
-  let a = 0
-  while (b < before.elements.length && a < after.elements.length) {
-    const at = b * width + a
+  let beforeIndex = 0
+  let afterIndex = 0
+  while (beforeIndex < before.elements.length && afterIndex < after.elements.length) {
+    const at = beforeIndex * width + afterIndex
     if (similarities[at]! > 0 && scores[at] === scores[at + width + 1]! + similarities[at]!)
-      pairs.push([b++, a++])
+      pairs.push([beforeIndex++, afterIndex++])
     else if (scores[at] === scores[at + width])
-      pairs.push([b++, undefined])
+      pairs.push([beforeIndex++, undefined])
     else
-      pairs.push([undefined, a++])
+      pairs.push([undefined, afterIndex++])
   }
-  while (b < before.elements.length)
-    pairs.push([b++, undefined])
-  while (a < after.elements.length)
-    pairs.push([undefined, a++])
+  while (beforeIndex < before.elements.length)
+    pairs.push([beforeIndex++, undefined])
+  while (afterIndex < after.elements.length)
+    pairs.push([undefined, afterIndex++])
   return pairs
 }
 
@@ -168,13 +169,16 @@ function nameOf({ tag, label, ownText, contentStart }: RecordedElement): string 
   return `${tag}${label} "${shown.slice(0, 40)}"`
 }
 
+function isBoxChange({ property }: Change): boolean {
+  return BOX_PROPERTIES.includes(property)
+}
+
 /** Elements that only moved group by how far. */
-function groupKey(changes: Change[]): string {
-  const styleChanges = changes.filter(({ property }) => !BOX_PROPERTIES.includes(property))
+function groupKey(styleChanges: Change[], boxChanges: Change[]): string {
   if (styleChanges.length > 0)
     return JSON.stringify(styleChanges)
 
-  return changes
+  return boxChanges
     .map(({ property, before, after }) => `${property} ${(Number.parseFloat(after) - Number.parseFloat(before)).toFixed(1)}`)
     .join()
 }
@@ -194,21 +198,40 @@ function shortened(value: string, other: string): string {
   return `${prefix}${value.slice(start, start + MAX_VALUE_LENGTH)}…`
 }
 
-function describeGroup({ elements, changes }: ChangeGroup): string {
-  const named = elements.slice(0, NAMED_PER_GROUP).join(', ')
+function describeChange({ property, before, after }: Change): string {
+  return `    ${property}: ${shortened(before, after)} → ${shortened(after, before)}`
+}
+
+function summaryOf({ elements, styleChanges }: ChangeGroup): string {
+  const names = elements.slice(0, NAMED_PER_GROUP).map(({ name }) => name).join(', ')
   let others = ''
   if (elements.length > NAMED_PER_GROUP)
     others = `, and ${elements.length - NAMED_PER_GROUP} more`
-  const lines = changes.map(({ property, before, after }) =>
-    `    ${property}: ${shortened(before, after)} → ${shortened(after, before)}`)
-  return [`  ${named}${others}`, ...lines].join('\n')
+  const { boxChanges } = elements[0]!
+  const lines = [
+    ...styleChanges,
+    ...boxChanges,
+  ].map(describeChange)
+  if (elements.length > 1 && boxChanges.length > 0)
+    lines.push('    (position and size are those of the first)')
+  return [`  ${names}${others}`, ...lines].join('\n')
 }
 
-function onlyMoved({ changes }: ChangeGroup): boolean {
-  return changes.every(({ property }) => BOX_PROPERTIES.includes(property))
+function detailsOf({ elements, styleChanges }: ChangeGroup): string {
+  const lines = elements.flatMap(({ name, boxChanges }) => [
+    `  ${name}`,
+    ...boxChanges.map(describeChange),
+  ])
+  if (styleChanges.length === 0)
+    return lines.join('\n')
+  return [
+    ...lines,
+    `  changed in ${elements.length} element(s) above:`,
+    ...styleChanges.map(describeChange),
+  ].join('\n')
 }
 
-function differencesOfScreen(beforeRecording: Recording, beforeScreen: RecordedScreen, afterRecording: Recording, afterScreen: RecordedScreen): string[] {
+function differencesOfScreen(beforeRecording: Recording, beforeScreen: RecordedScreen, afterRecording: Recording, afterScreen: RecordedScreen): Omit<ScreenDifferences, 'screen'> {
   const before = { recording: beforeRecording, elements: beforeScreen.elements }
   const after = { recording: afterRecording, elements: afterScreen.elements }
   const groups = new Map<string, ChangeGroup>()
@@ -217,9 +240,11 @@ function differencesOfScreen(beforeRecording: Recording, beforeScreen: RecordedS
   function addToGroup(state: string, element: RecordedElement, changes: Change[]): void {
     if (changes.length === 0)
       return
-    const key = `${state}${groupKey(changes)}`
-    const group = groups.get(key) ?? { elements: [], changes }
-    group.elements.push(`${state}${nameOf(element)}`)
+    const boxChanges = changes.filter(isBoxChange)
+    const styleChanges = changes.filter(change => !isBoxChange(change))
+    const key = `${state}${groupKey(styleChanges, boxChanges)}`
+    const group = groups.get(key) ?? { elements: [], styleChanges }
+    group.elements.push({ name: `${state}${nameOf(element)}`, boxChanges })
     groups.set(key, group)
   }
 
@@ -260,13 +285,23 @@ function differencesOfScreen(beforeRecording: Recording, beforeScreen: RecordedS
     }
   }
 
-  const sorted = [
+  const all = [
     ...groups.values(),
-  ].sort((one, other) => Number(onlyMoved(one)) - Number(onlyMoved(other)))
-  return [
-    ...cameOrWent,
-    ...sorted.map(describeGroup),
   ]
+  const sorted = [
+    ...all.filter(({ styleChanges }) => styleChanges.length > 0),
+    ...all.filter(({ styleChanges }) => styleChanges.length === 0),
+  ]
+  return {
+    summaries: [
+      ...cameOrWent,
+      ...sorted.map(summaryOf),
+    ],
+    details: [
+      ...cameOrWent,
+      ...sorted.map(detailsOf),
+    ],
+  }
 }
 
 export interface FailedScreen {
@@ -298,9 +333,9 @@ export function compareStyles(before: Recording, after: Recording): ScreenDiffer
     if (!afterScreen || 'failed' in beforeScreen || 'failed' in afterScreen)
       return []
 
-    const descriptions = differencesOfScreen(before, beforeScreen, after, afterScreen)
-    if (descriptions.length === 0)
+    const differences = differencesOfScreen(before, beforeScreen, after, afterScreen)
+    if (differences.summaries.length === 0)
       return []
-    return { screen, descriptions }
+    return { screen, ...differences }
   })
 }
