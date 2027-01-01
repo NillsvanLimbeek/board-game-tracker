@@ -18,6 +18,7 @@ interface Props {
   textPlaceholder: string
   textClass: string
   autofocusText?: boolean
+  otherFieldFocused?: boolean
 }
 
 const props = defineProps<Props>()
@@ -68,6 +69,8 @@ const keyboardOpen = computed(() => keyboardHeight.value > 0)
 const textIsFocused = ref(false)
 // The keyboard leaves little room, so what's around the text takes less while you write.
 const writing = computed(() => textIsFocused.value && keyboardOpen.value)
+// Going by the text instead would hide the toolbar between "Hide keyboard" and the keyboard closing.
+const toolbarHidden = computed(() => props.otherFieldFocused && keyboardOpen.value)
 
 const header = useTemplateRef('header')
 const footer = useTemplateRef('footer')
@@ -88,6 +91,14 @@ watch(keyboardHeight, () => {
   if (textIsFocused.value)
     textField.value?.scrollToCaret()
 }, { flush: 'post' })
+
+watch(toolbarHidden, () => {
+  // A tap on the text moves the focus first, and the caret only after that.
+  requestAnimationFrame(() => {
+    if (textIsFocused.value)
+      textField.value?.scrollToCaret()
+  })
+})
 
 function leave(): void {
   allowLeaving()
@@ -172,6 +183,7 @@ async function onSubmit({ data }: FormSubmitEvent<InferOutput<S>>): Promise<void
     </div>
 
     <div
+      v-show="!toolbarHidden"
       ref="footer"
       data-bottom-bar
       class="sticky px-4 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))]"
