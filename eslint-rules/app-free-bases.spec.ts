@@ -21,11 +21,13 @@ testRule('app-free-bases', appFreeBases, {
       importing('./helper'),
       rendering('<div><slot /></div>'),
       rendering('<BaseNotice /><UButton :to="to" /><Transition><p /></Transition>'),
+      rendering('<base-notice /><u-button />'),
       rendering('<Teleport to="body" />'),
       rendering('<UButton to="https://example.com" />'),
     ],
     reported: [
       inBaseCard(`<script setup lang="ts">import type { Game } from 'contracts'</script>`),
+      inBaseCard(`<script setup lang="ts">defineProps<{ game: import('contracts').Game }>()</script>`),
       inBaseCard(`<script setup lang="ts">const games = import('@/api/games')</script>`),
       importing('vue-router'),
       importing('@tanstack/vue-query'),
@@ -38,6 +40,7 @@ testRule('app-free-bases', appFreeBases, {
       importing('@/lib/utils/search'),
       importing('@/lib/utils/expansions'),
       rendering('<GameCoin />'),
+      rendering('<game-coin />'),
       rendering('<RouterLink :to="to" />'),
       rendering('<UButton to="/" />'),
       // eslint-disable-next-line no-template-curly-in-string -- the template of the sample fills it in
