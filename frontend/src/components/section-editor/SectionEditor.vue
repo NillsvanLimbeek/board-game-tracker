@@ -60,12 +60,11 @@ async function save(fields: SectionRequest): Promise<void> {
 
 <template>
   <BaseMarkdownEditor
-    v-model:text="state.text"
+    v-model:state="state"
     :overline="game.name"
     :title="section?.heading ?? 'New section'"
     :schema="SectionRequestSchema"
     :saved="saved"
-    :state="state"
     :save="save"
     text-label="Text"
     text-placeholder="Write the rule as you'd explain it at the table…"
