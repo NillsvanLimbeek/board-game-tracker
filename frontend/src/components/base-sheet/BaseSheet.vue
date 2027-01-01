@@ -42,6 +42,12 @@ function focusSheet(event: Event): void {
     @update:open="(isOpen: boolean) => !isOpen && emit('close')"
   >
     <template
+      v-if="$slots.description"
+      #description
+    >
+      <slot name="description" />
+    </template>
+    <template
       v-if="$slots.default"
       #body
     >

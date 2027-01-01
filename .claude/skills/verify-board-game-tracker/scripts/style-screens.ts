@@ -496,6 +496,15 @@ export const SCREENS: Screen[] = [
     reach: page => open(page, `${EMPTY_GAME}/condensed-rules/arrange`, page.getByText('No sections yet')),
   },
   {
+    name: 'arrange-leave',
+    reach: async (page) => {
+      await openArranging(page)
+      await button(page, 'Move Setup').press('ArrowDown')
+      await button(page, 'Cancel').click()
+      await page.getByRole('dialog', { name: 'Leave without saving?' }).waitFor()
+    },
+  },
+  {
     name: 'house-rules',
     reach: page => open(page, `${GAME}/house-rules`, page.getByTestId('house-rule-text')),
   },
@@ -526,6 +535,15 @@ export const SCREENS: Screen[] = [
       await openHouseRule(page)
       await houseRuleText(page).click()
       await page.getByRole('toolbar', { name: 'Formatting' }).waitFor()
+    },
+  },
+  {
+    name: 'house-rule-leave',
+    reach: async (page) => {
+      await openHouseRule(page)
+      await houseRuleText(page).fill('No snacks.')
+      await button(page, 'Cancel').click()
+      await page.getByRole('dialog', { name: 'Leave without saving?' }).waitFor()
     },
   },
   {
