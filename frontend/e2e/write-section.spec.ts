@@ -8,7 +8,7 @@ import { createHouseRule } from './utils/house-rules'
 import { WAYS_TO_CLOSE_SHEET } from './utils/quick-actions'
 import { recordTexts } from './utils/record-texts'
 import { returnToTab } from './utils/return-to-tab'
-import { askToDeleteOpenSection, caretAboveToolbar, closeKeyboard, deleteButton, expansionChip, expansionChoice, failSaving, formattingButton, headingField, hideKeyboardButton, leaveQuestion, nestedListText, openKeyboard, pasteText, saveButton, shownText, textField, typeNestedList } from './utils/section-editor'
+import { askToDeleteOpenSection, caretAboveToolbar, closeKeyboard, deleteButton, expansionChip, expansionChoice, failSaving, formattingButton, headingField, hideKeyboardButton, leaveQuestion, nestedListText, numberedLines, openKeyboard, pasteText, saveButton, shownText, textField, typeNestedList } from './utils/section-editor'
 import { HOUSE_COLOR, pressAndReadBackground, settledBackground, YOURS_COLOR } from './utils/settled-background'
 import { expect, test } from './utils/test'
 import { toasts } from './utils/toasts'
@@ -997,7 +997,7 @@ test('hides the toolbar while the heading of a new Section has the focus by itse
 test('keeps the line you write in view above the toolbar and the keyboard', async ({ page, request }) => {
   await createSection(request, 1, {
     heading: 'Setup',
-    text: Array.from({ length: 30 }, (_, line) => `Line ${line}`).join('\n\n'),
+    text: numberedLines(30),
   })
   await page.goto('/games/1/condensed-rules/1')
   await textField(page).click()
@@ -1018,7 +1018,7 @@ test('keeps the line you write in view above the toolbar and the keyboard', asyn
 test('keeps the line you tap in view when the toolbar comes back over it', async ({ page, request }) => {
   await createSection(request, 1, {
     heading: 'Setup',
-    text: Array.from({ length: 30 }, (_, line) => `Line ${line}`).join('\n\n'),
+    text: numberedLines(30),
   })
   await page.goto('/games/1/condensed-rules/1')
   await headingField(page).fill('')
@@ -1026,7 +1026,7 @@ test('keeps the line you tap in view when the toolbar comes back over it', async
   await expect(formattingButton(page, 'Bold')).toBeHidden()
 
   const textLeft = (await textField(page).boundingBox())!.x
-  await page.mouse.click(textLeft + 40, page.viewportSize()!.height - 300 - 20)
+  await page.touchscreen.tap(textLeft + 40, page.viewportSize()!.height - 300 - 20)
 
   await expect(textField(page)).toBeFocused()
   await expect(formattingButton(page, 'Bold')).toBeVisible()

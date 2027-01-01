@@ -92,12 +92,15 @@ watch(keyboardHeight, () => {
     textField.value?.scrollToCaret()
 }, { flush: 'post' })
 
-watch(toolbarHidden, () => {
-  // A tap on the text moves the focus first, and the caret only after that.
-  requestAnimationFrame(() => {
+watch(toolbarHidden, (hidden) => {
+  if (hidden)
+    return
+
+  // A tap on the text moves the focus first. The editor only knows the new caret after this event.
+  document.addEventListener('selectionchange', () => {
     if (textIsFocused.value)
       textField.value?.scrollToCaret()
-  })
+  }, { once: true })
 })
 
 function leave(): void {
