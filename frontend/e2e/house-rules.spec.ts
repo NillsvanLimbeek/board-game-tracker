@@ -1,11 +1,12 @@
 import { CANCEL_DELETING, confirmDeletingSection } from './utils/arrange-sections'
-import { createSection, orderSections } from './utils/condensed-rules'
-import { createExpansion, expansionSwitch, switchExpansionOff } from './utils/expansions'
+import { changeSection, createSection, orderSections } from './utils/condensed-rules'
+import { createExpansion, deleteExpansion, expansionSwitch, switchExpansionOff } from './utils/expansions'
 import { fontsLoaded } from './utils/fonts'
 import { readGame } from './utils/games'
 import { holdRequests } from './utils/hold-requests'
-import { askToDeleteHouseRule, confirmDeletingHouseRule, createHouseRule, deleteButton, deleteQuestion, failHouseRuleRequests, filledInLine, houseRuleCard, houseRulesCard, houseRuleSwitch, houseRuleSwitchThumb, houseRuleTexts, listedHouseRules, ruleField, sectionChoice, sectionChoiceChip, sectionChoiceScroll, switchHouseRuleOff, writingSummary } from './utils/house-rules'
+import { askToDeleteHouseRule, changeHouseRule, confirmDeletingHouseRule, createHouseRule, deleteButton, deleteQuestion, failHouseRuleRequests, filledInLine, houseRuleCard, houseRulesCard, houseRuleSwitch, houseRuleSwitchThumb, houseRuleTexts, listedHouseRules, ruleField, sectionChoice, sectionChoiceChip, sectionChoiceScroll, switchHouseRuleOff, writingSummary } from './utils/house-rules'
 import { openQuickActions, WAYS_TO_CLOSE_SHEET } from './utils/quick-actions'
+import { returnToTab } from './utils/return-to-tab'
 import { expansionChip, expansionChoice, formattingButton, leaveQuestion, openKeyboard, saveButton, shownText, textField } from './utils/section-editor'
 import { settledBackground, TRANSPARENT, YOURS_COLOR } from './utils/settled-background'
 import { expect, test } from './utils/test'
@@ -820,4 +821,117 @@ test('can still be saved, for the whole game, when its Section was deleted elsew
 
   await expect(houseRuleTexts(page)).toHaveText(['Snacks!'])
   await expect(page.getByRole('heading', { level: 2 })).toHaveText(['Whole game'])
+})
+
+test.describe('when the House rule was changed elsewhere', () => {
+  test('keeps the newer text when only the Expansion was changed', async ({ page, request }) => {
+    const { id: expansionId } = await createExpansion(request, 1, 'Undertow')
+    const houseRule = await createHouseRule(request, 1, { text: 'No snacks.' })
+    await page.goto('/games/1/house-rules/1')
+    await expansionChip(page, 'Undertow').click()
+    await changeHouseRule(request, 1, { ...houseRule, text: 'Only dry snacks.' })
+    await returnToTab(page)
+
+    await expect(ruleField(page)).toHaveText('Only dry snacks.')
+    await expect(expansionChip(page, 'Undertow')).toHaveAttribute('aria-pressed', 'true')
+    await saveButton(page).click()
+
+    await expect(houseRuleTexts(page)).toHaveText(['Only dry snacks.'])
+    expect((await readGame(request, 1))?.houseRules).toEqual([
+      { ...houseRule, text: 'Only dry snacks.', expansionId },
+    ])
+  })
+
+  test('keeps the text you typed, and takes over the newer Section and Expansion', async ({ page, request }) => {
+    const { id: expansionId } = await createExpansion(request, 1, 'Undertow')
+    const setup = await createSection(request, 1, { heading: 'Setup' })
+    const houseRule = await createHouseRule(request, 1, { text: 'No snacks.' })
+    await page.goto('/games/1/house-rules/1')
+    await ruleField(page).click()
+    await ruleField(page).selectText()
+    await page.keyboard.type('Snacks!')
+    await changeHouseRule(request, 1, {
+      ...houseRule,
+      text: 'Only dry snacks.',
+      sectionId: setup.id,
+      expansionId,
+    })
+    await returnToTab(page)
+
+    await expect(sectionChoiceChip(page, 'Setup')).toHaveAttribute('aria-pressed', 'true')
+    await expect(expansionChip(page, 'Undertow')).toHaveAttribute('aria-pressed', 'true')
+    await expect(filledInLine(page)).toBeHidden()
+    await expect(ruleField(page)).toHaveText('Snacks!')
+    await saveButton(page).click()
+
+    await expect(houseRuleTexts(page)).toHaveText(['Snacks!'])
+    expect((await readGame(request, 1))?.houseRules).toEqual([
+      {
+        ...houseRule,
+        text: 'Snacks!',
+        sectionId: setup.id,
+        expansionId,
+      },
+    ])
+  })
+
+  test('doesn\'t ask before leaving when nothing was changed here', async ({ page, request }) => {
+    const houseRule = await createHouseRule(request, 1, { text: 'No snacks.' })
+    await page.goto('/games/1/house-rules')
+    await houseRuleCard(page, 'No snacks.').click()
+    await expect(ruleField(page)).toHaveText('No snacks.')
+    await changeHouseRule(request, 1, { ...houseRule, text: 'Only dry snacks.' })
+    await returnToTab(page)
+    await expect(ruleField(page)).toHaveText('Only dry snacks.')
+
+    await page.getByRole('button', { name: 'Cancel' }).click()
+
+    await expect(page).toHaveURL('/games/1/house-rules')
+  })
+
+  test('doesn\'t ask before leaving when its Section and Expansion were deleted', async ({ page, request }) => {
+    const { id: expansionId } = await createExpansion(request, 1, 'Undertow')
+    await createExpansion(request, 1, '40 Days in Daelore')
+    const reef = await createSection(request, 1, { heading: 'Reef encounters', expansionId })
+    await createSection(request, 1, { heading: 'Setup' })
+    await createHouseRule(request, 1, { text: 'No snacks.', sectionId: reef.id, expansionId })
+    await page.goto('/games/1/house-rules/1')
+    await expect(expansionChip(page, 'Undertow')).toHaveAttribute('aria-pressed', 'true')
+    await deleteExpansion(request, 1, expansionId)
+    await returnToTab(page)
+    await expect(sectionChoiceChip(page, 'Whole game')).toHaveAttribute('aria-pressed', 'true')
+    await expect(expansionChip(page, 'Base game')).toHaveAttribute('aria-pressed', 'true')
+
+    await page.getByRole('button', { name: 'Cancel' }).click()
+
+    await expect(page).toHaveURL('/games/1/house-rules')
+  })
+
+  test('stays open with your text when it was deleted', async ({ page, request }) => {
+    await createHouseRule(request, 1, { text: 'No snacks.' })
+    await page.goto('/games/1/house-rules/1')
+    await ruleField(page).click()
+    await ruleField(page).selectText()
+    await page.keyboard.type('Snacks!')
+    await request.delete('/api/games/1/house-rules/1')
+    await returnToTab(page)
+
+    await saveButton(page).click()
+
+    await expect(page.getByRole('alert')).toContainText('Couldn\'t save. Your text is still here.')
+    await expect(ruleField(page)).toHaveText('Snacks!')
+  })
+})
+
+test('keeps filling in the Expansion of the chosen Section when that changes elsewhere', async ({ page, request }) => {
+  const { id: expansionId } = await createExpansion(request, 1, 'Undertow')
+  const reef = await createSection(request, 1, { heading: 'Reef encounters' })
+  await page.goto('/games/1/house-rules/new')
+  await sectionChoiceChip(page, 'Reef encounters').click()
+  await expect(expansionChip(page, 'Base game')).toHaveAttribute('aria-pressed', 'true')
+  await changeSection(request, 1, { ...reef, expansionId })
+  await returnToTab(page)
+
+  await expect(expansionChip(page, 'Undertow')).toHaveAttribute('aria-pressed', 'true')
+  await expect(filledInLine(page)).toBeVisible()
 })

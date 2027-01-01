@@ -2,11 +2,12 @@
 import type { FormErrorEvent } from '@nuxt/ui'
 import type { Game, HouseRule, HouseRuleRequest } from 'contracts'
 import { HouseRuleRequestSchema } from 'contracts'
-import { computed, reactive, ref, useTemplateRef, watch } from 'vue'
+import { computed, ref, useTemplateRef, watch } from 'vue'
 import { useCreateHouseRuleMutation, useDeleteHouseRuleMutation, useUpdateHouseRuleMutation } from '@/api/house-rules'
+import { useEditorFields } from '@/composables/use-editor-fields'
 import { WHOLE_GAME_LABEL } from '@/lib/constants/house-rules'
 import { expansionOf } from '@/lib/utils/expansions'
-import { expansionsHiding } from '@/lib/utils/house-rules'
+import { expansionsHiding, sectionOf } from '@/lib/utils/house-rules'
 import { hideKeyboard } from '@/lib/utils/keyboard'
 
 interface Props {
@@ -24,32 +25,29 @@ const { mutateAsync: createHouseRule } = useCreateHouseRuleMutation()
 const { mutateAsync: updateHouseRule } = useUpdateHouseRuleMutation()
 const { mutateAsync: deleteHouseRule } = useDeleteHouseRuleMutation()
 
-const saved: HouseRuleRequest = {
-  text: props.houseRule?.text ?? '',
-  sectionId: props.houseRule?.sectionId ?? null,
-  expansionId: props.houseRule?.expansionId ?? null,
+function newestFields(): HouseRuleRequest {
+  return {
+    text: props.houseRule?.text ?? '',
+    sectionId: sectionOf(props.game, props.houseRule)?.id ?? null,
+    expansionId: expansionOf(props.game, props.houseRule)?.id ?? null,
+  }
 }
-const state = reactive<HouseRuleRequest>({ ...saved })
+
+const { saved, state, followNewest } = useEditorFields(newestFields())
 
 const expansionChosenByHand = ref(false)
 const expansionFilledIn = ref(false)
+const chosenSection = computed(() => sectionOf(props.game, state))
 const chosenExpansion = computed(() => expansionOf(props.game, state))
 const hiddenBy = computed(() => expansionsHiding(props.game, state))
 
-// Its Section or Expansion can be deleted on another device meanwhile. Saving it would keep failing.
-watch(() => props.game.sections, (sections) => {
-  if (sections.some(({ id }) => id === state.sectionId))
-    return
-  if (saved.sectionId === state.sectionId)
-    saved.sectionId = null
-  chooseSection(null)
-})
-watch(() => props.game.expansions, () => {
-  if (state.expansionId === null || chosenExpansion.value)
-    return
-  if (saved.expansionId === state.expansionId)
-    saved.expansionId = null
-  state.expansionId = null
+watch(() => [props.game, props.houseRule], () => {
+  followNewest(newestFields())
+  // Saving it with a deleted Section or Expansion would keep failing.
+  if (expansionFilledIn.value || !chosenSection.value)
+    chooseSection(chosenSection.value?.id ?? null)
+  if (!chosenExpansion.value)
+    state.expansionId = null
 })
 
 function chooseExpansion(): void {
@@ -62,13 +60,12 @@ function chooseSection(sectionId: HouseRule['sectionId']): void {
   if (expansionChosenByHand.value)
     return
 
-  const section = props.game.sections.find(({ id }) => id === sectionId)
-  if (section)
-    state.expansionId = section.expansionId
+  if (chosenSection.value)
+    state.expansionId = chosenSection.value.expansionId
   // A saved House rule can be about the whole game and still have an Expansion.
   else if (expansionFilledIn.value)
     state.expansionId = null
-  expansionFilledIn.value = section !== undefined
+  expansionFilledIn.value = chosenSection.value !== undefined
 }
 
 const editor = useTemplateRef('editor')
@@ -86,8 +83,7 @@ function showMissingText({ errors }: FormErrorEvent): void {
   editor.value?.focusText()
 }
 
-const chosenName = computed(() =>
-  props.game.sections.find(({ id }) => id === state.sectionId)?.heading ?? WHOLE_GAME_LABEL)
+const chosenName = computed(() => chosenSection.value?.heading ?? WHOLE_GAME_LABEL)
 
 async function save(fields: HouseRuleRequest): Promise<void> {
   if (props.houseRule)
