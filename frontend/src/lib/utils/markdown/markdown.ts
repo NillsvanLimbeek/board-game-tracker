@@ -16,7 +16,12 @@ export function renderMarkdown(text: string): string {
   return markdown.render(text)
 }
 
-/** `renderMarkdown` turns the result back into the same text (ADR 0013). */
+export function renderEditorHtml(text: string): string {
+  // The editor moves a list out of an item that doesn't start with a paragraph.
+  return renderMarkdown(text).replace(/<li>(?=\s*<[ou]l)/g, '<li><p></p>')
+}
+
+/** `renderEditorHtml` and `renderMarkdown` turn the result back into the same text (ADR 0013). */
 export function toMarkdown(html: string): string {
   return blocksToMarkdown(new DOMParser().parseFromString(html, 'text/html').body)
 }

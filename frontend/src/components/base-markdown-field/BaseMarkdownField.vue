@@ -5,7 +5,7 @@ import { Italic } from '@tiptap/extension-italic'
 import { BulletList, ListItem, ListKeymap, OrderedList } from '@tiptap/extension-list'
 import { computed, useId, useTemplateRef, watch } from 'vue'
 import { MARKDOWN_TEXT_CLASSES, MUTED_ITALICS_CLASS } from '@/lib/constants/markdown'
-import { renderMarkdown, toMarkdown } from '@/lib/utils/markdown'
+import { renderEditorHtml, toMarkdown } from '@/lib/utils/markdown'
 
 interface Props {
   label: string
@@ -37,7 +37,7 @@ const extensionsWithTypingShortcuts = [
   BulletList,
   OrderedList,
 ]
-const initialHtml = renderMarkdown(markdown.value)
+const initialHtml = renderEditorHtml(markdown.value)
 
 const field = useTemplateRef('field')
 
@@ -50,7 +50,7 @@ watch(markdown, (newMarkdown) => {
     // Undo would otherwise bring back the text from before it changed elsewhere.
     .setMeta('addToHistory', false)
     // An update would rewrite the Markdown, which would then count as typed.
-    .setContent(renderMarkdown(newMarkdown), { emitUpdate: false })
+    .setContent(renderEditorHtml(newMarkdown), { emitUpdate: false })
     .setTextSelection(editor.state.selection.from)
     .run()
 })
