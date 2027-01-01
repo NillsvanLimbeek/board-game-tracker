@@ -2,7 +2,7 @@ import type { Expansion, Game, HouseRule, Section } from 'contracts'
 import type { HouseRuleGroup } from '@/lib/types/house-rules'
 import { WHOLE_GAME_LABEL } from '@/lib/constants/house-rules'
 import { countLabel } from './counts'
-import { offExpansions } from './expansions'
+import { expansionOf, offExpansions } from './expansions'
 
 export function houseRuleCountLabel(game: Game): string {
   return countLabel(game.houseRules.length, 'rule')
@@ -15,6 +15,14 @@ export function sectionOf({ sections }: Pick<Game, 'sections'>, houseRule: Pick<
 export function expansionsHiding(game: Game, houseRule: Pick<HouseRule, 'sectionId' | 'expansionId'>): Expansion[] {
   const itsSection = game.sections.filter(({ id }) => id === houseRule.sectionId)
   return offExpansions(game, [houseRule, ...itsSection])
+}
+
+export function expansionToLabel(game: Game, houseRule: HouseRule): Expansion | undefined {
+  const expansion = expansionOf(game, houseRule)
+  if (expansion?.id === sectionOf(game, houseRule)?.expansionId)
+    return undefined
+
+  return expansion
 }
 
 export function houseRulesOfSection({ houseRules }: Pick<Game, 'houseRules'>, sectionId: HouseRule['sectionId']): HouseRule[] {

@@ -1,9 +1,11 @@
 <script setup lang="ts">
-import type { HouseRule } from 'contracts'
+import type { Game, HouseRule } from 'contracts'
 import { computed, useId } from 'vue'
 import { HOUSE_RULE_LOOK_CLASSES, WHOLE_GAME_LABEL } from '@/lib/constants/house-rules'
+import { expansionToLabel } from '@/lib/utils/house-rules'
 
 interface Props {
+  game: Game
   houseRules: HouseRule[]
   kind: 'block' | 'sticker'
 }
@@ -45,11 +47,11 @@ const titleId = useId()
       >{{ title }}</span>
     </p>
     <div class="divide-y divide-house/20">
-      <BaseMarkdownText
+      <HouseRuleNoteItem
         v-for="houseRule in houseRules"
         :key="houseRule.id"
-        data-testid="house-rule-text"
-        :markdown="houseRule.text"
+        :house-rule="houseRule"
+        :expansion="expansionToLabel(game, houseRule)"
         class="py-2.5 first:pt-0 last:pb-0"
       />
     </div>

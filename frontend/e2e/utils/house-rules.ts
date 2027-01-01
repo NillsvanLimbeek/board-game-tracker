@@ -64,6 +64,10 @@ export function houseRulesUnder(page: Page, heading: string): Locator {
     .getByTestId('house-rule-text')
 }
 
+export function notedHouseRule(page: Page, text: string): Locator {
+  return page.getByRole('note').getByTestId('house-rule').filter({ hasText: text })
+}
+
 export function houseRuleSwitch(page: Page, text: string): Locator {
   return page.getByRole('switch', { name: text, exact: true })
 }

@@ -3,7 +3,7 @@ import { EXPANSION_LOOK_CLASSES } from '@/lib/constants/expansions'
 
 interface Props {
   label: string
-  kind: 'status' | 'tag' | 'expansion'
+  kind: 'status' | 'tag' | 'expansion' | 'expansion-solid'
 }
 
 defineProps<Props>()
@@ -17,6 +17,7 @@ defineProps<Props>()
       'bg-game text-bg': kind === 'status',
       'bg-text/15 text-text': kind === 'tag',
       [EXPANSION_LOOK_CLASSES]: kind === 'expansion',
+      'bg-expansion text-text': kind === 'expansion-solid',
     }"
   >{{ label }}</span>
 </template>
