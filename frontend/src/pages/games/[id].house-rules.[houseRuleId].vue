@@ -1,23 +1,22 @@
 <script setup lang="ts">
 import { useRoute } from 'vue-router'
 import { useBack } from '@/composables/use-back'
-import { useFirstDefined } from '@/composables/use-first-defined'
 import { useGame } from '@/composables/use-game'
+import { useLastDefined } from '@/composables/use-last-defined'
 
 const route = useRoute('/games/[id].house-rules.[houseRuleId]')
 const { game, mayStillLoad, loadFailed, retry } = useGame(() => String(route.params.id))
-const opened = useFirstDefined(() => {
-  const houseRule = game.value?.houseRules.find(({ id }) => String(id) === route.params.houseRuleId)
-  return game.value && houseRule && { game: game.value, houseRule }
-})
+const lastKnownGame = useLastDefined(() => game.value)
+const lastKnownHouseRule = useLastDefined(() =>
+  game.value?.houseRules.find(({ id }) => String(id) === route.params.houseRuleId))
 const backToList = useBack(() => `/games/${route.params.id}/house-rules`)
 </script>
 
 <template>
   <HouseRuleEditor
-    v-if="opened"
-    :game="game ?? opened.game"
-    :house-rule="opened.houseRule"
+    v-if="lastKnownGame && lastKnownHouseRule"
+    :game="lastKnownGame"
+    :house-rule="lastKnownHouseRule"
     @close="backToList"
   />
   <GameFormSkeleton v-else-if="mayStillLoad" />

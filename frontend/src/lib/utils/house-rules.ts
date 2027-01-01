@@ -1,4 +1,4 @@
-import type { Expansion, Game, HouseRule } from 'contracts'
+import type { Expansion, Game, HouseRule, Section } from 'contracts'
 import type { HouseRuleGroup } from '@/lib/types/house-rules'
 import { WHOLE_GAME_LABEL } from '@/lib/constants/house-rules'
 import { countLabel } from './counts'
@@ -6,6 +6,10 @@ import { offExpansions } from './expansions'
 
 export function houseRuleCountLabel(game: Game): string {
   return countLabel(game.houseRules.length, 'rule')
+}
+
+export function sectionOf({ sections }: Pick<Game, 'sections'>, houseRule: Pick<HouseRule, 'sectionId'> | undefined): Section | undefined {
+  return sections.find(({ id }) => id === houseRule?.sectionId)
 }
 
 export function expansionsHiding(game: Game, houseRule: Pick<HouseRule, 'sectionId' | 'expansionId'>): Expansion[] {
