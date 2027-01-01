@@ -167,7 +167,7 @@ watch(() => sections.value.length === 0 && !deleteSheetIsInUrl.value, (nothingLe
       <div class="sticky top-0 z-10 bg-bg">
         <BaseFormHeader
           :overline="game.name"
-          title="Arrange sections"
+          title="Arrange"
           submit-label="Done"
           :saving="saving"
           @cancel="emit('close')"
