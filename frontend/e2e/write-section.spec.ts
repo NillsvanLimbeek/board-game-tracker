@@ -1,6 +1,7 @@
-import { arrangedHeadings, CANCEL_DELETING, confirmDeletingSection, deleteQuestion, editButton } from './utils/arrange-sections'
-import { changeSection, createSection, expansionLabels, scrollToSection, sectionChips, startCondensedRules } from './utils/condensed-rules'
+import { arrangedHeadings, CANCEL_DELETING, confirmDeletingSection, deleteQuestion, editButton, numberedHeadings } from './utils/arrange-sections'
+import { changeSection, createSection, expansionLabels, expectHeaderButtonsInsideMargins, scrollToSection, sectionChips, startCondensedRules } from './utils/condensed-rules'
 import { createExpansion, deleteExpansion, switchExpansionOff, switchExpansionOn } from './utils/expansions'
+import { fontsLoaded } from './utils/fonts'
 import { readGame } from './utils/games'
 import { holdRequests } from './utils/hold-requests'
 import { createHouseRule } from './utils/house-rules'
@@ -68,6 +69,34 @@ test.describe('adding a Section', () => {
     await addButton.click()
     await expect(page).toHaveURL('/games/1/condensed-rules/new')
   })
+
+  test('keeps the buttons of the header inside the margins on a phone 320 px wide', async ({ page, request }) => {
+    await page.setViewportSize({ width: 320, height: 800 })
+    await startCondensedRules(request, 1, numberedHeadings(10))
+    await page.goto('/games/1/condensed-rules')
+    const addButton = page.getByRole('link', { name: 'Add section' })
+    await expect(addButton).toHaveText('Add', { useInnerText: true })
+    await fontsLoaded(page)
+    await expectHeaderButtonsInsideMargins(page)
+
+    await scrollToSection(page, 'Section 6')
+
+    await expect(page.getByTestId('compact-title')).toBeVisible()
+    await expect(addButton).toHaveText('Add', { useInnerText: true })
+    await expectHeaderButtonsInsideMargins(page)
+  })
+
+  for (const width of [344, 390, 412]) {
+    test(`keeps the full label of the button on a phone ${width} px wide`, async ({ page, request }) => {
+      await page.setViewportSize({ width, height: 800 })
+      await startCondensedRules(request, 1, ['Setup'])
+      await page.goto('/games/1/condensed-rules')
+
+      await expect(page.getByRole('link', { name: 'Add section' })).toHaveText('Add section', { useInnerText: true })
+      await fontsLoaded(page)
+      await expectHeaderButtonsInsideMargins(page)
+    })
+  }
 
   test('needs a heading', async ({ page, request }) => {
     await page.goto('/games/1/condensed-rules/new')

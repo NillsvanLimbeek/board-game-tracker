@@ -47,11 +47,19 @@ const subtitle = computed(() => {
       <BaseCompactButton
         :to="`/games/${game.id}/condensed-rules/new`"
         aria-label="Add section"
-        :label="titleIsHidden ? 'Add' : 'Add section'"
         icon="i-lucide-plus"
         color="game"
         class="ml-auto"
-      />
+      >
+        <span>
+          Add
+          <!-- The width at which the full label fits beside the other buttons. -->
+          <span
+            v-if="!titleIsHidden"
+            class="hidden @min-[18.75rem]:inline"
+          >section</span>
+        </span>
+      </BaseCompactButton>
       <BaseIconButton
         :to="`/games/${game.id}/condensed-rules/arrange`"
         aria-label="Arrange sections"

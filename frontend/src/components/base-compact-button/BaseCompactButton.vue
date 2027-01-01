@@ -16,5 +16,7 @@ defineProps<Props>()
       'bg-stamp hover:bg-stamp/90 active:bg-stamp/90 disabled:bg-stamp aria-disabled:bg-stamp': color === 'stamp',
       'bg-yours hover:bg-house active:bg-house disabled:bg-yours aria-disabled:bg-yours': color === 'yours',
     }"
-  />
+  >
+    <slot />
+  </UButton>
 </template>

@@ -32,7 +32,7 @@ useOnScroll(() => {
 <template>
   <div
     ref="bar"
-    class="sticky top-0 z-10 flex h-rules-bar items-end gap-3 bg-bg px-5 pb-3"
+    class="@container sticky top-0 z-10 flex h-rules-bar items-end gap-3 bg-bg px-5 pb-3"
   >
     <BaseIconButton
       aria-label="Back"

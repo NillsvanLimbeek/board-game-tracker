@@ -1,6 +1,7 @@
 import type { APIRequestContext, APIResponse, Locator, Page } from '@playwright/test'
 import type { Section, SectionRequest } from 'contracts'
 import { expect } from '@playwright/test'
+import { columnBox } from './column'
 
 export async function startCondensedRules(request: APIRequestContext, gameId: number, headings: string[]): Promise<Section[]> {
   const response = await request.post(`/api/games/${gameId}/condensed-rules`, {
@@ -65,4 +66,19 @@ export async function scrollToSection(page: Page, heading: string): Promise<void
       el.scrollTop += distance
     }, distance)
   }
+}
+
+// Mirrors px-5 on the bar in BaseRulesHeader.vue.
+const HEADER_MARGIN = 20
+
+export async function expectHeaderButtonsInsideMargins(page: Page): Promise<void> {
+  const column = await columnBox(page)
+  const backBox = (await page.getByRole('button', { name: 'Back' }).boundingBox())!
+  const addBox = (await page.getByRole('link', { name: 'Add section' }).boundingBox())!
+  const arrangeBox = (await page.getByRole('link', { name: 'Arrange sections' }).boundingBox())!
+
+  expect(backBox.x).toBeGreaterThanOrEqual(column.x + HEADER_MARGIN)
+  expect(addBox.x).toBeGreaterThanOrEqual(backBox.x + backBox.width)
+  expect(arrangeBox.x).toBeGreaterThanOrEqual(addBox.x + addBox.width)
+  expect(arrangeBox.x + arrangeBox.width).toBeLessThanOrEqual(column.x + column.width - HEADER_MARGIN)
 }
