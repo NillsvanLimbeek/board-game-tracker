@@ -56,6 +56,13 @@ async function holdLibrary(page: Page): Promise<void> {
   await page.route('**/api/games', () => {})
 }
 
+async function failLibrary(page: Page): Promise<void> {
+  await page.route('**/api/games', route => route.fulfill({
+    status: 500,
+    json: { error: 'Nope' },
+  }))
+}
+
 async function openLibrary(page: Page): Promise<void> {
   await open(page, '/', page.getByTestId('game-row'))
 }
@@ -137,10 +144,7 @@ export const SCREENS: Screen[] = [
   {
     name: 'library-load-failed',
     reach: async (page) => {
-      await page.route('**/api/games', route => route.fulfill({
-        status: 500,
-        json: { error: 'Nope' },
-      }))
+      await failLibrary(page)
       await open(page, '/', page.getByTestId('library-load-error'))
     },
   },
@@ -275,6 +279,13 @@ export const SCREENS: Screen[] = [
     name: 'game-edit',
     reach: page => open(page, `${GAME}/edit`, page.getByTestId('picked-tag')),
   },
+  {
+    name: 'game-edit-loading',
+    reach: async (page) => {
+      await holdLibrary(page)
+      await open(page, `${GAME}/edit`, page.getByTestId('game-form-skeleton'))
+    },
+  },
   { name: 'game', reach: openGame },
   {
     name: 'game-empty',
@@ -285,6 +296,13 @@ export const SCREENS: Screen[] = [
     reach: async (page) => {
       await holdLibrary(page)
       await open(page, GAME, page.getByTestId('game-header-skeleton'))
+    },
+  },
+  {
+    name: 'game-load-failed',
+    reach: async (page) => {
+      await failLibrary(page)
+      await open(page, GAME, page.getByText('Couldn\'t load this Game'))
     },
   },
   {
@@ -309,6 +327,17 @@ export const SCREENS: Screen[] = [
       await page.getByText('This Game already has this Expansion').waitFor()
     },
   },
+  {
+    name: 'expansion-new-save-failed',
+    reach: async (page) => {
+      await failSaves(page)
+      await openGame(page)
+      await button(page, 'Add expansion').click()
+      await page.getByLabel('Expansion name').fill('Nature Incarnate')
+      await page.getByLabel('Expansion name').press('Enter')
+      await page.getByText('Couldn\'t add the Expansion. Try again.').waitFor()
+    },
+  },
   { name: 'expansion-actions', reach: openExpansionActions },
   {
     name: 'expansion-delete',
@@ -327,6 +356,20 @@ export const SCREENS: Screen[] = [
     },
   },
   { name: 'rules', reach: openCondensedRules },
+  {
+    name: 'rules-loading',
+    reach: async (page) => {
+      await holdLibrary(page)
+      await open(page, `${GAME}/condensed-rules`, page.getByText('Loading the Condensed rules'))
+    },
+  },
+  {
+    name: 'rules-load-failed',
+    reach: async (page) => {
+      await failLibrary(page)
+      await open(page, `${GAME}/condensed-rules`, page.getByText('Couldn\'t load this Game'))
+    },
+  },
   {
     name: 'rules-scrolled',
     reach: async (page) => {
@@ -419,6 +462,24 @@ export const SCREENS: Screen[] = [
     name: 'section-not-found',
     reach: page => open(page, `${GAME}/condensed-rules/999`, page.getByText('Section not found')),
   },
+  {
+    name: 'section-loading',
+    reach: async (page) => {
+      await holdLibrary(page)
+      await open(page, `${GAME}/condensed-rules/1`, page.getByTestId('game-form-skeleton'))
+    },
+  },
+  {
+    name: 'section-load-failed',
+    reach: async (page) => {
+      await failLibrary(page)
+      await open(page, `${GAME}/condensed-rules/1`, page.getByText('Couldn\'t load this Game'))
+    },
+  },
+  {
+    name: 'section-game-not-found',
+    reach: page => open(page, '/games/999/condensed-rules/1', page.getByText('Game not found')),
+  },
   { name: 'arrange', reach: openArranging },
   {
     name: 'arrange-save-failed',
@@ -431,8 +492,19 @@ export const SCREENS: Screen[] = [
     },
   },
   {
+    name: 'arrange-empty',
+    reach: page => open(page, `${EMPTY_GAME}/condensed-rules/arrange`, page.getByText('No sections yet')),
+  },
+  {
     name: 'house-rules',
     reach: page => open(page, `${GAME}/house-rules`, page.getByTestId('house-rule-text')),
+  },
+  {
+    name: 'house-rules-loading',
+    reach: async (page) => {
+      await holdLibrary(page)
+      await open(page, `${GAME}/house-rules`, page.getByText('Loading the House rules'))
+    },
   },
   {
     name: 'house-rules-empty',
@@ -463,5 +535,9 @@ export const SCREENS: Screen[] = [
       await button(page, 'Delete house rule').click()
       await page.getByRole('dialog', { name: 'Delete this house rule?' }).waitFor()
     },
+  },
+  {
+    name: 'house-rule-not-found',
+    reach: page => open(page, `${GAME}/house-rules/999`, page.getByText('House rule not found')),
   },
 ]
