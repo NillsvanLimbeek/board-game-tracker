@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import type { Game, Section, SectionRequest } from 'contracts'
 import { SectionRequestSchema } from 'contracts'
-import { computed, reactive, useTemplateRef } from 'vue'
+import { computed, useTemplateRef, watch } from 'vue'
 import { useCreateSectionMutation, useDeleteSectionMutation, useUpdateSectionMutation } from '@/api/condensed-rules'
+import { useEditorFields } from '@/composables/use-editor-fields'
 import { deleteSectionWarning } from '@/lib/utils/delete-warnings'
 import { expansionOf, offExpansions } from '@/lib/utils/expansions'
 
@@ -21,16 +22,15 @@ const { mutateAsync: createSection } = useCreateSectionMutation()
 const { mutateAsync: updateSection } = useUpdateSectionMutation()
 const { mutateAsync: deleteSection } = useDeleteSectionMutation()
 
-// Only for the Expansions, whose choices and "is off" line follow the current Game from #96 on:
-// until then, a deleted one would stay chosen while missing from the choices.
-const openedGame = props.game
-
-const saved: SectionRequest = {
-  heading: props.section?.heading ?? '',
-  text: props.section?.text ?? '',
-  expansionId: props.section?.expansionId ?? null,
+function newestFields(): SectionRequest {
+  return {
+    heading: props.section?.heading ?? '',
+    text: props.section?.text ?? '',
+    expansionId: expansionOf(props.game, props.section)?.id ?? null,
+  }
 }
-const state = reactive<SectionRequest>({ ...saved })
+
+const { saved, state, followNewest } = useEditorFields(newestFields())
 
 const currentHeading = computed(() => state.heading.trim() || saved.heading)
 
@@ -40,8 +40,15 @@ function headingIsCompact(writing: boolean): boolean {
   return writing && state.heading.trim() !== ''
 }
 
-const chosenExpansion = computed(() => expansionOf(openedGame, state))
-const hiddenBy = computed(() => offExpansions(openedGame, [state]))
+const chosenExpansion = computed(() => expansionOf(props.game, state))
+const hiddenBy = computed(() => offExpansions(props.game, [state]))
+
+watch(() => [props.game, props.section], () => {
+  followNewest(newestFields())
+  // Saving it with a deleted Expansion would keep failing.
+  if (!chosenExpansion.value)
+    state.expansionId = null
+})
 
 async function save(fields: SectionRequest): Promise<void> {
   if (props.section)
@@ -84,10 +91,10 @@ async function save(fields: SectionRequest): Promise<void> {
         :autofocus="!section"
       />
       <ExpansionField
-        v-if="openedGame.expansions.length > 0"
+        v-if="game.expansions.length > 0"
         v-show="!headingIsCompact(writing)"
         v-model="state.expansionId"
-        :expansions="openedGame.expansions"
+        :expansions="game.expansions"
         hidden-item="section"
         :hidden-by="hiddenBy"
       />

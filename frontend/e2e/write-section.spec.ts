@@ -1,6 +1,6 @@
 import { arrangedHeadings, CANCEL_DELETING, confirmDeletingSection, deleteQuestion, editButton } from './utils/arrange-sections'
-import { createSection, expansionLabels, scrollToSection, sectionChips, startCondensedRules } from './utils/condensed-rules'
-import { createExpansion } from './utils/expansions'
+import { changeSection, createSection, expansionLabels, scrollToSection, sectionChips, startCondensedRules } from './utils/condensed-rules'
+import { createExpansion, deleteExpansion, switchExpansionOff, switchExpansionOn } from './utils/expansions'
 import { readGame } from './utils/games'
 import { holdRequests } from './utils/hold-requests'
 import { createHouseRule } from './utils/house-rules'
@@ -309,6 +309,184 @@ test.describe('when saving fails', () => {
     await expect(page.getByRole('alert')).toContainText('Couldn\'t save.')
     await refetched
     await expect(textField(page)).toHaveText('Deal 5 bird cards.')
+  })
+})
+
+test.describe('when the Section was changed elsewhere', () => {
+  test('keeps the newer text when only the heading was changed', async ({ page, request }) => {
+    const setup = await createSection(request, 1, { heading: 'Setup', text: 'Deal 5 bird cards.' })
+    await page.goto('/games/1/condensed-rules')
+    await page.getByRole('link', { name: 'Edit Setup' }).click()
+    await headingField(page).fill('Getting ready')
+    await changeSection(request, 1, { ...setup, text: 'Deal **6** bird cards.' })
+    await returnToTab(page)
+
+    await expect.poll(() => shownText(textField(page))).toBe('<p>Deal <strong>6</strong> bird cards.</p>')
+    await expect(headingField(page)).toHaveValue('Getting ready')
+    await saveButton(page).click()
+
+    await expect(page.getByTestId('section-text')).toHaveText('Deal 6 bird cards.')
+    expect((await readGame(request, 1))?.sections).toEqual([
+      { ...setup, heading: 'Getting ready', text: 'Deal **6** bird cards.' },
+    ])
+  })
+
+  test('keeps the text you typed, and takes over the newer heading and Expansion', async ({ page, request }) => {
+    const { id: expansionId } = await createExpansion(request, 1, 'Oceania')
+    const setup = await createSection(request, 1, { heading: 'Setup', text: 'Deal 5 bird cards.' })
+    await page.goto('/games/1/condensed-rules/1')
+    await textField(page).click()
+    await textField(page).selectText()
+    await page.keyboard.type('Take food.')
+    await changeSection(request, 1, {
+      ...setup,
+      heading: 'Getting ready',
+      text: 'Deal 6 bird cards.',
+      expansionId,
+    })
+    await returnToTab(page)
+
+    await expect(headingField(page)).toHaveValue('Getting ready')
+    await expect(page.getByRole('heading', { name: 'Getting ready' })).toBeVisible()
+    await expect(expansionChip(page, 'Oceania')).toHaveAttribute('aria-pressed', 'true')
+    await expect(textField(page)).toHaveText('Take food.')
+    await saveButton(page).click()
+
+    await expect(page.getByTestId('section-text')).toHaveText('Take food.')
+    expect((await readGame(request, 1))?.sections).toEqual([
+      {
+        ...setup,
+        heading: 'Getting ready',
+        text: 'Take food.',
+        expansionId,
+      },
+    ])
+  })
+
+  test('doesn\'t ask before leaving when nothing was typed', async ({ page, request }) => {
+    const setup = await createSection(request, 1, { heading: 'Setup', text: 'Deal 5 bird cards.' })
+    await page.goto('/games/1/condensed-rules')
+    await page.getByRole('link', { name: 'Edit Setup' }).click()
+    await expect(textField(page)).toHaveText('Deal 5 bird cards.')
+    // Not as the editor itself would write it.
+    await changeSection(request, 1, { ...setup, heading: 'Getting ready', text: '* Deal 6 bird cards.\n\n\n' })
+    await returnToTab(page)
+    await expect(textField(page)).toHaveText('Deal 6 bird cards.')
+
+    await page.getByRole('button', { name: 'Cancel' }).click()
+
+    await expect(page).toHaveURL('/games/1/condensed-rules')
+  })
+
+  test('undoing what you typed leads back to the newer text', async ({ page, request }) => {
+    const setup = await createSection(request, 1, { heading: 'Setup', text: 'Deal 5 bird cards.' })
+    await page.goto('/games/1/condensed-rules/1')
+    await expect(textField(page)).toHaveText('Deal 5 bird cards.')
+    await changeSection(request, 1, { ...setup, text: 'Deal 6 bird cards.' })
+    await returnToTab(page)
+    await expect(textField(page)).toHaveText('Deal 6 bird cards.')
+    await textField(page).click()
+    await page.keyboard.type('Draw.')
+
+    for (let undos = 0; undos < 3; undos++)
+      await page.keyboard.press('ControlOrMeta+z')
+
+    await expect(textField(page)).toHaveText('Deal 6 bird cards.')
+  })
+
+  test('stays open with your text when it was deleted', async ({ page, request }) => {
+    await createSection(request, 1, { heading: 'Setup', text: 'Deal 5 bird cards.' })
+    await createSection(request, 1, { heading: 'Birds' })
+    await page.goto('/games/1/condensed-rules/1')
+    await headingField(page).fill('Getting ready')
+    await request.delete('/api/games/1/sections/1')
+    await returnToTab(page)
+
+    await saveButton(page).click()
+
+    await expect(page.getByRole('alert')).toContainText('Couldn\'t save. Your text is still here.')
+    await expect(headingField(page)).toHaveValue('Getting ready')
+    await expect(textField(page)).toHaveText('Deal 5 bird cards.')
+  })
+})
+
+test.describe('when an Expansion was changed elsewhere', () => {
+  test('goes back to "Base game" when the chosen one was deleted, and can then be saved', async ({ page, request }) => {
+    const { id } = await createExpansion(request, 1, 'Oceania')
+    await createExpansion(request, 1, 'Asia')
+    await page.goto('/games/1/condensed-rules/new')
+    await headingField(page).fill('Nectar')
+    await textField(page).click()
+    await page.keyboard.type('It\'s wild.')
+    await expansionChip(page, 'Oceania').click()
+    await deleteExpansion(request, 1, id)
+
+    await saveButton(page).click()
+    await expect(page.getByRole('alert')).toContainText('Couldn\'t save.')
+    await expect(expansionChoice(page).getByRole('button')).toHaveText(['Base game', 'Asia'])
+    await expect(expansionChip(page, 'Base game')).toHaveAttribute('aria-pressed', 'true')
+    await expect(headingField(page)).toHaveValue('Nectar')
+    await expect(textField(page)).toHaveText('It\'s wild.')
+    await page.getByRole('button', { name: 'Try again' }).click()
+
+    await expect(page.getByTestId('section-text')).toHaveText('It\'s wild.')
+    expect((await readGame(request, 1))?.sections).toMatchObject([
+      { heading: 'Nectar', text: 'It\'s wild.', expansionId: null },
+    ])
+  })
+
+  test('goes back to "Base game" in an existing Section too', async ({ page, request }) => {
+    const { id } = await createExpansion(request, 1, 'Oceania')
+    await createExpansion(request, 1, 'Asia')
+    await createSection(request, 1, { heading: 'Nectar', text: 'It\'s wild.' })
+    await page.goto('/games/1/condensed-rules/1')
+    await headingField(page).fill('Food')
+    await expansionChip(page, 'Oceania').click()
+    await deleteExpansion(request, 1, id)
+    await returnToTab(page)
+
+    await expect(expansionChoice(page).getByRole('button')).toHaveText(['Base game', 'Asia'])
+    await expect(expansionChip(page, 'Base game')).toHaveAttribute('aria-pressed', 'true')
+    await saveButton(page).click()
+
+    await expect(page).toHaveURL('/games/1/condensed-rules')
+    expect((await readGame(request, 1))?.sections).toMatchObject([
+      { heading: 'Food', text: 'It\'s wild.', expansionId: null },
+    ])
+  })
+
+  test('doesn\'t ask before leaving when the Section\'s own Expansion was deleted', async ({ page, request }) => {
+    const { id: expansionId } = await createExpansion(request, 1, 'Oceania')
+    await createExpansion(request, 1, 'Asia')
+    await createSection(request, 1, { heading: 'Nectar', expansionId })
+    await page.goto('/games/1/condensed-rules/1')
+    await expect(expansionChip(page, 'Oceania')).toHaveAttribute('aria-pressed', 'true')
+    await deleteExpansion(request, 1, expansionId)
+    await returnToTab(page)
+    await expect(expansionChip(page, 'Base game')).toHaveAttribute('aria-pressed', 'true')
+
+    await page.getByRole('button', { name: 'Cancel' }).click()
+
+    await expect(page).toHaveURL('/games/1/condensed-rules')
+  })
+
+  test('says that the Section is hidden while the Expansion is off', async ({ page, request }) => {
+    const { id: expansionId } = await createExpansion(request, 1, 'Oceania')
+    await createSection(request, 1, { heading: 'Nectar', expansionId })
+    await page.goto('/games/1/condensed-rules/1')
+    await headingField(page).fill('Food')
+    await textField(page).click()
+    await page.keyboard.type('It\'s wild.')
+    await switchExpansionOff(request, 1, expansionId)
+    await returnToTab(page)
+    await expect(expansionChoice(page).getByRole('status')).toHaveText('Oceania is off, so this section is hidden for now.')
+
+    await switchExpansionOn(request, 1, expansionId)
+    await returnToTab(page)
+
+    await expect(expansionChoice(page).getByRole('status')).toBeEmpty()
+    await expect(headingField(page)).toHaveValue('Food')
+    await expect(textField(page)).toHaveText('It\'s wild.')
   })
 })
 

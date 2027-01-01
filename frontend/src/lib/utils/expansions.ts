@@ -1,7 +1,7 @@
 import type { Expansion, Game, HouseRule, Section } from 'contracts'
 
-export function expansionOf({ expansions }: Pick<Game, 'expansions'>, { expansionId }: Pick<Section, 'expansionId'>): Expansion | undefined {
-  return expansions.find(({ id }) => id === expansionId)
+export function expansionOf({ expansions }: Pick<Game, 'expansions'>, tagged: Pick<Section, 'expansionId'> | undefined): Expansion | undefined {
+  return expansions.find(({ id }) => id === tagged?.expansionId)
 }
 
 export function sectionsOfExpansion(game: Game, expansionId: number): Section[] {
