@@ -1,12 +1,10 @@
 <script setup lang="ts">
 import type { Game, Section } from 'contracts'
-import { useSortable } from '@vueuse/integrations/useSortable'
-import Sortable from 'sortablejs'
 import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
 import { useDeleteSectionMutation, useOrderSectionsMutation } from '@/api/condensed-rules'
+import { useDragToReorder } from '@/composables/use-drag-to-reorder'
 import { useItemSheet } from '@/composables/use-item-sheet'
 import { useUnsavedChanges } from '@/composables/use-unsaved-changes'
-import { LIFTED_ROW_CLASS } from '@/lib/constants/arrange-sections'
 import { deleteSectionWarning } from '@/lib/utils/delete-warnings'
 import { expansionOf } from '@/lib/utils/expansions'
 import { houseRulesOfSection } from '@/lib/utils/house-rules'
@@ -27,7 +25,6 @@ const { mutateAsync: deleteSection } = useDeleteSectionMutation()
 
 let savedIds = props.game.sections.map(({ id }) => id)
 const sections = ref<Section[]>([...props.game.sections])
-const draggedId = ref<number>()
 const announcement = ref('')
 const saving = ref(false)
 const saveFailed = ref(false)
@@ -47,38 +44,7 @@ function reorder(from: number, to: number): void {
   sections.value.splice(to, 0, ...sections.value.splice(from, 1))
 }
 
-let nodeAfterDragged: Node | null = null
-
-// The lifted row is SortableJS's copy of the row, which Vue doesn't update.
-function showPosition(index: number): void {
-  const position = Sortable.ghost?.querySelector('[data-position]')
-  if (position)
-    position.textContent = `Moving to position ${index + 1}`
-}
-
-useSortable(list, sections, {
-  handle: '[data-handle]',
-  animation: 150,
-  // The browser's own dragging can't style the lifted row, and doesn't work by touch.
-  forceFallback: true,
-  fallbackClass: LIFTED_ROW_CLASS,
-  scrollSensitivity: 80,
-  onStart: ({ item, oldIndex }) => {
-    nodeAfterDragged = item.nextSibling
-    draggedId.value = sections.value[oldIndex!]?.id
-    showPosition(oldIndex!)
-  },
-  onChange: ({ newIndex }) => showPosition(newIndex!),
-  // Not VueUse's own update, which leaves the row where Vue can't track it when it's dropped in its old place.
-  onUpdate: () => {},
-  onEnd: ({ from, item, oldIndex, newIndex }) => {
-    from.insertBefore(item, nodeAfterDragged)
-    reorder(oldIndex!, newIndex!)
-    draggedId.value = undefined
-    // SortableJS swallows the click after a drag. By touch there may not be one, and it would swallow the next tap.
-    document.dispatchEvent(new MouseEvent('click'))
-  },
-})
+const { draggedId } = useDragToReorder({ list, items: sections, reorder })
 
 async function move(section: Section, step: -1 | 1, handle: HTMLElement): Promise<void> {
   const from = sections.value.findIndex(({ id }) => id === section.id)
