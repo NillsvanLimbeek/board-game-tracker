@@ -17,7 +17,7 @@ const emit = defineEmits<{
 }>()
 
 const { mutateAsync } = useDeleteGameMutation()
-const deleteGame = useStayWhileRunning((id: number) => mutateAsync(id))
+const deleteGame = useStayWhileRunning(mutateAsync)
 const router = useRouter()
 
 /** Replaces the open sheet's history entry, so going back from the edit page finds it closed. */
