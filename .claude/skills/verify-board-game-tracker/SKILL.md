@@ -1,6 +1,6 @@
 ---
 name: verify-board-game-tracker
-description: Launch the board-game-tracker web app on its own port and database, drive it in a real browser like a user, and save proof. Use when a change to the frontend, the API or the database schema needs to be shown working in the running app, when asked to verify, try out or screenshot a feature, or to reproduce a bug.
+description: Launch the board-game-tracker web app on its own port and database, drive it in a real browser like a user, and save proof. Use when a change to the frontend, the API or the database schema needs to be shown working in the running app, before and after a refactor that should keep the app looking the same, when asked to verify, try out or screenshot a feature, or to reproduce a bug.
 ---
 
 # Verify board-game-tracker
@@ -13,7 +13,7 @@ The app is a phone-width Vue SPA with a Hono API and a D1 (SQLite) database, all
 verify() { .claude/skills/verify-board-game-tracker/scripts/verify.ts "$@"; }
 ```
 
-A run goes: `launch`, `doctor`, drive a feature from [`features/README.md`](features/README.md), `proof`, `cleanup`.
+A run goes: `launch`, `doctor`, drive a feature from [`features/README.md`](features/README.md), `proof`, `cleanup`. For a refactor that should keep the app looking the same, go by [Compare the look](#compare-the-look) instead.
 
 This doesn't replace the e2e specs (`pnpm test:e2e <spec>`), which guard behaviour in CI.
 
@@ -94,6 +94,25 @@ A proof holds up when:
 - **You looked at it.** Open the screenshot with `Read` before reporting it. The small pill at the bottom centre is Vue DevTools, which only the dev server adds.
 
 Report which feature and entry point you drove, the evidence directory, and anything you couldn't reach.
+
+## Compare the look
+
+For a refactor that should keep the app looking the same:
+
+```sh
+verify launch
+verify styles before   # on the old code
+# …change the code…
+verify styles after    # on the new code; prints what differs per screen
+```
+
+Each takes about 20 seconds. It records the position, size and computed styles of every element on the screens in `scripts/style-screens.ts`, and again with every button hovered and with every button disabled. When the change is already made, commit it, and bring back the old frontend for `before` with `git restore --source=<old commit> --staged --worktree frontend/src`. Afterwards, `git restore --staged --worktree frontend/src` returns to the change.
+
+- Both replace this run's data with the awkward Library. `verify seed` puts the sample Games back.
+- The recordings and a screenshot of each screen stay in `test-results/verify/styles/` through `cleanup`, until the next `before` or `after` replaces them.
+- `after` exits with 1 when a screen differs or failed. The refactor kept the look once it prints `0 screen(s) differ, 0 failed`, or once you can name the reason for each difference that's left.
+- `FAIL <screen>` means that the screen wasn't reached, so nothing is known about its look. Fix its steps in `scripts/style-screens.ts` when the app's texts changed on purpose, and record `before` again.
+- A screen or state that the refactor touches and the list misses needs an entry there first, before recording `before`.
 
 ## Cleanup
 
