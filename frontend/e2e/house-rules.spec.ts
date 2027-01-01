@@ -7,7 +7,7 @@ import { holdRequests } from './utils/hold-requests'
 import { askToDeleteHouseRule, changeHouseRule, confirmDeletingHouseRule, createHouseRule, deleteButton, deleteQuestion, failHouseRuleRequests, filledInLine, houseRuleCard, houseRulesCard, houseRuleSwitch, houseRuleSwitchThumb, houseRuleTexts, listedHouseRules, ruleField, sectionChoice, sectionChoiceChip, sectionChoiceScroll, switchHouseRuleOff, writingSummary } from './utils/house-rules'
 import { openQuickActions, WAYS_TO_CLOSE_SHEET } from './utils/quick-actions'
 import { returnToTab } from './utils/return-to-tab'
-import { expansionChip, expansionChoice, formattingButton, leaveQuestion, openKeyboard, saveButton, shownText, textField } from './utils/section-editor'
+import { expansionChip, expansionChoice, formattingButton, leaveQuestion, nestedListText, openKeyboard, saveButton, shownText, textField, typeNestedList } from './utils/section-editor'
 import { settledBackground, TRANSPARENT, YOURS_COLOR } from './utils/settled-background'
 import { expect, test } from './utils/test'
 import { ERROR_RING, textColors } from './utils/text-colors'
@@ -94,6 +94,31 @@ test('changes a House rule, with bold, italic and lists', async ({ page, request
     { text: '**Loot** *first*\n\n- Reveal it' },
   ])
   expect(await shownText(houseRuleTexts(page))).toBe('<p><strong>Loot</strong> <em>first</em></p><ul><li>Reveal it</li></ul>')
+})
+
+test('keeps a list of 11 levels in a House rule when editing again', async ({ page, request }) => {
+  await page.goto('/games/1/house-rules/new')
+  await ruleField(page).click()
+  await typeNestedList(page, 11)
+  await saveButton(page).click()
+
+  await expect(houseRuleTexts(page)).toContainText('L11')
+  expect((await readGame(request, 1))?.houseRules).toMatchObject([
+    {
+      text: nestedListText(11),
+    },
+  ])
+
+  await page.goto('/games/1/house-rules/1')
+  await ruleField(page).getByText('L11', { exact: true }).click()
+  await page.keyboard.press('End')
+  await page.keyboard.type('!')
+  await saveButton(page).click()
+
+  await expect(houseRuleTexts(page)).toContainText('L11!')
+  expect((await readGame(request, 1))?.houseRules).toMatchObject([
+    { text: `${nestedListText(11)}!` },
+  ])
 })
 
 test('gives a House rule a Section, also a hidden one, then another, then none again', async ({ page, request }) => {

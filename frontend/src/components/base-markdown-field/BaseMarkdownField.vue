@@ -4,7 +4,8 @@ import { Bold } from '@tiptap/extension-bold'
 import { Italic } from '@tiptap/extension-italic'
 import { BulletList, ListItem, ListKeymap, OrderedList } from '@tiptap/extension-list'
 import { computed, useId, useTemplateRef, watch } from 'vue'
-import { MARKDOWN_TEXT_CLASSES, MUTED_ITALICS_CLASS } from '@/lib/constants/markdown'
+import { MARKDOWN_TEXT_CLASSES, MAX_LIST_LEVELS, MUTED_ITALICS_CLASS } from '@/lib/constants/markdown'
+import { listLevels } from '@/lib/utils/list-levels'
 import { renderEditorHtml, toMarkdown } from '@/lib/utils/markdown'
 
 interface Props {
@@ -23,13 +24,23 @@ const markdown = defineModel<string>({ required: true })
 
 const id = useId()
 
+const ListItemWithMaxLevels = ListItem.extend({
+  dispatchTransaction({ transaction, next }) {
+    // Undo and newer data can bring back a saved list that was already deeper.
+    const bringsBackText = transaction.getMeta('history$') || transaction.getMeta('addToHistory') === false
+    const levels = listLevels(transaction.doc)
+    if (bringsBackText || levels <= MAX_LIST_LEVELS || levels <= listLevels(transaction.before))
+      next(transaction)
+  },
+})
+
 // ADR 0013
 const extensions = [
   Bold,
   Italic,
   BulletList,
   OrderedList,
-  ListItem,
+  ListItemWithMaxLevels,
   ListKeymap,
 ]
 // Those of Bold and Italic would take the asterisks out of "2 * 3 * 4".

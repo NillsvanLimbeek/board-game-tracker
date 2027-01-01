@@ -52,6 +52,19 @@ export function shownText(locator: Locator): Promise<string> {
     .replace(/\s*\n\s*/g, ''))
 }
 
+export async function typeNestedList(page: Page, levels: number): Promise<void> {
+  await page.keyboard.type('- L1')
+  for (let level = 2; level <= levels; level++) {
+    await page.keyboard.press('Enter')
+    await page.keyboard.press('Tab')
+    await page.keyboard.type(`L${level}`)
+  }
+}
+
+export function nestedListText(levels: number): string {
+  return Array.from({ length: levels }, (_, index) => `${'  '.repeat(index)}- L${index + 1}`).join('\n\n')
+}
+
 /** The browsers under test don't have an on-screen keyboard. */
 export async function openKeyboard(page: Page, height: number): Promise<void> {
   await page.evaluate((height) => {

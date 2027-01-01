@@ -3,7 +3,8 @@ import MarkdownIt from 'markdown-it'
 import { MARK_DELIMITERS, SEPARATING_LETTER, SEPARATING_PUNCTUATION } from '@/lib/constants/markdown'
 
 // The "zero" preset leaves out everything not enabled here, and escapes HTML in the text.
-const markdown = new MarkdownIt('zero').enable([
+// It also leaves out text nested deeper than 20 levels, where a list in a list counts as two.
+const markdown = new MarkdownIt('zero', { maxNesting: Infinity }).enable([
   'emphasis',
   'entity',
   'escape',
