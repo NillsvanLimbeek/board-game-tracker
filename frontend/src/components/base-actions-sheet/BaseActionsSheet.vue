@@ -1,6 +1,5 @@
 <script setup lang="ts" generic="T extends { id: number, name: string, deleteWarning?: string }">
-import { computed, onScopeDispose, ref, shallowRef, useTemplateRef, watch } from 'vue'
-import { useRouter } from 'vue-router'
+import { computed, ref, shallowRef, useTemplateRef, watch } from 'vue'
 import { MAX_TAP_MOVEMENT_PX } from '@/lib/constants/item-sheet'
 
 // ADR 0010
@@ -55,10 +54,6 @@ const deleteDescription = computed(() => {
 
   return 'This can\'t be undone.'
 })
-
-// Back would close the sheet, which has to wait until the item is deleted.
-const router = useRouter()
-onScopeDispose(router.beforeEach(() => !deleting.value))
 
 // The view that hides may hold the focus: keep it in the sheet.
 const views = useTemplateRef('views')
