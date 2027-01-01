@@ -7,7 +7,7 @@ import { holdRequests } from './utils/hold-requests'
 import { askToDeleteHouseRule, changeHouseRule, confirmDeletingHouseRule, createHouseRule, deleteButton, deleteQuestion, failHouseRuleRequests, filledInLine, houseRuleCard, houseRulesCard, houseRuleSwitch, houseRuleSwitchThumb, houseRuleTexts, listedHouseRules, ruleField, sectionChoice, sectionChoiceChip, sectionChoiceScroll, switchHouseRuleOff, writingSummary } from './utils/house-rules'
 import { openQuickActions, WAYS_TO_CLOSE_SHEET } from './utils/quick-actions'
 import { returnToTab } from './utils/return-to-tab'
-import { expansionChip, expansionChoice, formattingButton, leaveQuestion, nestedListText, openKeyboard, saveButton, shownText, textField, typeNestedList } from './utils/section-editor'
+import { expansionChip, expansionChoice, formattingButton, hideKeyboardButton, leaveQuestion, nestedListText, openKeyboard, saveButton, shownText, textField, typeNestedList } from './utils/section-editor'
 import { settledBackground, TRANSPARENT, YOURS_COLOR } from './utils/settled-background'
 import { expect, test } from './utils/test'
 import { ERROR_RING, textColors } from './utils/text-colors'
@@ -289,7 +289,7 @@ test.describe('while the keyboard is open', () => {
 
     await expect(deleteButton(page)).toBeHidden()
     await expect(writingSummary(page)).toBeHidden()
-    await page.getByRole('button', { name: 'Hide keyboard' }).click()
+    await hideKeyboardButton(page).click()
     await expect(deleteButton(page)).toBeVisible()
   })
 })
