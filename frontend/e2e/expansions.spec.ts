@@ -3,7 +3,7 @@ import { addExpansion, createExpansion, expansionRow, expansionSwitch, failExpan
 import { readGame } from './utils/games'
 import { holdRequests } from './utils/hold-requests'
 import { createHouseRule, houseRulesCard, listedHouseRules, switchHouseRuleOff } from './utils/house-rules'
-import { openQuickActions, quickActionsSheet } from './utils/quick-actions'
+import { goBackTwice, openQuickActions, quickActionsSheet } from './utils/quick-actions'
 import { settledBackground, YOURS_COLOR } from './utils/settled-background'
 import { expect, test } from './utils/test'
 import { toasts } from './utils/toasts'
@@ -314,6 +314,21 @@ test.describe('deleting', () => {
     await expect(quickActionsSheet(page)).toBeHidden()
     await expect(page).toHaveURL('/games/1')
     expect((await readGame(request, 1))?.expansions).toHaveLength(2)
+  })
+
+  test('keeps the question open when going back while it\'s being deleted', async ({ page }) => {
+    const answer = await holdRequests(page, '/api/games/1/expansions/*')
+    await page.getByRole('button', { name: 'Delete expansion' }).click()
+    await page.getByRole('button', { name: 'Delete expansion' }).click()
+    await expect(page.getByRole('button', { name: 'Delete expansion' })).toBeDisabled()
+
+    await goBackTwice(page)
+    await expect(page.getByRole('heading', { name: 'Delete Landmarks?' })).toBeVisible()
+
+    answer()
+    await expect(quickActionsSheet(page)).toBeHidden()
+    await expect(page).toHaveURL('/games/1')
+    await expect(rowNames(page)).toHaveText(['Base game', 'Rivers'])
   })
 
   test('shows an error when deleting fails', async ({ page }) => {

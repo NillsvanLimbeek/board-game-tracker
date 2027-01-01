@@ -72,6 +72,14 @@ export async function waitOutSheetSlide(page: Page): Promise<void> {
   await page.waitForTimeout(700)
 }
 
+// Going back once only takes the sheet's own entry out of the history, which doesn't show while it's deleting.
+export async function goBackTwice(page: Page): Promise<void> {
+  for (let times = 0; times < 2; times++) {
+    await page.evaluate(() => history.back())
+    await waitOutSheetSlide(page)
+  }
+}
+
 export const WAYS_TO_CLOSE_SHEET: [string, (page: Page) => Promise<unknown>][] = [
   [
     'going back',

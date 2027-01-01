@@ -5,7 +5,7 @@ import { fontsLoaded } from './utils/fonts'
 import { readGame } from './utils/games'
 import { holdRequests } from './utils/hold-requests'
 import { createHouseRule } from './utils/house-rules'
-import { WAYS_TO_CLOSE_SHEET } from './utils/quick-actions'
+import { goBackTwice, WAYS_TO_CLOSE_SHEET } from './utils/quick-actions'
 import { recordTexts } from './utils/record-texts'
 import { returnToTab } from './utils/return-to-tab'
 import { askToDeleteOpenSection, caretAboveToolbar, closeKeyboard, deleteButton, expansionChip, expansionChoice, failSaving, formattingButton, headingField, hideKeyboardButton, leaveQuestion, nestedListText, numberedLines, openKeyboard, pasteText, saveButton, shownText, textField, typeNestedList } from './utils/section-editor'
@@ -856,6 +856,22 @@ test.describe('deleting a Section', () => {
     await expect(page).toHaveURL('/games/1/condensed-rules')
 
     expect((await shownTexts()).filter(text => !text.includes('Its 1 house rule isn\'t lost'))).toEqual([])
+  })
+
+  test('keeps the question open when going back while it\'s being deleted', async ({ page }) => {
+    const answer = await holdRequests(page, '/api/games/*/sections/*')
+    await page.getByRole('link', { name: 'Edit Birds' }).click()
+    await askToDeleteOpenSection(page)
+    await confirmDeletingSection(page)
+    await expect(page.getByRole('dialog').getByRole('button', { name: 'Delete section' })).toBeDisabled()
+
+    await goBackTwice(page)
+    await expect(deleteQuestion(page, 'Birds')).toBeVisible()
+
+    answer()
+    await expect(deleteQuestion(page, 'Birds')).toBeHidden()
+    await expect(page).toHaveURL('/games/1/condensed-rules')
+    await expect(sectionChips(page)).toHaveText(['Setup'])
   })
 
   test('shows an error when it fails, until trying again works', async ({ page, request }) => {

@@ -5,7 +5,7 @@ import { createExpansion, expansionSwitch, switchExpansionOff } from './utils/ex
 import { fontsLoaded } from './utils/fonts'
 import { readGame } from './utils/games'
 import { holdRequests } from './utils/hold-requests'
-import { WAYS_TO_CLOSE_SHEET } from './utils/quick-actions'
+import { goBackTwice, WAYS_TO_CLOSE_SHEET } from './utils/quick-actions'
 import { failSaving, headingField, leaveQuestion, saveButton } from './utils/section-editor'
 import { expect, test } from './utils/test'
 
@@ -502,6 +502,21 @@ test.describe('deleting a Section', () => {
 
     await expect(arrangedHeadings(page)).toHaveText(['Setup', 'End'])
     await expect(page.getByRole('alert')).toBeHidden()
+  })
+
+  test('keeps the question open when going back while it\'s being deleted', async ({ page }) => {
+    const answer = await holdRequests(page, '/api/games/*/sections/*')
+    await askToDeleteSection(page, 'Dice')
+    await confirmDeletingSection(page)
+    await expect(page.getByRole('dialog').getByRole('button', { name: 'Delete section' })).toBeDisabled()
+
+    await goBackTwice(page)
+    await expect(deleteQuestion(page, 'Dice')).toBeVisible()
+
+    answer()
+    await expect(deleteQuestion(page, 'Dice')).toBeHidden()
+    await expect(page).toHaveURL('/games/1/condensed-rules/arrange')
+    await expect(arrangedHeadings(page)).toHaveText(['Setup', 'End'])
   })
 
   test('shows an error when it fails, until trying again works', async ({ page, request }) => {

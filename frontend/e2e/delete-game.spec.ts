@@ -1,7 +1,7 @@
 import { columnBox, pageScrollTop } from './utils/column'
 import { failRequests } from './utils/fail-requests'
 import { holdRequests } from './utils/hold-requests'
-import { askToDelete, confirmDelete, holdSheetAtEndOfSlide, openQuickActions, quickActionsSheet, sheetLayout, swipeSheetDown, swipeSheetDownByButton, tapOutsideSheet, waitOutSheetSlide, WAYS_TO_CLOSE_SHEET } from './utils/quick-actions'
+import { askToDelete, confirmDelete, goBackTwice, holdSheetAtEndOfSlide, openQuickActions, quickActionsSheet, sheetLayout, swipeSheetDown, swipeSheetDownByButton, tapOutsideSheet, WAYS_TO_CLOSE_SHEET } from './utils/quick-actions'
 import { expect, test } from './utils/test'
 
 test.describe('quick actions sheet', () => {
@@ -108,8 +108,7 @@ test.describe('quick actions sheet', () => {
     await page.keyboard.press('Escape')
     await tapOutsideSheet(page)
     await swipeSheetDown(page)
-    await page.evaluate(() => history.back())
-    await waitOutSheetSlide(page)
+    await goBackTwice(page)
     await expect(page.getByRole('heading', { name: 'Delete Cascadia?' })).toBeVisible()
 
     answer()
