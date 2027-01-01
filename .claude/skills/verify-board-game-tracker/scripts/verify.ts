@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Launches, checks, drives and cleans up one verification instance of the app per checkout.
 // See ../SKILL.md for how to use it.
+import type { Recording } from './style-recording.ts'
 import { execFileSync, spawn, spawnSync } from 'node:child_process'
 import { appendFileSync, existsSync, globSync, mkdirSync, openSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:net'
@@ -10,6 +11,8 @@ import { DatabaseSync } from 'node:sqlite'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { fileURLToPath } from 'node:url'
 import { addAwkwardGames } from './awkward-library.ts'
+import { compareStyles, failedScreens } from './style-differences.ts'
+import { recordStyles } from './style-recording.ts'
 
 interface Run {
   pid: number
@@ -28,11 +31,14 @@ const STATE_DIR = '.wrangler/verify-state'
 const STATE_PATH = join(BACKEND_DIR, STATE_DIR)
 const RUN_FILE = join(STATE_PATH, 'run.json')
 const EVIDENCE_ROOT = join(ROOT, 'test-results/verify')
+// Beside the runs, since `cleanup` and a new `launch` may come between `before` and `after`.
+const STYLES_DIR = join(EVIDENCE_ROOT, 'styles')
 const PLAYWRIGHT_CLI = join(FRONTEND_DIR, 'node_modules/@playwright/test/cli.js')
 const FIRST_PORT = 5373
 const LAST_PORT = 5399
 const READY_TIMEOUT_MS = 60_000
 const AWKWARD_OPTION = '--awkward'
+const MAX_PRINTED_PER_SCREEN = 10
 const env = {
   ...process.env,
   LOCAL_STATE_DIR: STATE_DIR,
@@ -305,6 +311,12 @@ async function launch(args: string[]): Promise<void> {
   console.log(`READY ${run.url}, evidence in ${relative(ROOT, evidenceDir)}/`)
 }
 
+function servedCode(): string {
+  const head = execFileSync('git', ['log', '-1', '--format=%h %s'], { cwd: ROOT, encoding: 'utf8' }).trim()
+  const changed = execFileSync('git', ['status', '--short'], { cwd: ROOT, encoding: 'utf8' }).split('\n').filter(Boolean).length
+  return `${head}, ${changed} uncommitted path(s)`
+}
+
 /** Only reads. Exits with 1 when the instance isn't worth driving. */
 async function doctor(): Promise<void> {
   const run = requireRun()
@@ -333,9 +345,7 @@ async function doctor(): Promise<void> {
     else
       console.log(`FAIL ${description}`)
   }
-  const head = execFileSync('git', ['log', '-1', '--format=%h %s'], { cwd: ROOT, encoding: 'utf8' }).trim()
-  const changed = execFileSync('git', ['status', '--short'], { cwd: ROOT, encoding: 'utf8' }).split('\n').filter(Boolean).length
-  console.log(`info serves the working tree of ${ROOT}: ${head}, ${changed} uncommitted path(s)`)
+  console.log(`info serves the working tree of ${ROOT}: ${servedCode()}`)
   if (checks.some(([, ok]) => !ok))
     process.exit(1)
 }
@@ -351,6 +361,73 @@ async function proof(name: string | undefined): Promise<void> {
   if (screenshot !== 0 || snapshot !== 0 || !games)
     fail(`the proof ${name} is incomplete`)
   console.log(`PROOF ${relative(ROOT, run.evidenceDir)}/${name}.{png,aria.yml,api.json}`)
+}
+
+function readRecording(when: string): Recording | undefined {
+  const file = join(STYLES_DIR, `${when}.json`)
+  if (existsSync(file))
+    return JSON.parse(readFileSync(file, 'utf8'))
+
+  return undefined
+}
+
+function printDifferences(before: Recording, after: Recording): number {
+  const differences = compareStyles(before, after)
+  const report = differences.map(({ screen, descriptions }) => [screen, ...descriptions].join('\n')).join('\n\n')
+  const reportFile = join(STYLES_DIR, 'differences.txt')
+  writeFileSync(reportFile, `${report}\n`)
+
+  const printed = new Set<string>()
+  for (const { screen, descriptions } of differences) {
+    const unseen = descriptions.filter(description => !printed.has(description))
+    const shown = unseen.slice(0, MAX_PRINTED_PER_SCREEN)
+    shown.forEach(description => printed.add(description))
+    console.log([`DIFF ${screen}`, ...shown].join('\n'))
+    if (unseen.length < descriptions.length)
+      console.log(`  ${descriptions.length - unseen.length} more, the same as on a screen above`)
+    if (shown.length < unseen.length)
+      console.log(`  ${unseen.length - shown.length} more, only in the report`)
+  }
+  if (differences.length > 0)
+    console.log(`Full report in ${relative(ROOT, reportFile)}`)
+  return differences.length
+}
+
+async function styles(when: string | undefined): Promise<void> {
+  if (when !== 'before' && when !== 'after')
+    fail('usage: styles before | styles after')
+  const before = readRecording('before')
+  if (when === 'after' && !before)
+    fail('there is no recording to compare with: run `styles before` on the old code first')
+  const run = requireRun()
+  if (!await servesApp(run))
+    fail(`${run.url} doesn't serve this app: run \`doctor\``)
+
+  log(run, `$ styles ${when}\n`)
+  await seedAwkward(run.url)
+  const recording = await recordStyles(run.url, servedCode(), join(STYLES_DIR, when))
+  writeFileSync(join(STYLES_DIR, `${when}.json`), JSON.stringify(recording))
+  const count = Object.keys(recording.screens).length
+  console.log(`Recorded ${count} screens of ${recording.code}, screenshots in ${relative(ROOT, join(STYLES_DIR, when))}/`)
+
+  const recordings: Record<string, Recording> = { [when]: recording }
+  let differing = 0
+  if (when === 'after' && before) {
+    console.log(`Compared with ${before.code}, recorded ${before.recordedAt}`)
+    recordings.before = before
+    differing = printDifferences(before, recording)
+  }
+  const failed = failedScreens(recordings)
+  for (const { screen, reasons } of failed) {
+    console.log([
+      `FAIL ${screen}`,
+      ...reasons.map(reason => `  ${reason}`),
+    ].join('\n'))
+  }
+  if (when === 'after')
+    console.log(`${differing} screen(s) differ, ${failed.length} failed`)
+  if (differing > 0 || failed.length > 0)
+    process.exitCode = 1
 }
 
 const [command, ...args] = process.argv.slice(2)
@@ -381,9 +458,12 @@ switch (command) {
   case 'proof':
     await proof(args[0])
     break
+  case 'styles':
+    await styles(args[0])
+    break
   case 'cleanup':
     await cleanup()
     break
   default:
-    fail('usage: verify.ts launch [--empty | --awkward | name…] | doctor | seed [--empty | --awkward | name…] | pw <command> [args…] | db "<select>" | proof <name> | cleanup')
+    fail('usage: verify.ts launch [--empty | --awkward | name…] | doctor | seed [--empty | --awkward | name…] | pw <command> [args…] | db "<select>" | proof <name> | styles before | styles after | cleanup')
 }
