@@ -23,11 +23,14 @@ This doesn't replace the e2e specs (`pnpm test:e2e <spec>`), which guard behavio
 verify launch                      # 16 sample Games
 verify launch "Brass" "Cascadia"   # only these Games, with ids from 1
 verify launch --empty              # an empty Library
+verify launch --awkward            # a few Games whose data is hard to show
 ```
 
 This migrates and seeds a new database in `backend/.wrangler/verify-state/`, starts Vite on the first free port from 5373, and opens headless Chromium as a Pixel 7. It takes about 5 seconds. The app is usable once it prints `READY <url>, evidence in <directory>/`: by then the page is served and `GET /api/games` has read the database.
 
 Prerequisites: `pnpm install`, and once `pnpm --filter frontend exec playwright install chromium`.
+
+**When to use `--awkward`.** Verify with the awkward data, on top of the tidy baseline, when a change touches how names, Tags, Expansions, Sections, House rules or their Markdown are shown, edited or searched. It holds long and unbroken names, Expansions with overlapping names, Expansions that are on and off, and deeply nested lists. [`features/README.md`](features/README.md#awkward-baseline) lists it with its ids.
 
 **Isolation.** The instance runs beside the user's `pnpm dev` (port 5173, `backend/.wrangler/state/`), which you leave alone. Each checkout holds one instance, and a second `launch` refuses. For two at once, use two git worktrees. The e2e tests can run beside it: they test a build, with their own port and database.
 
