@@ -12,13 +12,11 @@ interface Props {
   icon?: string
   schema: S
   saved: InferInput<S>
-  state: InferInput<S>
   save: (fields: InferOutput<S>) => Promise<unknown>
   textLabel: string
   textLabelHiddenWhileWriting?: boolean
   textPlaceholder: string
   textClass: string
-  textError?: string
   autofocusText?: boolean
 }
 
@@ -26,7 +24,7 @@ const props = defineProps<Props>()
 
 const emit = defineEmits<{
   close: []
-  invalid: [event: FormErrorEvent]
+  invalid: []
 }>()
 
 defineSlots<{
@@ -35,17 +33,34 @@ defineSlots<{
   leaveDescription: () => unknown
 }>()
 
-const text = defineModel<string>('text', { required: true })
+const state = defineModel<InferInput<S>>('state', { required: true })
 
 const saving = ref(false)
 const saveFailed = ref(false)
 
 const { asking, stay, allowLeaving } = useUnsavedChanges({
-  hasChanges: () => (Object.keys(props.saved) as (keyof InferInput<S>)[]).some(key => props.state[key] !== props.saved[key]),
+  hasChanges: () => (Object.keys(props.saved) as (keyof InferInput<S>)[]).some(key => state.value[key] !== props.saved[key]),
   isSaving: () => saving.value,
 })
 
 const textField = useTemplateRef('textField')
+
+const invalidTextMessage = ref<string>()
+const textError = computed(() => {
+  if (state.value.text.trim() !== '')
+    return undefined
+
+  return invalidTextMessage.value
+})
+
+function onInvalid({ errors }: FormErrorEvent): void {
+  const error = errors.find(({ name }) => name === 'text')
+  invalidTextMessage.value = error?.message
+  if (error)
+    textField.value?.focus()
+  else
+    emit('invalid')
+}
 
 const keyboardHeight = useKeyboardHeight()
 const keyboardOpen = computed(() => keyboardHeight.value > 0)
@@ -93,10 +108,6 @@ async function onSubmit({ data }: FormSubmitEvent<InferOutput<S>>): Promise<void
   }
   leave()
 }
-
-defineExpose({
-  focusText: () => textField.value?.focus(),
-})
 </script>
 
 <template>
@@ -108,7 +119,7 @@ defineExpose({
     class="isolate flex min-h-full flex-col"
     :style="{ paddingBottom: `${keyboardHeight}px` }"
     @submit="onSubmit"
-    @error="emit('invalid', $event)"
+    @error="onInvalid"
   >
     <div
       ref="header"
@@ -140,7 +151,7 @@ defineExpose({
       />
       <BaseMarkdownField
         ref="textField"
-        v-model="text"
+        v-model="state.text"
         :label="textLabel"
         :label-hidden="textLabelHiddenWhileWriting && writing"
         :placeholder="textPlaceholder"

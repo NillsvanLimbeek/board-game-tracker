@@ -1,8 +1,7 @@
 <script setup lang="ts">
-import type { FormErrorEvent } from '@nuxt/ui'
 import type { Game, HouseRule, HouseRuleRequest } from 'contracts'
 import { HouseRuleRequestSchema } from 'contracts'
-import { computed, ref, useTemplateRef, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useCreateHouseRuleMutation, useDeleteHouseRuleMutation, useUpdateHouseRuleMutation } from '@/api/house-rules'
 import { useEditorFields } from '@/composables/use-editor-fields'
 import { WHOLE_GAME_LABEL } from '@/lib/constants/house-rules'
@@ -71,21 +70,6 @@ function chooseSection(sectionId: HouseRule['sectionId']): void {
   expansionFilledIn.value = chosenSection.value !== undefined
 }
 
-const editor = useTemplateRef('editor')
-
-const missingTextMessage = ref<string>()
-const textError = computed(() => {
-  if (state.text.trim() !== '')
-    return undefined
-
-  return missingTextMessage.value
-})
-
-function showMissingText({ errors }: FormErrorEvent): void {
-  missingTextMessage.value = errors[0]?.message
-  editor.value?.focusText()
-}
-
 const chosenName = computed(() => chosenSection.value?.heading ?? WHOLE_GAME_LABEL)
 
 async function save(fields: HouseRuleRequest): Promise<void> {
@@ -98,22 +82,18 @@ async function save(fields: HouseRuleRequest): Promise<void> {
 
 <template>
   <BaseMarkdownEditor
-    ref="editor"
-    v-model:text="state.text"
+    v-model:state="state"
     :overline="game.name"
     :title="houseRule ? 'Edit house rule' : 'New house rule'"
     icon="i-lucide-house"
     :schema="HouseRuleRequestSchema"
     :saved="saved"
-    :state="state"
     :save="save"
     text-label="Rule"
     text-label-hidden-while-writing
     text-placeholder="What does your table do differently? One or two sentences is plenty."
     text-class="min-h-40"
-    :text-error="textError"
     :autofocus-text="!houseRule"
-    @invalid="showMissingText"
     @close="emit('close')"
   >
     <template
