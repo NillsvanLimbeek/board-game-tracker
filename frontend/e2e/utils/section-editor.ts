@@ -96,6 +96,10 @@ export async function pasteText(page: Page, text: string, type = 'text/plain'): 
   }, { text, type })
 }
 
+export function numberedLines(count: number): string {
+  return Array.from({ length: count }, (_, line) => `Line ${line}`).join('\n\n')
+}
+
 export function caretAboveToolbar(page: Page): Promise<number> {
   return page.evaluate(() => {
     const line = window.getSelection()!.focusNode!.parentElement!.getBoundingClientRect()
