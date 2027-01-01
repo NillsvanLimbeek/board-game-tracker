@@ -84,6 +84,7 @@ async function save(fields: SectionRequest): Promise<void> {
           {{ state.heading }}
         </p>
       </BaseLabelledHeading>
+      <!-- The types of Nuxt UI's form field don't take focus listeners. -->
       <div
         v-show="!headingIsCompact(writing)"
         @focusin="headingIsFocused = true"
