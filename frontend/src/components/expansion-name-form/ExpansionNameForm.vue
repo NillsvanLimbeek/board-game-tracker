@@ -85,13 +85,12 @@ async function onSubmit({ data }: FormSubmitEvent<CreateExpansionRequest>): Prom
         class="w-full"
       />
     </UFormField>
-    <p
+    <BaseErrorLine
       v-if="saveFailed"
-      role="alert"
-      class="mt-2 text-sm text-stamp"
+      class="mt-2"
     >
       {{ saveFailedMessage }}
-    </p>
+    </BaseErrorLine>
     <div class="mt-4 flex justify-end gap-2">
       <BaseGhostButton
         :disabled="loading"

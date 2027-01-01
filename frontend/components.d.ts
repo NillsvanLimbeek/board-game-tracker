@@ -24,6 +24,7 @@ declare module 'vue' {
     BaseCompactButton: typeof import('./src/components/base-compact-button/BaseCompactButton.vue')['default']
     BaseDashedButton: typeof import('./src/components/base-dashed-button/BaseDashedButton.vue')['default']
     BaseDeleteConfirmation: typeof import('./src/components/base-delete-confirmation/BaseDeleteConfirmation.vue')['default']
+    BaseErrorLine: typeof import('./src/components/base-error-line/BaseErrorLine.vue')['default']
     BaseExpansionRow: typeof import('./src/components/base-expansion-row/BaseExpansionRow.vue')['default']
     BaseFieldError: typeof import('./src/components/base-field-error/BaseFieldError.vue')['default']
     BaseFormHeader: typeof import('./src/components/base-form-header/BaseFormHeader.vue')['default']

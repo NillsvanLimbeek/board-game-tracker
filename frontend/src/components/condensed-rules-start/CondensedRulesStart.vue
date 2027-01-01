@@ -56,13 +56,12 @@ function startWithSections(): void {
         >{{ heading }}</span>
       </span>
     </BaseChoiceCard>
-    <p
+    <BaseErrorLine
       v-if="isError"
-      role="alert"
-      class="mt-3 text-sm text-stamp"
+      class="mt-3"
     >
       Couldn't add the Sections. Try again.
-    </p>
+    </BaseErrorLine>
     <BaseChoiceCard
       icon="i-lucide-pencil"
       title="Start empty"
