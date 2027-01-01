@@ -2,6 +2,7 @@
 import type { Expansion, Game } from 'contracts'
 import { computed } from 'vue'
 import { useSwitchExpansionMutation } from '@/api/expansions'
+import { useSwitchState } from '@/composables/use-switch-state'
 import { expansionContentsLabel, houseRulesOfExpansion, sectionsOfExpansion } from '@/lib/utils/expansions'
 import { sectionCountLabel } from '@/lib/utils/sections'
 
@@ -19,15 +20,8 @@ const emit = defineEmits<{
   stopRenaming: []
 }>()
 
-const { mutate: switchExpansion, variables, isPending } = useSwitchExpansionMutation()
-
-// Shows the tapped state while it's being saved, and falls back to the saved one if that fails.
-const active = computed(() => {
-  if (isPending.value)
-    return variables.value?.active
-
-  return props.expansion.active
-})
+const switchExpansion = useSwitchExpansionMutation()
+const active = useSwitchState(switchExpansion, () => props.expansion.active)
 
 const sections = computed(() => sectionsOfExpansion(props.game, props.expansion.id))
 
@@ -41,7 +35,7 @@ const description = computed(() => {
 })
 
 function switchTo(active: boolean): void {
-  switchExpansion({
+  switchExpansion.mutate({
     gameId: props.game.id,
     id: props.expansion.id,
     name: props.expansion.name,
