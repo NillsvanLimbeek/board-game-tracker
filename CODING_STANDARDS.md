@@ -65,7 +65,7 @@ A piece of template earns its own component under `src/components/` (laid out as
 - It's a `v-for` item of more than one element.
 - It's a substantial part of a page, such as a header, a card or an empty state, and the parent reads better without it.
 
-Everything else stays inline, including a single use of another component with fixed props or text (`<BaseGameMessage title="Section not found" />`). Skeletons take the same test.
+Everything else stays inline, including a single use of another component with fixed props or text (`<GameMessage title="Section not found" />`). Skeletons take the same test.
 
 When you hand over finished work, run `pnpm components --new`, which lists the components added since `main`. Give the user an entry for each under _New components_, so they can judge it without reading the code:
 

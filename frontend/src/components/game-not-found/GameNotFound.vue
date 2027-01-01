@@ -1,3 +1,3 @@
 <template>
-  <BaseGameMessage title="Game not found" />
+  <GameMessage title="Game not found" />
 </template>

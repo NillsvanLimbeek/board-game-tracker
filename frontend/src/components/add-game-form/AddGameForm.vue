@@ -21,7 +21,7 @@ async function addGame(game: CreateGameRequest): Promise<void> {
 </script>
 
 <template>
-  <BaseGameForm
+  <GameForm
     :games="games"
     :save="addGame"
     save-failed-message="Couldn't add the Game. Try again."
@@ -39,5 +39,5 @@ async function addGame(game: CreateGameRequest): Promise<void> {
     <template #submitLabel>
       Add to <span class="capitalize">library</span>
     </template>
-  </BaseGameForm>
+  </GameForm>
 </template>

@@ -16,7 +16,7 @@ const openRules = useLinkVia(toRules, toGame)
 </script>
 
 <template>
-  <BaseBanner
+  <GameBanner
     data-testid="hero-card"
     :game="game"
     heading="h2"
@@ -46,5 +46,5 @@ const openRules = useLinkVia(toRules, toGame)
         class="mt-5"
       />
     </template>
-  </BaseBanner>
+  </GameBanner>
 </template>

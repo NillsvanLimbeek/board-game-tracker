@@ -30,7 +30,7 @@ const { game, mayStillLoad, loadFailed, retry } = props.query
     v-else-if="loadFailed"
     @retry="retry"
   />
-  <BaseGameMessage
+  <GameMessage
     v-else-if="game && missingContentTitle"
     :title="missingContentTitle"
   />

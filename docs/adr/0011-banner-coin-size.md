@@ -1,6 +1,6 @@
 # A banner's coin is sized from the banner, and its text keeps clear of it
 
-Every banner about one Game (`BaseBanner`) shows a large coin with the Game's initial, running off its right edge. Banners differ in height, so `GameCoin` sizes itself from the element it's in, with container units, instead of taking a size per banner.
+Every banner about one Game (`GameBanner`) shows a large coin with the Game's initial, running off its right edge. Banners differ in height, so `GameCoin` sizes itself from the element it's in, with container units, instead of taking a size per banner.
 
 ## Consequences
 
