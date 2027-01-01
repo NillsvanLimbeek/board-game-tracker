@@ -11,11 +11,24 @@ export async function createExpansion(request: APIRequestContext, gameId: number
   return response.json()
 }
 
-export async function switchExpansionOff(request: APIRequestContext, gameId: number, id: number): Promise<void> {
+async function switchExpansion(request: APIRequestContext, gameId: number, id: number, active: boolean): Promise<void> {
   const response = await request.patch(`/api/games/${gameId}/expansions/${id}`, {
-    data: { active: false },
+    data: { active },
   })
   expect(response.status()).toBe(200)
+}
+
+export async function switchExpansionOff(request: APIRequestContext, gameId: number, id: number): Promise<void> {
+  await switchExpansion(request, gameId, id, false)
+}
+
+export async function switchExpansionOn(request: APIRequestContext, gameId: number, id: number): Promise<void> {
+  await switchExpansion(request, gameId, id, true)
+}
+
+export async function deleteExpansion(request: APIRequestContext, gameId: number, id: number): Promise<void> {
+  const response = await request.delete(`/api/games/${gameId}/expansions/${id}`)
+  expect(response.ok()).toBe(true)
 }
 
 export function rowNames(page: Page): Locator {

@@ -25,6 +25,11 @@ export async function createSection(request: APIRequestContext, gameId: number, 
   return response.json()
 }
 
+export async function changeSection(request: APIRequestContext, gameId: number, { id, ...fields }: Section): Promise<void> {
+  const response = await request.put(`/api/games/${gameId}/sections/${id}`, { data: fields })
+  expect(response.status()).toBe(200)
+}
+
 export function orderSections(request: APIRequestContext, gameId: number, sectionIds: number[]): Promise<APIResponse> {
   return request.put(`/api/games/${gameId}/condensed-rules/order`, {
     data: { sectionIds },
