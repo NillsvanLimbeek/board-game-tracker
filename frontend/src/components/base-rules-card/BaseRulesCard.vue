@@ -13,7 +13,8 @@ defineProps<Props>()
 </script>
 
 <template>
-  <RouterLink
+  <ULink
+    raw
     :to="to"
     class="flex items-center gap-4 rounded-3xl border-2 p-5"
   >
@@ -34,5 +35,5 @@ defineProps<Props>()
       name="i-lucide-chevron-right"
       class="size-6 shrink-0"
     />
-  </RouterLink>
+  </ULink>
 </template>
