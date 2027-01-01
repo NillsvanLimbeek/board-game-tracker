@@ -8,7 +8,7 @@ import { createHouseRule } from './utils/house-rules'
 import { WAYS_TO_CLOSE_SHEET } from './utils/quick-actions'
 import { recordTexts } from './utils/record-texts'
 import { returnToTab } from './utils/return-to-tab'
-import { askToDeleteOpenSection, caretAboveToolbar, closeKeyboard, deleteButton, expansionChip, expansionChoice, failSaving, formattingButton, headingField, leaveQuestion, nestedListText, openKeyboard, pasteText, saveButton, shownText, textField, typeNestedList } from './utils/section-editor'
+import { askToDeleteOpenSection, caretAboveToolbar, closeKeyboard, deleteButton, expansionChip, expansionChoice, failSaving, formattingButton, headingField, hideKeyboardButton, leaveQuestion, nestedListText, openKeyboard, pasteText, saveButton, shownText, textField, typeNestedList } from './utils/section-editor'
 import { HOUSE_COLOR, pressAndReadBackground, settledBackground, YOURS_COLOR } from './utils/settled-background'
 import { expect, test } from './utils/test'
 import { toasts } from './utils/toasts'
@@ -754,7 +754,7 @@ test.describe('deleting a Section', () => {
     await openKeyboard(page, 300)
     await expect(deleteButton(page)).toBeHidden()
 
-    await page.getByRole('button', { name: 'Hide keyboard' }).click()
+    await hideKeyboardButton(page).click()
     await closeKeyboard(page)
     await expect(deleteButton(page)).toBeVisible()
   })
@@ -952,9 +952,46 @@ test('keeps the toolbar right above the keyboard, with less room for the heading
 
   await formattingButton(page, 'Bold').click()
   await expect(textField(page)).toBeFocused()
-  await page.getByRole('button', { name: 'Hide keyboard' }).click()
+  await hideKeyboardButton(page).click()
   await expect(textField(page)).not.toBeFocused()
   await expect(headingField(page)).toBeVisible()
+  await expect(formattingButton(page, 'Bold')).toBeVisible()
+})
+
+test('hides the toolbar while you type the heading with the keyboard open', async ({ page, request }) => {
+  await createSection(request, 1, { heading: 'Setup', text: 'Deal 5 cards.' })
+  await page.goto('/games/1/condensed-rules/1')
+  await headingField(page).click()
+  await expect(formattingButton(page, 'Bold')).toBeVisible()
+
+  await openKeyboard(page, 300)
+  await expect(formattingButton(page, 'Bold')).toBeHidden()
+  await expect(hideKeyboardButton(page)).toBeHidden()
+
+  await textField(page).click()
+  await expect(formattingButton(page, 'Bold')).toBeVisible()
+  await expect(hideKeyboardButton(page)).toBeVisible()
+
+  await hideKeyboardButton(page).click()
+  await headingField(page).click()
+  await expect(formattingButton(page, 'Bold')).toBeHidden()
+
+  await closeKeyboard(page)
+  await expect(headingField(page)).toBeFocused()
+  await expect(formattingButton(page, 'Bold')).toBeVisible()
+})
+
+test('hides the toolbar while the heading of a new Section has the focus by itself', async ({ page }) => {
+  await page.goto('/games/1/condensed-rules/new')
+  await expect(headingField(page)).toBeFocused()
+  await expect(formattingButton(page, 'Bold')).toBeVisible()
+
+  await openKeyboard(page, 300)
+  await expect(formattingButton(page, 'Bold')).toBeHidden()
+  await expect(hideKeyboardButton(page)).toBeHidden()
+
+  await textField(page).click()
+  await expect(formattingButton(page, 'Bold')).toBeVisible()
 })
 
 test('keeps the line you write in view above the toolbar and the keyboard', async ({ page, request }) => {
@@ -976,4 +1013,22 @@ test('keeps the line you write in view above the toolbar and the keyboard', asyn
   await page.keyboard.press('Enter')
   await page.keyboard.type('The very end')
   expect(await caretAboveToolbar(page)).toBeGreaterThanOrEqual(0)
+})
+
+test('keeps the line you tap in view when the toolbar comes back over it', async ({ page, request }) => {
+  await createSection(request, 1, {
+    heading: 'Setup',
+    text: Array.from({ length: 30 }, (_, line) => `Line ${line}`).join('\n\n'),
+  })
+  await page.goto('/games/1/condensed-rules/1')
+  await headingField(page).fill('')
+  await openKeyboard(page, 300)
+  await expect(formattingButton(page, 'Bold')).toBeHidden()
+
+  const textLeft = (await textField(page).boundingBox())!.x
+  await page.mouse.click(textLeft + 40, page.viewportSize()!.height - 300 - 20)
+
+  await expect(textField(page)).toBeFocused()
+  await expect(formattingButton(page, 'Bold')).toBeVisible()
+  await expect.poll(() => caretAboveToolbar(page)).toBeGreaterThanOrEqual(0)
 })
