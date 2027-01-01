@@ -69,6 +69,13 @@ verify pw console                                               # errors the pag
 
 `verify seed` takes the same arguments as `launch` and replaces everything in this run's database while the server keeps running. Follow it with `verify pw reload`, because the page caches the Games.
 
+### With a second device, or a slow or failing save
+
+Two recipes cover what a single tidy device never shows. Read the one that applies before scripting it yourself:
+
+- [`recipes/second-device.md`](recipes/second-device.md): when the change touches a screen that stays open while the Library is fetched again, such as an editor, a sheet or a list with switches.
+- [`recipes/slow-and-failing-saves.md`](recipes/slow-and-failing-saves.md): when the change touches a save, or what shows its progress or error.
+
 ## Evidence
 
 ```sh
@@ -80,10 +87,10 @@ verify db "SELECT name, difficulty FROM games WHERE name = 'Wingspan'"
 
 A proof holds up when:
 
-- **It takes the user's path.** Reach the feature with the clicks and typing a user would do. The API and `seed` may set up the starting point, never the behaviour being proven.
+- **It takes the user's path.** Reach the feature with the clicks and typing a user would do. The API and `seed` may set up the starting point and make the changes of another device. The behaviour being proven happens in the browser.
 - **It shows the action and its result.** Take a `proof` before and after the action that matters.
 - **It checks what was stored.** After a change, confirm it with `db` and with `pw reload`: the UI updates its cached Games before refetching them.
-- **It fakes only failures.** Use `pw route` to provoke an error state, and nothing else.
+- **It fakes only the circumstances.** Use `pw route` to delay a request or make it fail, and `page.clock` to let time pass. Every response that succeeds comes from the real API.
 - **You looked at it.** Open the screenshot with `Read` before reporting it. The small pill at the bottom centre is Vue DevTools, which only the dev server adds.
 
 Report which feature and entry point you drove, the evidence directory, and anything you couldn't reach.
