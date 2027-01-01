@@ -48,7 +48,7 @@ describe('renderEditorHtml', () => {
   it.each([
     ['1. - Food\n2. Discard', '<ol><li><p></p><ul><li>Food</li></ul></li><li>Discard</li></ol>'],
     ['- 3. Pay', '<ul><li><p></p><ol start="3"><li>Pay</li></ol></li></ul>'],
-  ])('starts an item that only holds a list with an empty paragraph, in %j', (markdown, html) => {
+  ])('puts an empty paragraph before a list that an item starts with, in %j', (markdown, html) => {
     expect(renderEditorHtml(markdown).replaceAll('\n', '')).toBe(html)
   })
 
