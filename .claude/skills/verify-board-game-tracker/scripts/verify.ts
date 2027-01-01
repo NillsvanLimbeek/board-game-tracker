@@ -9,6 +9,7 @@ import process from 'node:process'
 import { DatabaseSync } from 'node:sqlite'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { fileURLToPath } from 'node:url'
+import { addAwkwardGames } from './awkward-library.ts'
 
 interface Run {
   pid: number
@@ -31,6 +32,7 @@ const PLAYWRIGHT_CLI = join(FRONTEND_DIR, 'node_modules/@playwright/test/cli.js'
 const FIRST_PORT = 5373
 const LAST_PORT = 5399
 const READY_TIMEOUT_MS = 60_000
+const AWKWARD_OPTION = '--awkward'
 const env = {
   ...process.env,
   LOCAL_STATE_DIR: STATE_DIR,
@@ -142,6 +144,19 @@ function query(sql: string): unknown[] {
   }
 }
 
+function isAwkward(args: string[]): boolean {
+  if (args.includes(AWKWARD_OPTION) && args.length > 1)
+    fail(`${AWKWARD_OPTION} is a Library of its own: leave out ${args.filter(arg => arg !== AWKWARD_OPTION).join(' ')}`)
+  return args.includes(AWKWARD_OPTION)
+}
+
+/** Needs the server, unlike `seed`. */
+async function seedAwkward(url: string): Promise<void> {
+  seed(['--empty'])
+  const count = await addAwkwardGames(url)
+  console.log(`Added the ${count} awkward Games through the API`)
+}
+
 function seed(names: string[]): void {
   const empty = names.length === 1 && names[0] === '--empty'
   // Not `pnpm db:seed:local`: that also migrates the database of `pnpm dev`.
@@ -209,7 +224,8 @@ async function cleanup(): Promise<void> {
     console.log('Nothing was running')
 }
 
-async function launch(names: string[]): Promise<void> {
+async function launch(args: string[]): Promise<void> {
+  const awkward = isAwkward(args)
   if (readRun())
     fail('this checkout already has an instance: run `doctor` to use it, or `cleanup` first')
 
@@ -228,7 +244,8 @@ async function launch(names: string[]): Promise<void> {
   ], { cwd: ROOT, env, encoding: 'utf8' })
   if (migrating.status !== 0)
     fail(`the migrations didn't apply. Installed? \`pnpm install\`\n${migrating.stdout}${migrating.stderr}`)
-  seed(names)
+  if (!awkward)
+    seed(args)
 
   const port = await freePort()
   const output = openSync(join(evidenceDir, 'server.log'), 'a')
@@ -263,6 +280,16 @@ async function launch(names: string[]): Promise<void> {
       fail(`the server didn't get ready, see ${join(evidenceDir, 'server.log')}`)
     }
     await sleep(250)
+  }
+
+  if (awkward) {
+    try {
+      await seedAwkward(run.url)
+    }
+    catch (error) {
+      await cleanup()
+      fail(String(error))
+    }
   }
 
   // The same device as the phone-chromium project in playwright.config.ts.
@@ -337,7 +364,10 @@ switch (command) {
     break
   case 'seed':
     log(requireRun(), `$ seed ${args.map(arg => JSON.stringify(arg)).join(' ')}\n`)
-    seed(args)
+    if (isAwkward(args))
+      await seedAwkward(requireRun().url)
+    else
+      seed(args)
     break
   case 'pw':
     process.exitCode = pw(requireRun(), args)
@@ -355,5 +385,5 @@ switch (command) {
     await cleanup()
     break
   default:
-    fail('usage: verify.ts launch [--empty | name…] | doctor | seed [--empty | name…] | pw <command> [args…] | db "<select>" | proof <name> | cleanup')
+    fail('usage: verify.ts launch [--empty | --awkward | name…] | doctor | seed [--empty | --awkward | name…] | pw <command> [args…] | db "<select>" | proof <name> | cleanup')
 }
