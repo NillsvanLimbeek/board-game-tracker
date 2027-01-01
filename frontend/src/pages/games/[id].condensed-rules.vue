@@ -6,39 +6,37 @@ import { visibleSections } from '@/lib/utils/sections'
 import { gameAccentStyle } from '@/lib/utils/tile-color'
 
 const route = useRoute('/games/[id].condensed-rules')
-const { game, mayStillLoad, loadFailed, retry } = useGame(() => String(route.params.id))
+const gameQuery = useGame(() => String(route.params.id))
 const backToGame = useBack(() => `/games/${route.params.id}`)
 </script>
 
 <template>
-  <main
-    v-if="game"
-    :style="gameAccentStyle(game.id)"
+  <GamePageStates
+    :query="gameQuery"
+    :content="gameQuery.game.value"
   >
-    <CondensedRulesHeader
-      :game="game"
-      @back="backToGame"
-    />
-    <CondensedRules
-      v-if="visibleSections(game).length > 0"
-      :game="game"
-    />
-    <CondensedRulesHidden
-      v-else-if="game.sections.length > 0"
-      :game="game"
-    />
-    <CondensedRulesStart
-      v-else
-      :game="game"
-    />
-  </main>
-  <RulesSkeleton
-    v-else-if="mayStillLoad"
-    label="Loading the Condensed rules"
-  />
-  <GameLoadError
-    v-else-if="loadFailed"
-    @retry="retry"
-  />
-  <GameNotFound v-else />
+    <template #default="{ content: game }">
+      <main :style="gameAccentStyle(game.id)">
+        <CondensedRulesHeader
+          :game="game"
+          @back="backToGame"
+        />
+        <CondensedRules
+          v-if="visibleSections(game).length > 0"
+          :game="game"
+        />
+        <CondensedRulesHidden
+          v-else-if="game.sections.length > 0"
+          :game="game"
+        />
+        <CondensedRulesStart
+          v-else
+          :game="game"
+        />
+      </main>
+    </template>
+    <template #skeleton>
+      <RulesSkeleton label="Loading the Condensed rules" />
+    </template>
+  </GamePageStates>
 </template>
