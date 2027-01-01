@@ -60,7 +60,7 @@ async function save(fields: SectionRequest): Promise<void> {
 </script>
 
 <template>
-  <BaseMarkdownEditor
+  <MarkdownEditor
     v-model:state="state"
     :overline="game.name"
     :title="section?.heading ?? 'New section'"
@@ -131,5 +131,5 @@ async function save(fields: SectionRequest): Promise<void> {
       </template>
       will be lost.
     </template>
-  </BaseMarkdownEditor>
+  </MarkdownEditor>
 </template>

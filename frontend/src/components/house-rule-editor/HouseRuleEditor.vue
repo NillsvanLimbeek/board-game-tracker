@@ -81,7 +81,7 @@ async function save(fields: HouseRuleRequest): Promise<void> {
 </script>
 
 <template>
-  <BaseMarkdownEditor
+  <MarkdownEditor
     v-model:state="state"
     :overline="game.name"
     :title="houseRule ? 'Edit house rule' : 'New house rule'"
@@ -156,5 +156,5 @@ async function save(fields: HouseRuleRequest): Promise<void> {
     <template #leaveDescription>
       Your changes to this house rule will be lost.
     </template>
-  </BaseMarkdownEditor>
+  </MarkdownEditor>
 </template>

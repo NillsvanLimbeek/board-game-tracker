@@ -29,7 +29,7 @@ const subtitle = computed(() => {
 </script>
 
 <template>
-  <BaseBanner
+  <GameBanner
     :game="game"
     heading="h1"
     class="border-b-2 border-game px-5 pt-24 pb-6 text-display"
@@ -67,5 +67,5 @@ const subtitle = computed(() => {
         class="absolute top-6 right-5 bg-bg/60 hover:bg-bg"
       />
     </template>
-  </BaseBanner>
+  </GameBanner>
 </template>

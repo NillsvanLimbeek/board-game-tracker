@@ -5,7 +5,7 @@ const emit = defineEmits<{
 </script>
 
 <template>
-  <BaseGameMessage
+  <GameMessage
     role="alert"
     title="Couldn't load this Game"
   >
@@ -14,5 +14,5 @@ const emit = defineEmits<{
       class="px-8"
       @click="emit('retry')"
     />
-  </BaseGameMessage>
+  </GameMessage>
 </template>

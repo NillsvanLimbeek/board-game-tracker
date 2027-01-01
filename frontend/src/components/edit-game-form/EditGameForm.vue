@@ -23,7 +23,7 @@ async function saveGame(fields: UpdateGameRequest): Promise<void> {
 </script>
 
 <template>
-  <BaseGameForm
+  <GameForm
     :games="games"
     :edited-game="game"
     :save="saveGame"
@@ -39,5 +39,5 @@ async function saveGame(fields: UpdateGameRequest): Promise<void> {
     <template #submitLabel>
       Save
     </template>
-  </BaseGameForm>
+  </GameForm>
 </template>
