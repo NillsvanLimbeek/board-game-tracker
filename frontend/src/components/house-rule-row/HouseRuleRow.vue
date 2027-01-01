@@ -2,6 +2,7 @@
 import type { Game, HouseRule } from 'contracts'
 import { computed, useId } from 'vue'
 import { useSwitchHouseRuleMutation } from '@/api/house-rules'
+import { useSwitchState } from '@/composables/use-switch-state'
 import { expansionOf } from '@/lib/utils/expansions'
 import { expansionsHiding } from '@/lib/utils/house-rules'
 
@@ -12,15 +13,8 @@ interface Props {
 
 const props = defineProps<Props>()
 
-const { mutate: switchHouseRule, variables, isPending } = useSwitchHouseRuleMutation()
-
-// Shows the tapped state while it's being saved, and falls back to the saved one if that fails.
-const active = computed(() => {
-  if (isPending.value)
-    return variables.value?.active
-
-  return props.houseRule.active
-})
+const switchHouseRule = useSwitchHouseRuleMutation()
+const active = useSwitchState(switchHouseRule, () => props.houseRule.active)
 
 const hiddenBy = computed(() => expansionsHiding(props.game, props.houseRule))
 
@@ -34,7 +28,7 @@ const switchKind = computed(() => {
 const textId = useId()
 
 function switchTo(active: boolean): void {
-  switchHouseRule({ gameId: props.game.id, id: props.houseRule.id, active })
+  switchHouseRule.mutate({ gameId: props.game.id, id: props.houseRule.id, active })
 }
 </script>
 
