@@ -4,6 +4,7 @@ import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
 import { useDeleteSectionMutation, useOrderSectionsMutation } from '@/api/condensed-rules'
 import { useDragToReorder } from '@/composables/use-drag-to-reorder'
 import { useItemSheet } from '@/composables/use-item-sheet'
+import { useStayWhileRunning } from '@/composables/use-stay-while-running'
 import { useUnsavedChanges } from '@/composables/use-unsaved-changes'
 import { deleteSectionWarning } from '@/lib/utils/delete-warnings'
 import { expansionOf } from '@/lib/utils/expansions'
@@ -112,13 +113,13 @@ const sectionToDelete = computed(() => {
   }
 })
 
-async function onDelete(sectionId: number): Promise<void> {
+const onDelete = useStayWhileRunning(async (sectionId: number) => {
   await deleteSection({ gameId: props.game.id, id: sectionId })
   savedIds = savedIds.filter(id => id !== sectionId)
   sections.value = sections.value.filter(({ id }) => id !== sectionId)
   // Its "Try again" may be about editing this Section.
   saveFailed.value = false
-}
+})
 
 // Leaving goes back in the history, so the sheet's own entry has to be gone first.
 watch(() => sections.value.length === 0 && !deleteSheetIsInUrl.value, (nothingLeft) => {

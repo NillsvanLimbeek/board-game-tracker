@@ -2,6 +2,7 @@
 import type { Expansion, Game } from 'contracts'
 import { computed } from 'vue'
 import { useDeleteExpansionMutation } from '@/api/expansions'
+import { useStayWhileRunning } from '@/composables/use-stay-while-running'
 import { deleteExpansionWarning } from '@/lib/utils/delete-warnings'
 
 interface Props {
@@ -17,7 +18,8 @@ const emit = defineEmits<{
   closeAutoFocus: [event: Event]
 }>()
 
-const { mutateAsync: deleteExpansion } = useDeleteExpansionMutation()
+const { mutateAsync } = useDeleteExpansionMutation()
+const deleteExpansion = useStayWhileRunning((id: number) => mutateAsync({ gameId: props.game.id, id }))
 
 // Part of the item, so the sheet keeps showing it while it slides out after deleting.
 const expansionItem = computed(() => {
@@ -36,7 +38,7 @@ const expansionItem = computed(() => {
     :item="expansionItem"
     delete-label="Delete expansion"
     delete-failed-message="Couldn't delete the Expansion. Try again."
-    :delete-item="({ id }) => deleteExpansion({ gameId: game.id, id })"
+    :delete-item="({ id }) => deleteExpansion(id)"
     @close="emit('close')"
     @close-auto-focus="emit('closeAutoFocus', $event)"
   >

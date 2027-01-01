@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useItemSheet } from '@/composables/use-item-sheet'
+import { useStayWhileRunning } from '@/composables/use-stay-while-running'
 
 interface Props {
   id: number
@@ -28,7 +29,7 @@ const item = computed(() => ({ id: props.id, name: props.name, deleteWarning: sh
 const { item: itemToDelete, isOpenInUrl, open, close } = useItemSheet(computed(() => [item.value]))
 const deleted = ref(false)
 
-async function onDelete(): Promise<void> {
+const onDelete = useStayWhileRunning(async () => {
   deleting.value = true
   try {
     await props.deleteItem(props.id)
@@ -38,7 +39,7 @@ async function onDelete(): Promise<void> {
     deleting.value = false
     throw error
   }
-}
+})
 
 // Leaving goes back in the history, so the sheet's own entry has to be gone first.
 watch(() => deleted.value && !isOpenInUrl.value, (mayLeave) => {
