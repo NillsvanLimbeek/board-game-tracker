@@ -89,7 +89,9 @@ Every component under `src/components/` is registered globally (Nuxt UI's Vite p
 
 ### Repeated looks become base components
 
-When the same look (a set of classes, such as the square icon button) turns up in a second place, extract it into a component named `Base…`. Keep a component that only carries a look free of **Games**, API calls and routing: take what it shows through props and slots, and emit what happens. It can then move to the `ui/` package unchanged once **Game plugins** need it (ADR 0012).
+When the same look (a set of classes, such as the square icon button) turns up in a second place, extract it into a component named `Base…`. That name always means the same: the component only carries a look, and is free of **Games**, the API and routing, also through the composables, utils and components it uses. It takes what it shows through props and slots, and emits what happens, so it can move to the `ui/` package unchanged once **Game plugins** need it (ADR 0012). A link it gets as a prop is fine (`:to="to"`), on a component of Nuxt UI rather than `RouterLink`.
+
+A shared component that does depend on one of those gets a name without `Base`, such as `GameBanner`.
 
 When reviewing, search all of `src/` for look-alikes of each piece of markup or logic the diff adds, since the first copy is often in a file the diff doesn't touch. Report the paths of the copies you find.
 

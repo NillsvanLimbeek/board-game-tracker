@@ -147,6 +147,11 @@ export default antfu(
     rules: { 'standards/component-folder': 'error' },
   },
   {
+    files: ['frontend/src/components/base-*/**/*.{ts,vue}'],
+    ignores: ['**/*.spec.ts'],
+    rules: { 'standards/app-free-bases': 'error' },
+  },
+  {
     files: ['frontend/src/**/*.vue'],
     rules: {
       'standards/class-object-syntax': 'error',
