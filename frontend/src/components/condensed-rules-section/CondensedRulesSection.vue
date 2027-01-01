@@ -9,13 +9,13 @@ import { hasText } from '@/lib/utils/sections'
 interface Props {
   game: Game
   section: Section
-  editPath: string
 }
 
 const props = defineProps<Props>()
 
 const expansion = computed(() => expansionOf(props.game, props.section))
 const houseRules = computed(() => applyingHouseRulesOfSection(props.game, props.section.id))
+const editPath = computed(() => `/games/${props.game.id}/condensed-rules/${props.section.id}`)
 </script>
 
 <template>

@@ -2,7 +2,7 @@
 import type { Game, HouseRule } from 'contracts'
 import { computed, useId } from 'vue'
 import { HOUSE_RULE_LOOK_CLASSES, WHOLE_GAME_LABEL } from '@/lib/constants/house-rules'
-import { expansionToLabel } from '@/lib/utils/house-rules'
+import { expansionUnlessOfSection } from '@/lib/utils/house-rules'
 
 interface Props {
   game: Game
@@ -51,7 +51,7 @@ const titleId = useId()
         v-for="houseRule in houseRules"
         :key="houseRule.id"
         :house-rule="houseRule"
-        :expansion="expansionToLabel(game, houseRule)"
+        :expansion="expansionUnlessOfSection(game, houseRule)"
         class="py-2.5 first:pt-0 last:pb-0"
       />
     </div>
