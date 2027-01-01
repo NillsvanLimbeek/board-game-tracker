@@ -1,5 +1,6 @@
 import type { ESLint } from 'eslint'
 import { apiClientOnly } from './api-client-only'
+import { appFreeBases } from './app-free-bases'
 import { barrelOnly } from './barrel-only'
 import { classObjectSyntax } from './class-object-syntax'
 import { componentFolder } from './component-folder'
@@ -24,6 +25,7 @@ import { vueFreeUtils } from './vue-free-utils'
 export const standards: ESLint.Plugin = {
   rules: {
     'api-client-only': apiClientOnly,
+    'app-free-bases': appFreeBases,
     'barrel-only': barrelOnly,
     'class-object-syntax': classObjectSyntax,
     'component-folder': componentFolder,
