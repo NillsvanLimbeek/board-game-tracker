@@ -69,6 +69,7 @@ declare module 'vue' {
     GameListSkeleton: typeof import('./src/components/game-list-skeleton/GameListSkeleton.vue')['default']
     GameLoadError: typeof import('./src/components/game-load-error/GameLoadError.vue')['default']
     GameNotFound: typeof import('./src/components/game-not-found/GameNotFound.vue')['default']
+    GamePageStates: typeof import('./src/components/game-page-states/GamePageStates.vue')['default']
     GameRow: typeof import('./src/components/game-row/GameRow.vue')['default']
     GameRowSkeleton: typeof import('./src/components/game-row-skeleton/GameRowSkeleton.vue')['default']
     GameTile: typeof import('./src/components/game-tile/GameTile.vue')['default']

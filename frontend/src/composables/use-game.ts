@@ -1,15 +1,9 @@
-import type { Game } from 'contracts'
-import type { ComputedRef, MaybeRefOrGetter } from 'vue'
+import type { MaybeRefOrGetter } from 'vue'
+import type { GameQuery } from '@/lib/types/game-query'
 import { computed, toValue } from 'vue'
 import { useGamesQuery } from '@/api/games'
 
-export function useGame(id: MaybeRefOrGetter<string>): {
-  game: ComputedRef<Game | undefined>
-  games: ComputedRef<Game[] | undefined>
-  mayStillLoad: ComputedRef<boolean>
-  loadFailed: ComputedRef<boolean>
-  retry: () => void
-} {
+export function useGame(id: MaybeRefOrGetter<string>): GameQuery {
   const { data, isPending, isFetching, isError, refetch } = useGamesQuery()
 
   return {
