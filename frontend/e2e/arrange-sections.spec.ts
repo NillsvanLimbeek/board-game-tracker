@@ -2,6 +2,7 @@ import { arrangedHeadings, arrangedRow, askToDeleteSection, CANCEL_DELETING, cen
 import { pageScrollTop } from './utils/column'
 import { createSection, scrollToSection, sectionChips, startCondensedRules } from './utils/condensed-rules'
 import { createExpansion, expansionSwitch, switchExpansionOff } from './utils/expansions'
+import { fontsLoaded } from './utils/fonts'
 import { readGame } from './utils/games'
 import { holdRequests } from './utils/hold-requests'
 import { WAYS_TO_CLOSE_SHEET } from './utils/quick-actions'
@@ -18,7 +19,7 @@ test.describe('with the arrow keys', () => {
     const orderRequests = recordOrderRequests(page)
     await page.goto('/games/1/condensed-rules')
     await page.getByRole('link', { name: 'Arrange sections' }).click()
-    await expect(page.getByRole('heading', { name: 'Arrange sections' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Arrange', exact: true })).toBeVisible()
     await expect(arrangedHeadings(page)).toHaveText(['Setup', 'A turn', 'End'])
 
     await sectionHandle(page, 'Setup').focus()
@@ -201,6 +202,17 @@ test('opens after scrolling too', async ({ page, request }) => {
   await page.getByRole('link', { name: 'Arrange sections' }).click()
 
   await expect(page).toHaveURL('/games/1/condensed-rules/arrange')
+})
+
+test('shows its title in full on a phone 320 px wide', async ({ page, request }) => {
+  await page.setViewportSize({ width: 320, height: 800 })
+  await startCondensedRules(request, 1, ['Setup'])
+  await page.goto('/games/1/condensed-rules/arrange')
+
+  const title = page.getByRole('heading', { level: 1 })
+  await expect(title).toHaveText('Arrange')
+  await fontsLoaded(page)
+  expect(await title.evaluate(el => el.scrollWidth - el.clientWidth)).toBe(0)
 })
 
 test('opens with a single Section, without the hint', async ({ page, request }) => {
