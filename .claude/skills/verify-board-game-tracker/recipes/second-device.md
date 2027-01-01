@@ -54,7 +54,7 @@ Start each from step 1. When the `goto` there leaves an editor with unsaved chan
 | `/games/1/house-rules/new`, with the Expansion `Jagged Earth` chosen | the same | the same |
 | `/games/1/condensed-rules/1`, with only the heading changed | `put` `sections/1` with `{ heading: 'Setup', text: 'Newer text', expansionId: null }` | `Newer text`, which is still stored after saving the heading |
 
-The Section rows fail while #96 is open, and the last one while #131 is.
+Rows 1 and 3 fail while #96 is open, and row 5 while #131 is.
 
 ## Gotchas
 

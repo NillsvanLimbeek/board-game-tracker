@@ -2,7 +2,7 @@
 
 `verify pw route "<url>" --status=500` makes every request to a URL fail at once. Use this recipe when timing matters: the user leaves before the save ends, or taps again while it's still going. `page.route` in `run-code` can delay a request, and treat the first one differently from the second.
 
-Replies that succeed come from the real API (`route.continue()`). Remove the routes afterwards with `verify pw run-code "async page => { await page.unrouteAll() }"`, since `verify pw unroute` only knows those of `verify pw route`.
+Let a save succeed with `route.continue()`. Remove the routes afterwards with `verify pw run-code "async page => { await page.unrouteAll() }"`, since `verify pw unroute` only knows those of `verify pw route`.
 
 ## Leaving before the save fails
 
