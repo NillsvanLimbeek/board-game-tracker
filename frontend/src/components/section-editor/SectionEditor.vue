@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { Game, Section, SectionRequest } from 'contracts'
 import { SectionRequestSchema } from 'contracts'
-import { computed, useTemplateRef, watch } from 'vue'
+import { computed, ref, useTemplateRef, watch } from 'vue'
 import { useCreateSectionMutation, useDeleteSectionMutation, useUpdateSectionMutation } from '@/api/condensed-rules'
 import { useEditorFields } from '@/composables/use-editor-fields'
 import { deleteSectionWarning } from '@/lib/utils/delete-warnings'
@@ -35,6 +35,7 @@ const { saved, state, followNewest } = useEditorFields(newestFields())
 const currentHeading = computed(() => state.heading.trim() || saved.heading)
 
 const headingField = useTemplateRef('headingField')
+const headingIsFocused = ref(false)
 
 function headingIsCompact(writing: boolean): boolean {
   return writing && state.heading.trim() !== ''
@@ -69,6 +70,7 @@ async function save(fields: SectionRequest): Promise<void> {
     text-label="Text"
     text-placeholder="Write the rule as you'd explain it at the table…"
     text-class="min-h-60"
+    :other-field-focused="headingIsFocused"
     @other-field-invalid="headingField?.focus()"
     @close="emit('close')"
   >
@@ -82,12 +84,17 @@ async function save(fields: SectionRequest): Promise<void> {
           {{ state.heading }}
         </p>
       </BaseLabelledHeading>
-      <SectionHeadingField
+      <div
         v-show="!headingIsCompact(writing)"
-        ref="headingField"
-        v-model="state.heading"
-        :autofocus="!section"
-      />
+        @focusin="headingIsFocused = true"
+        @focusout="headingIsFocused = false"
+      >
+        <SectionHeadingField
+          ref="headingField"
+          v-model="state.heading"
+          :autofocus="!section"
+        />
+      </div>
       <ExpansionField
         v-if="game.expansions.length > 0"
         v-show="!headingIsCompact(writing)"
