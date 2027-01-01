@@ -13,4 +13,4 @@ A Section's text is Markdown, but it's written in a rich text editor (`UEditor`)
 - Two lists in a row take different markers (`-` and `*`, `1.` and `1)`), or Markdown would join them.
 - Empty paragraphs aren't saved, as Markdown has none.
 - The editor's list items have to start with a paragraph, or it moves the list inside out of the item. `renderEditorHtml` adds an empty one to an item that starts with a list. The reading page leaves it out.
-- The editor doesn't nest lists deeper than 11 levels (`MAX_LIST_LEVELS`): on a 320px wide phone, level 12 starts past the edge of the screen. Safari's HTML parser also drops text from some 250 levels on. A paste that would go deeper does nothing. Text that was saved deeper before stays as it is, as the parser for the reading page has no limit.
+- The editor doesn't nest lists deeper than 11 levels (`MAX_LIST_LEVELS`): on a 320px wide phone, level 12 starts past the edge of the screen. Safari's HTML parser also drops text from some 250 levels on. A paste that would go deeper is refused with a message. Text that was saved deeper before stays as it is, as the parser for the reading page has no limit.

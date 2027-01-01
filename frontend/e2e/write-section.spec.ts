@@ -10,6 +10,7 @@ import { returnToTab } from './utils/return-to-tab'
 import { askToDeleteOpenSection, caretAboveToolbar, closeKeyboard, deleteButton, expansionChip, expansionChoice, failSaving, formattingButton, headingField, leaveQuestion, nestedListText, openKeyboard, pasteText, saveButton, shownText, textField, typeNestedList } from './utils/section-editor'
 import { HOUSE_COLOR, pressAndReadBackground, settledBackground, YOURS_COLOR } from './utils/settled-background'
 import { expect, test } from './utils/test'
+import { toasts } from './utils/toasts'
 
 test.use({
   library: ['Wingspan'],
@@ -254,6 +255,17 @@ test.describe('editing a Section', () => {
 
     await expect(page.getByTestId('section-text')).toContainText('L12')
     expect((await readGame(request, 1))?.sections[0]?.text).toBe(`${nestedListText(11)}\n${'  '.repeat(10)}- L12`)
+  })
+
+  test('says so when a pasted list would go deeper than 11 levels', { tag: '@also-desktop' }, async ({ page, request }) => {
+    await createSection(request, 1, { heading: 'A turn' })
+    await page.goto('/games/1/condensed-rules/1')
+    await textField(page).click()
+    await typeNestedList(page, 11)
+    await pasteText(page, '<ul><li><p>Food</p><ul><li><p>Eggs</p></li></ul></li></ul>', 'text/html')
+
+    await expect(toasts(page)).toContainText('Couldn\'t paste. Lists can be 11 levels deep at most.')
+    await expect(textField(page)).not.toContainText('Eggs')
   })
 
   test('keeps a saved list that is deeper than you can nest, also after undoing', async ({ page, request }) => {
