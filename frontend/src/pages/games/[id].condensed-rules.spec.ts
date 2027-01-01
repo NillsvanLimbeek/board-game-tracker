@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { expansionLabels, houseRuleTitles, openCondensedRules, openCondensedRulesOf, sectionText, shownHouseRules, textsOf } from '@/lib/test-utils/condensed-rules'
+import { expansionLabels, houseRuleLabels, houseRuleTitles, openCondensedRules, openCondensedRulesOf, sectionText, shownHouseRules, textsOf } from '@/lib/test-utils/condensed-rules'
 import { jsonResponse } from '@/lib/test-utils/fetch'
 import { button } from '@/lib/test-utils/form'
 import { waitForTitle } from '@/lib/test-utils/game-page'
@@ -191,6 +191,49 @@ describe('condensed rules page', () => {
     expect(textsOf(wrapper, '[data-testid="house-rule-text"] strong')).toEqual(['six'])
     expect(textsOf(wrapper, '[data-testid="house-rule-text"] li')).toEqual(['Read aloud', 'Skip flavour text'])
     expect(wrapper.text()).toContain('2 sections · 1 still empty · 4 house rules')
+  })
+
+  it('labels a House rule with its Expansion, unless its Section has the same label', async () => {
+    const wrapper = await openCondensedRulesOf(fetchMock, {
+      name: 'Wingspan',
+      expansions: ['Oceania', 'Asia'],
+      sections: [
+        { heading: 'Setup', text: 'Deal 5 bird cards.' },
+        { heading: 'Nectar', text: 'Any food.', expansion: 'Oceania' },
+      ],
+      houseRules: [
+        { text: 'No snacks.', active: true },
+        { text: 'Skip the map.', active: true, expansion: 'Asia' },
+        { text: 'Deal six.', active: true, section: 'Setup' },
+        {
+          text: 'Take a nectar.',
+          active: true,
+          section: 'Setup',
+          expansion: 'Oceania',
+        },
+        {
+          text: 'Keep nectar.',
+          active: true,
+          section: 'Nectar',
+          expansion: 'Oceania',
+        },
+        {
+          text: 'Share nectar.',
+          active: true,
+          section: 'Nectar',
+          expansion: 'Asia',
+        },
+      ],
+    })
+
+    expect(houseRuleLabels(wrapper)).toEqual({
+      'No snacks.': [],
+      'Skip the map.': ['Asia'],
+      'Deal six.': [],
+      'Take a nectar.': ['Oceania'],
+      'Keep nectar.': [],
+      'Share nectar.': ['Asia'],
+    })
   })
 
   it('shows and counts only the House rules that apply', async () => {

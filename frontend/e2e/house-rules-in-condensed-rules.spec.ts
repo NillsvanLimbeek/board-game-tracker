@@ -1,8 +1,10 @@
 import { arrangedHeadings, askToDeleteSection, confirmDeletingSection, deleteQuestion, sectionContents } from './utils/arrange-sections'
+import { sidewaysScroll } from './utils/column'
 import { createSection, sectionChips } from './utils/condensed-rules'
 import { createExpansion, expansionSwitch, switchExpansionOff } from './utils/expansions'
 import { holdRequests } from './utils/hold-requests'
-import { createHouseRule, houseRulesCard, houseRulesUnder, houseRuleSwitch, switchHouseRuleOff, wholeGameHouseRules } from './utils/house-rules'
+import { createHouseRule, houseRulesCard, houseRulesUnder, houseRuleSwitch, notedHouseRule, switchHouseRuleOff, wholeGameHouseRules } from './utils/house-rules'
+import { UNBROKEN_NAME } from './utils/labelled-headings'
 import { askToDeleteOpenSection, shownText } from './utils/section-editor'
 import { expect, test } from './utils/test'
 
@@ -59,6 +61,44 @@ test('hides a House rule along with its Expansion, and brings it back', async ({
   await expect(card).toContainText('1 house rule inside')
   await card.click()
   await expect(houseRulesUnder(page, 'Setup')).toHaveText(['Skip the tide track.'])
+})
+
+test('labels a House rule with its Expansion, at the top and below a Section of the base game', async ({ page, request }) => {
+  const { id: expansionId } = await createExpansion(request, 1, 'Undertow')
+  const setup = await createSection(request, 1, { heading: 'Setup' })
+  const reef = await createSection(request, 1, { heading: 'Reef encounters', expansionId })
+  await createHouseRule(request, 1, { text: 'No snacks.' })
+  await createHouseRule(request, 1, { text: 'Start at high tide.', expansionId })
+  await createHouseRule(request, 1, { text: 'Skip the tide track.', sectionId: setup.id, expansionId })
+  await createHouseRule(request, 1, { text: 'Draw two.', sectionId: reef.id, expansionId })
+
+  await page.goto('/games/1/condensed-rules')
+
+  await expect(notedHouseRule(page, 'Start at high tide.').getByTestId('pill')).toHaveText('Undertow')
+  await expect(notedHouseRule(page, 'Skip the tide track.').getByTestId('pill')).toHaveText('Undertow')
+  await expect(notedHouseRule(page, 'No snacks.')).toBeVisible()
+  await expect(notedHouseRule(page, 'No snacks.').getByTestId('pill')).toHaveCount(0)
+  await expect(notedHouseRule(page, 'Draw two.')).toBeVisible()
+  await expect(notedHouseRule(page, 'Draw two.').getByTestId('pill')).toHaveCount(0)
+})
+
+test('doesn\'t scroll sideways for a House rule of an Expansion with one very long word as its name', async ({ page, request }) => {
+  await page.setViewportSize({ width: 320, height: 900 })
+  const { id: expansionId } = await createExpansion(request, 1, UNBROKEN_NAME)
+  const setup = await createSection(request, 1, { heading: 'Setup' })
+  await createHouseRule(request, 1, { text: 'Start at high tide.', expansionId })
+  await createHouseRule(request, 1, { text: 'Skip the tide track.', sectionId: setup.id, expansionId })
+
+  await page.goto('/games/1/condensed-rules')
+
+  for (const text of ['Start at high tide.', 'Skip the tide track.']) {
+    const houseRule = notedHouseRule(page, text)
+    await expect(houseRule.getByTestId('pill')).toHaveText(UNBROKEN_NAME)
+    const row = (await houseRule.boundingBox())!
+    const label = (await houseRule.getByTestId('pill').boundingBox())!
+    expect(label.width).toBeLessThanOrEqual(row.width)
+  }
+  expect(await sidewaysScroll(page)).toBe(0)
 })
 
 test('counts all House rules of each Section while arranging, also those that don\'t apply', async ({ page, request }) => {

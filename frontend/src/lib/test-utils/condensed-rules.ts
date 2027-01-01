@@ -33,6 +33,13 @@ export function expansionLabels(wrapper: VueWrapper): Record<string, string[]> {
   ]))
 }
 
+export function houseRuleLabels(wrapper: VueWrapper): Record<string, string[]> {
+  return Object.fromEntries(wrapper.findAll('[data-testid="house-rule"]').map(houseRule => [
+    houseRule.get('[data-testid="house-rule-text"]').text(),
+    textsOf(houseRule, '[data-testid="pill"]'),
+  ]))
+}
+
 export function shownHouseRules(wrapper: VueWrapper): Record<string, string[]> {
   const texts = '[data-testid="house-rule-text"]'
   const sections = wrapper.findAll('section')

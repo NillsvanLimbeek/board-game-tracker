@@ -1,16 +1,21 @@
 <script setup lang="ts">
-import type { Expansion, HouseRule, Section } from 'contracts'
+import type { Game, Section } from 'contracts'
+import { computed } from 'vue'
 import { MUTED_ITALICS_CLASS } from '@/lib/constants/markdown'
+import { expansionOf } from '@/lib/utils/expansions'
+import { applyingHouseRulesOfSection } from '@/lib/utils/house-rules'
 import { hasText } from '@/lib/utils/sections'
 
 interface Props {
+  game: Game
   section: Section
-  expansion?: Expansion
-  houseRules: HouseRule[]
   editPath: string
 }
 
-defineProps<Props>()
+const props = defineProps<Props>()
+
+const expansion = computed(() => expansionOf(props.game, props.section))
+const houseRules = computed(() => applyingHouseRulesOfSection(props.game, props.section.id))
 </script>
 
 <template>
@@ -60,6 +65,7 @@ defineProps<Props>()
       v-for="houseRule in houseRules"
       :key="houseRule.id"
       kind="sticker"
+      :game="game"
       :house-rules="[houseRule]"
       class="mt-3 ml-5"
     />

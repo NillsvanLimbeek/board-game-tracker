@@ -16,6 +16,7 @@ const houseRules = computed(() => applyingHouseRulesOfSection(props.game, null))
   <HouseRuleNote
     v-if="houseRules.length > 0"
     kind="block"
+    :game="game"
     :house-rules="houseRules"
   />
 </template>

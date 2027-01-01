@@ -77,6 +77,7 @@ declare module 'vue' {
     HouseRuleCard: typeof import('./src/components/house-rule-card/HouseRuleCard.vue')['default']
     HouseRuleEditor: typeof import('./src/components/house-rule-editor/HouseRuleEditor.vue')['default']
     HouseRuleNote: typeof import('./src/components/house-rule-note/HouseRuleNote.vue')['default']
+    HouseRuleNoteItem: typeof import('./src/components/house-rule-note-item/HouseRuleNoteItem.vue')['default']
     HouseRuleRow: typeof import('./src/components/house-rule-row/HouseRuleRow.vue')['default']
     HouseRulesCard: typeof import('./src/components/house-rules-card/HouseRulesCard.vue')['default']
     HouseRuleSectionField: typeof import('./src/components/house-rule-section-field/HouseRuleSectionField.vue')['default']
