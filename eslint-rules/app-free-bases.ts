@@ -3,12 +3,16 @@ import { readFileSync, statSync } from 'node:fs'
 import { join, relative, resolve, sep } from 'node:path'
 import ts from 'typescript'
 
-// Games, the API and routing.
+// `contracts` stands for Games: only their types and schemas come from there.
 const APP_MODULES = /^(?:contracts|@\/api|@tanstack\/vue-query|vue-router)(?:\/|$)/
 
 const SHAREABLE_COMPONENTS = /^(?:Base|U)[A-Z]|^(?:Component|KeepAlive|Suspense|Teleport|Transition|TransitionGroup)$/
 
 const LINK_ATTRIBUTES = '/^(to|href)$/'
+
+function pascalCase(tag: string): string {
+  return tag.replace(/(?:^|-)([a-z])/g, (_, letter: string) => letter.toUpperCase())
+}
 
 /** An import of our own as the app writes it from elsewhere: `@/composables/use-back`. */
 function aliasedName(source: string, folder: string, srcFolder: string): string {
@@ -85,6 +89,7 @@ export const appFreeBases: Rule.RuleModule = {
       ImportExpression: reportImport,
       ExportAllDeclaration: reportImport,
       ExportNamedDeclaration: reportImport,
+      TSImportType: reportImport,
     }
 
     const { defineTemplateBodyVisitor } = context.sourceCode.parserServices
@@ -92,8 +97,8 @@ export const appFreeBases: Rule.RuleModule = {
       return script
 
     return defineTemplateBodyVisitor({
-      'VElement[rawName=/^[A-Z]/]': ({ rawName, loc }: Rule.Node & { rawName: string }) => {
-        if (!SHAREABLE_COMPONENTS.test(rawName)) {
+      'VElement[rawName=/^[A-Z]|-/]': ({ rawName, loc }: Rule.Node & { rawName: string }) => {
+        if (!SHAREABLE_COMPONENTS.test(pascalCase(rawName))) {
           context.report({
             loc: loc!,
             messageId: 'appComponent',
