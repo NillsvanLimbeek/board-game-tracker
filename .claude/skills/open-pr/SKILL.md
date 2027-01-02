@@ -3,7 +3,7 @@ name: open-pr
 description: Ship finished work as a PR, in logical commits on a pushed branch. Use when a change is implemented, reviewed and verified, or when the user asks to commit, push or open a PR.
 ---
 
-Turn the finished work into a PR the user can review commit by commit. The user has approved committing, pushing and opening the PR for all finished work, so run every step without asking. Anything they typed after the command (an issue number, a branch name, files to leave out) overrides the defaults below.
+Turn the finished work into a PR the user can review commit by commit. The user has approved committing, pushing, creating issues for what it leaves open (step 5), and opening the PR for all finished work, so run every step without asking. Anything they typed after the command (an issue number, a branch name, files to leave out) overrides the defaults below.
 
 ## 1. Take stock
 
@@ -37,9 +37,17 @@ Done when all of this work is committed, every commit passes, and lint is clean.
 
 Run `git push -u origin <branch>`. If step 2 took unpushed commits off `main`, then run `git branch -f main origin/main`: PRs here are rebase-merged, which would leave the old copies on the local `main`.
 
-## 5. Open the PR
+## 5. Create issues for what stays open
 
 This machine also has a work account in `gh`. Run `gh auth status --active`, and if it isn't `NillsvanLimbeek`, run `gh auth switch --hostname github.com --user NillsvanLimbeek`.
+
+A merged PR is no place to track a defect, so each one gets an issue: everything the reviews or checks turned up that this work doesn't fix, and every check only the user can do, such as on a real phone. Checks you skipped go under _Testing_, and limits chosen on purpose and conflicts with open PRs under _Known limits_.
+
+For each, search first, with a few different words: `gh issue list --state all --search "<words>"`, and the rejected requests in `.out-of-scope/`. When nothing covers it, create one with the label `needs-triage`, plus `bug` for a defect. Write what goes wrong, the steps to see it and where it was found. If you only know it from reading the code, say so.
+
+Done when every such defect and check has an issue number, or an entry in `.out-of-scope/`.
+
+## 6. Open the PR
 
 If the branch already has an open PR, update its body to cover the new commits. Otherwise create one against `main`. Pass the body with `--body-file`. The title follows the commit message style, and the body has these parts, leaving out any that would be empty:
 
@@ -47,9 +55,9 @@ If the branch already has an open PR, update its body to cover the new commits. 
 - **Reviewing by commit:** a numbered list of the commits and what to look at in each. Only with two or more commits.
 - **New components:** the entries described in _Components_ in `CODING_STANDARDS.md`, for each component `pnpm components --new` lists.
 - **Choices to check:** decisions the issue didn't settle, with the reason.
-- **Known limits:** what the work leaves open, including defects the reviews or checks turned up that it doesn't fix.
+- **Known limits:** what the work leaves open, with the issue number from step 5 for each that has one.
 - **Testing:** what you ran and its result, including failures and what you didn't run. For e2e, give only the specs you ran locally and their results; the full Playwright suite is left to CI.
 
-## 6. Report
+## 7. Report
 
-List the commits and any files you left out. For each defect under _Known limits_ that has no issue yet, offer to create one, since a merged PR is no place to track it. Then end with the full PR URL on its own line.
+List the commits and any files you left out. List the issues you created, with their links, so the user can close any they don't want. Then end with the full PR URL on its own line.

@@ -51,12 +51,15 @@ Done when `gh pr view <n> --json state` says `MERGED`.
 
 ## 3. Update main
 
+Run steps 3 and 4 from the main checkout, the first entry of `git worktree list`, since the PR's own worktree is about to go:
+
 ```sh
+cd <main checkout>
 git switch main
 git pull --rebase --autostash origin main
 ```
 
-This keeps unpushed commits on `main`, on top of the merged ones. On a conflict, in the rebase or in restoring the autostash, stop and show the conflicting files.
+This keeps unpushed commits on `main`, on top of the merged ones. If the main checkout is on a branch other than the PR's, another session may be working there: leave it on that branch, update `main` with `git fetch origin main:main` instead, and report it. On a conflict, in the rebase or in restoring the autostash, stop and show the conflicting files.
 
 Done when `git merge-base --is-ancestor origin/main main` succeeds and `origin/main` contains the PR's `mergeCommit`.
 
@@ -94,3 +97,7 @@ Done when `git branch -a --list '*<branch>'` shows only copies you kept on purpo
 ## 5. Report
 
 Give the PR's title and URL, the commit `main` is now on, which branches and worktrees were deleted or kept and why, and any PRs you retargeted. Say whether the combined test ran; it leaves e2e to the CI run on `main`. If other open PRs now conflict with `main`, name them.
+
+Then follow the runs on `main` to the end, since they are the first to run e2e on the merged PRs together. Each merge starts its own, so for every PR's `mergeCommit`, list them with `gh run list --commit <sha> --json databaseId,workflowName,status` (they take a few seconds to appear) and run `gh run watch <id> --exit-status` in the background.
+
+Done when every run has finished and the user has its result. For a failed run, give its URL, the failing job and the error from `gh run view <id> --log-failed`, and say whether the merged code or something else, such as the setup, caused it. If a rerun would pass, the cause still needs an issue: name the one that covers it, or create one labelled `bug` and `needs-triage`.
