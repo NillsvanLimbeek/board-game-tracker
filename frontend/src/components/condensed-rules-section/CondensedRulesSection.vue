@@ -4,6 +4,7 @@ import { computed } from 'vue'
 import { MUTED_ITALICS_CLASS } from '@/lib/constants/markdown'
 import { expansionOf } from '@/lib/utils/expansions'
 import { applyingHouseRulesOfSection } from '@/lib/utils/house-rules'
+import { sectionPath } from '@/lib/utils/page-paths'
 import { hasText } from '@/lib/utils/sections'
 
 interface Props {
@@ -15,7 +16,7 @@ const props = defineProps<Props>()
 
 const expansion = computed(() => expansionOf(props.game, props.section))
 const houseRules = computed(() => applyingHouseRulesOfSection(props.game, props.section.id))
-const editPath = computed(() => `/games/${props.game.id}/condensed-rules/${props.section.id}`)
+const editPath = computed(() => sectionPath(props.game.id, props.section.id))
 </script>
 
 <template>

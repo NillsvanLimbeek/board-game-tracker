@@ -2,6 +2,7 @@
 import type { Game } from 'contracts'
 import { computed } from 'vue'
 import { sectionsOfExpansion } from '@/lib/utils/expansions'
+import { newSectionPath } from '@/lib/utils/page-paths'
 
 interface Props {
   game: Game
@@ -46,7 +47,7 @@ const expansionsWithSections = computed(() =>
     </ul>
     <BaseDashedButton
       block
-      :to="`/games/${game.id}/condensed-rules/new`"
+      :to="newSectionPath(game.id)"
       icon="i-lucide-plus"
       class="mt-3 min-h-15 text-text"
     >

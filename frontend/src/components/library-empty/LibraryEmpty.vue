@@ -1,3 +1,7 @@
+<script setup lang="ts">
+import { newGamePath } from '@/lib/utils/page-paths'
+</script>
+
 <template>
   <BaseNotice
     data-testid="library-empty"
@@ -11,7 +15,7 @@
     </p>
     <BasePrimaryButton
       label="Add a game"
-      to="/games/new"
+      :to="newGamePath()"
       icon="i-lucide-plus"
       class="mt-8 gap-3 px-8 shadow-[0_8px_32px_-4px] shadow-yours/40"
     />

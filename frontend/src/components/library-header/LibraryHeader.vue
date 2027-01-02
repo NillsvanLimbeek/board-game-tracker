@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { newGamePath } from '@/lib/utils/page-paths'
 
 interface Props {
   gameCount?: number
@@ -25,7 +26,7 @@ const libraryIsEmpty = computed(() => props.gameCount === 0)
     </div>
     <UButton
       v-if="!libraryIsEmpty"
-      to="/games/new"
+      :to="newGamePath()"
       aria-label="Add a game"
       icon="i-lucide-plus"
       size="lg"

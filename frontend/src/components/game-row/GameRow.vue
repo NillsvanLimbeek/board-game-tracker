@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { Game } from 'contracts'
+import { gamePath } from '@/lib/utils/page-paths'
 
 interface Props {
   game: Game
@@ -23,7 +24,7 @@ defineSlots<{
     class="flex items-center rounded-2xl bg-card pr-3"
   >
     <RouterLink
-      :to="`/games/${game.id}`"
+      :to="gamePath(game.id)"
       class="flex min-w-0 flex-1 items-center gap-4 rounded-2xl p-3 pr-4"
     >
       <GameTile :game="game" />

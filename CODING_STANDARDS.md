@@ -116,6 +116,10 @@ Draw icons with `UIcon`, or with a component's own icon prop (`icon`, `leading-i
 
 The build bundles the icon names it finds written out in full in `.vue` files. One it misses is fetched from the Iconify API and doesn't show offline (ADR 0005).
 
+## Page paths
+
+Link and navigate to a page with its function from `lib/utils/page-paths.ts` (`gamePath(game.id)`), and add one there for each new page. Specs and end-to-end tests write paths out in full, so they fail when a path changes by accident.
+
 ## API calls
 
 The frontend calls the API with `get`, `post`, `put`, `patch` and `del` from `@/api/client`. Each accepts only the routes in its own map (`routes-get.ts`, …), so a new endpoint starts there, with its types from `contracts/`. Write routes out in full.

@@ -2,6 +2,7 @@
 import type { Game } from 'contracts'
 import { computed } from 'vue'
 import { applyingHouseRuleCountLabel } from '@/lib/utils/house-rules'
+import { arrangeSectionsPath, newSectionPath } from '@/lib/utils/page-paths'
 import { hasText, visibleSections, visibleSectionsLabel } from '@/lib/utils/sections'
 
 interface Props {
@@ -45,7 +46,7 @@ const subtitle = computed(() => {
       #actions="{ titleIsHidden }"
     >
       <BaseCompactButton
-        :to="`/games/${game.id}/condensed-rules/new`"
+        :to="newSectionPath(game.id)"
         aria-label="Add section"
         icon="i-lucide-plus"
         color="game"
@@ -61,7 +62,7 @@ const subtitle = computed(() => {
         </span>
       </BaseCompactButton>
       <BaseIconButton
-        :to="`/games/${game.id}/condensed-rules/arrange`"
+        :to="arrangeSectionsPath(game.id)"
         aria-label="Arrange sections"
         icon="i-lucide-list-chevrons-up-down"
       />

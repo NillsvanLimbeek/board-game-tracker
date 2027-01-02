@@ -2,10 +2,11 @@
 import { useRoute } from 'vue-router'
 import { useBack } from '@/composables/use-back'
 import { useGame } from '@/composables/use-game'
+import { gamePath } from '@/lib/utils/page-paths'
 
 const route = useRoute('/games/[id].house-rules')
 const gameQuery = useGame(() => String(route.params.id))
-const backToGame = useBack(() => `/games/${route.params.id}`)
+const backToGame = useBack(() => gamePath(String(route.params.id)))
 </script>
 
 <template>

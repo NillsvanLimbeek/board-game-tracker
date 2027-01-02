@@ -2,6 +2,7 @@
 import type { Game } from 'contracts'
 import { useRouter } from 'vue-router'
 import { useDeleteGameMutation } from '@/api/games'
+import { editGamePath } from '@/lib/utils/page-paths'
 import { tileHighlightClass } from '@/lib/utils/tile-color'
 
 interface Props {
@@ -19,7 +20,7 @@ const router = useRouter()
 
 /** Replaces the open sheet's history entry, so going back from the edit page finds it closed. */
 function editGame(id: number): void {
-  router.replace(`/games/${id}/edit`)
+  router.replace(editGamePath(id))
 }
 </script>
 

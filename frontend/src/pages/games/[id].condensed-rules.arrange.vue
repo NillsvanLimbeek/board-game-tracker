@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useBack } from '@/composables/use-back'
 import { useGame } from '@/composables/use-game'
 import { useLastDefined } from '@/composables/use-last-defined'
+import { condensedRulesPath, sectionPath } from '@/lib/utils/page-paths'
 
 const route = useRoute('/games/[id].condensed-rules.arrange')
 const router = useRouter()
@@ -19,7 +20,7 @@ const shownGame = computed(() => {
 
   return game.value ?? lastGameWithSections.value
 })
-const backToRules = useBack(() => `/games/${route.params.id}/condensed-rules`)
+const backToRules = useBack(() => condensedRulesPath(String(route.params.id)))
 </script>
 
 <template>
@@ -32,7 +33,7 @@ const backToRules = useBack(() => `/games/${route.params.id}/condensed-rules`)
       <SectionArranger
         :game="content"
         @close="backToRules"
-        @edit="sectionId => router.push(`/games/${route.params.id}/condensed-rules/${sectionId}`)"
+        @edit="sectionId => router.push(sectionPath(String(route.params.id), sectionId))"
       />
     </template>
     <template #skeleton>
