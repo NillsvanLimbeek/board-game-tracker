@@ -27,7 +27,7 @@ verify pw --raw find "save the switch"
 verify proof save-failed-after-leaving
 ```
 
-The Game page should say `Couldn't save the switch for a house rule. Try again.` `No matches found` means that the user isn't told (#109). Going back to the list should show the switch on.
+The Game page should say `Couldn't save the switch for a house rule. Try again.` `No matches found` means that the user isn't told. Going back to the list should show the switch on.
 
 For another save, change the URL pattern, the tap, and what the next screen waits for. The waiting before `await failed` matters: without it, the next tap can land on the screen that's being left.
 
