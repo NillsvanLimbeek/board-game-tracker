@@ -3,8 +3,10 @@ import type { FormErrorEvent, FormState, FormSubmitEvent } from '@nuxt/ui'
 import type { GenericSchema, InferInput, InferOutput } from 'valibot'
 import type { CoveredEdges } from '@/lib/types/scroll'
 import { computed, ref, useTemplateRef, watch } from 'vue'
+import { useErrorToast } from '@/composables/use-error-toast'
 import { useKeyboardHeight } from '@/composables/use-keyboard-height'
 import { useUnsavedChanges } from '@/composables/use-unsaved-changes'
+import { MAX_LIST_LEVELS } from '@/lib/constants/markdown'
 
 interface Props {
   overline: string
@@ -62,6 +64,13 @@ function onInvalid({ errors }: FormErrorEvent): void {
     textField.value?.focus()
   else
     emit('otherFieldInvalid')
+}
+
+const showErrorToast = useErrorToast()
+
+// Without a word, text that was cut to move it would seem to be gone.
+function onPasteTooDeep(): void {
+  showErrorToast(`Couldn't paste. Lists can be ${MAX_LIST_LEVELS} levels deep at most.`)
 }
 
 const keyboardHeight = useKeyboardHeight()
@@ -174,6 +183,7 @@ async function onSubmit({ data }: FormSubmitEvent<InferOutput<S>>): Promise<void
         :error="textError"
         :autofocus="autofocusText"
         :covered-edges="coveredEdges"
+        @paste-too-deep="onPasteTooDeep"
         @focusin="textIsFocused = true"
         @focusout="textIsFocused = false"
       />

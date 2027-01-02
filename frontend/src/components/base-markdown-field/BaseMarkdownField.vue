@@ -1,10 +1,9 @@
 <script setup lang="ts">
 import type { CoveredEdges } from '@/lib/types/scroll'
-import { useToast } from '@nuxt/ui/composables'
 import { Bold } from '@tiptap/extension-bold'
 import { Italic } from '@tiptap/extension-italic'
 import { BulletList, ListItem, ListKeymap, OrderedList } from '@tiptap/extension-list'
-import { computed, h, useId, useTemplateRef, watch } from 'vue'
+import { computed, useId, useTemplateRef, watch } from 'vue'
 import { MARKDOWN_TEXT_CLASSES, MAX_LIST_LEVELS, MUTED_ITALICS_CLASS } from '@/lib/constants/markdown'
 import { listLevels } from '@/lib/utils/list-levels'
 import { renderEditorHtml, toMarkdown } from '@/lib/utils/markdown'
@@ -21,11 +20,13 @@ interface Props {
 
 defineProps<Props>()
 
+const emit = defineEmits<{
+  pasteTooDeep: []
+}>()
+
 const markdown = defineModel<string>({ required: true })
 
 const id = useId()
-
-const { add: addToast } = useToast()
 
 const ListItemWithMaxLevels = ListItem.extend({
   dispatchTransaction({ transaction, next }) {
@@ -37,13 +38,8 @@ const ListItemWithMaxLevels = ListItem.extend({
       return
     }
 
-    // Without a word, text that was cut to move it would seem to be gone.
-    if (transaction.getMeta('paste')) {
-      addToast({
-        // The toast's own live region is `aria-hidden`, so screen readers skip it.
-        title: () => h('span', { role: 'alert' }, `Couldn't paste. Lists can be ${MAX_LIST_LEVELS} levels deep at most.`),
-      })
-    }
+    if (transaction.getMeta('paste'))
+      emit('pasteTooDeep')
   },
 })
 
