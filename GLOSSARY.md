@@ -1,12 +1,16 @@
-# Board game companion
+# Tableside
 
-A personal app for looking up board game rules at the table: official rulebooks, hand-written condensed rules and house rules side by side.
+An app for looking up board game rules at the table: official rulebooks, hand-written condensed rules and house rules side by side.
 
 ## Library
 
 **Library**:
-The collection of all **Games**.
+All the **Games** of one **User**, private to them.
 _Avoid_: Shelf, collection
+
+**User**:
+Someone who signed up. A **User** has exactly one **Library**.
+_Avoid_: Player, member, owner
 
 **Game**:
 A board game in the **Library**. Print-and-play games are ordinary **Games**, at most carrying a **Tag** that says so.

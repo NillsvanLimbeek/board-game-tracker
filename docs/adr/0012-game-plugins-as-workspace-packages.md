@@ -11,7 +11,7 @@ Game plugins extend the app without changing it. Each one is a package in this p
 
 ## Considered Options
 
-- **Plugins installed at runtime.** Rejected: a stable public API, versioning and sandboxing are of no use to an app with one user, who writes the plugins too.
+- **Plugins installed at runtime.** Rejected: a stable public API, versioning and sandboxing are of no use when the plugins are all written by the person who maintains the app.
 - **Plugins as folders inside `frontend/`.** Simpler, and they could use its components directly. Rejected because nothing would stop a plugin and core from importing each other's internals.
 - **UI components in `contracts/`.** Rejected: `contracts/` holds the API contracts (ADR 0008), which the backend imports too.
 - **Tables per plugin.** Queryable and strictly typed. Rejected: every plugin would bring migrations, routes and contracts, and leave its tables behind when removed. The data is small, and only its own plugin reads it.
