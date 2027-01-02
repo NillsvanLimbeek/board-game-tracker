@@ -7,7 +7,7 @@ import { holdRequests } from './utils/hold-requests'
 import { askToDeleteHouseRule, changeHouseRule, confirmDeletingHouseRule, createHouseRule, deleteButton, deleteQuestion, failHouseRuleRequests, filledInLine, houseRuleCard, houseRulesCard, houseRuleSwitch, houseRuleSwitchThumb, houseRuleTexts, listedHouseRules, ruleField, sectionChoice, sectionChoiceChip, sectionChoiceScroll, switchHouseRuleOff, writingSummary } from './utils/house-rules'
 import { openQuickActions, WAYS_TO_CLOSE_SHEET } from './utils/quick-actions'
 import { returnToTab } from './utils/return-to-tab'
-import { expansionChip, expansionChoice, formattingButton, hideKeyboardButton, leaveQuestion, listItemTexts, nestedListText, openKeyboard, saveButton, shownText, textField, typeNestedList } from './utils/section-editor'
+import { expansionChip, expansionChoice, formattingButton, hideKeyboardButton, leaveQuestion, listItemLayouts, nestedListText, openKeyboard, saveButton, shownText, textField, typeNestedList } from './utils/section-editor'
 import { settledBackground, TRANSPARENT, YOURS_COLOR } from './utils/settled-background'
 import { expect, test } from './utils/test'
 import { ERROR_RING, textColors } from './utils/text-colors'
@@ -130,7 +130,7 @@ test('keeps a short word on one line at each of 11 list levels, with each level 
   await expect(houseRuleTexts(page)).toContainText('Draw11')
   await fontsLoaded(page)
 
-  const levels = await listItemTexts(houseRuleTexts(page))
+  const levels = await listItemLayouts(houseRuleTexts(page))
   expect(levels.map(({ lines }) => lines)).toEqual(Array.from({ length: 11 }).fill(1))
   const steps = levels.slice(1).map(({ left }, index) => Math.round(left - levels[index]!.left))
   expect(steps.slice(0, 2)).toEqual([24, 24])
