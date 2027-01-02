@@ -1,6 +1,6 @@
-# Board game companion
+# Tableside
 
-A personal app for looking up board game rules at the table: official rulebooks, hand-written condensed rules and house rules side by side.
+An app for looking up board game rules at the table: official rulebooks, hand-written condensed rules and house rules side by side.
 
 ## Library
 
