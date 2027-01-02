@@ -30,7 +30,6 @@ export default defineConfig({
    * tests' server uses (see e2e/utils/test.ts), so parallel tests would wipe each other's data.
    */
   workers: 1,
-  globalSetup: './e2e/global-setup.ts',
   reporter: 'html',
   use: {
     actionTimeout: 0,

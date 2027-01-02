@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process'
 import { mkdirSync, readdirSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 import process from 'node:process'
@@ -33,6 +34,18 @@ function lockCheckout(): void {
   process.on('exit', () => lock.close())
 }
 
+function migrateDatabase(): void {
+  execFileSync('pnpm', [
+    '--filter',
+    'backend',
+    'db:migrate:local',
+    '--persist-to',
+    E2E_STATE_DIR,
+  ], {
+    stdio: ['ignore', 'inherit', 'inherit'],
+  })
+}
+
 function removeOldResults(runFolder: string): void {
   mkdirSync(RESULTS_PATH, { recursive: true })
   for (const entry of readdirSync(RESULTS_PATH)) {
@@ -57,6 +70,8 @@ if (!runFolder) {
 }
 
 lockCheckout()
+// Before the server opens the database: a second process that opens it can find it locked.
+migrateDatabase()
 
 // In this process, so that a build never outlives the lock.
 const builder = await createBuilder()
