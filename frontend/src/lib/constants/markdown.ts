@@ -6,7 +6,7 @@ export const MARK_DELIMITERS: Record<Mark, string> = { strong: '**', em: '*' }
 export const SEPARATING_LETTER = '\u200B'
 export const SEPARATING_PUNCTUATION = '&#8203;'
 
-// Deeper levels have no room for a word in the House rules list on a 320px wide phone (ADR 0013).
+// On a 320px wide phone, level 11 has only 24px left for its text in the House rules list (ADR 0013).
 export const MAX_LIST_LEVELS = 11
 
 // From level 4 on, lists are indented less, to leave room for their text. A list that its item starts with isn't,

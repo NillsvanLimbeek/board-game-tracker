@@ -69,7 +69,7 @@ export function nestedListText(levels: number): string {
   return Array.from({ length: levels }, (_, index) => `${'  '.repeat(index)}- L${index + 1}`).join('\n\n')
 }
 
-export function listItemTexts(text: Locator): Promise<{ left: number, lines: number }[]> {
+export function listItemLayouts(text: Locator): Promise<{ left: number, lines: number }[]> {
   return text.locator('li').evaluateAll(items => items.map((item) => {
     const range = document.createRange()
     range.selectNodeContents(item.querySelector(':scope > p') ?? item)
