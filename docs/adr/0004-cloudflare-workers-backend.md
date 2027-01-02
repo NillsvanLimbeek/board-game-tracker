@@ -14,4 +14,4 @@ Games, Expansions, Condensed rules and House rules need to be stored somewhere o
 - The scripts and e2e tests that reset the local database do depend on that path: they write to the SQLite file directly, because starting Wrangler before every test took most of a second each. Only disposable local data relies on it, and a reset fails with a clear message if a Wrangler update moves the file.
 - `@cloudflare/vite-plugin` is pinned to v1, because v2 no longer reads `wrangler.jsonc` and requires `cloudflare.config.ts`.
 - The server is the source of truth and devices keep a read-only offline cache (ADR 0005). Rulebook PDFs are stored in R2, not D1 (ADR 0006).
-- The app is single-user: one better-auth account with sign-up closed, and no ownership in the domain (ADR 0007).
+- Anyone can sign up with better-auth, and each User has their own Library (ADR 0015).
