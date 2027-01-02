@@ -21,7 +21,7 @@ const hidden = computed(() => !props.off && props.hiddenBy.length > 0)
 <template>
   <RouterLink
     :to="editPath"
-    class="flex items-start gap-3 rounded-2xl border-2 p-3.5"
+    class="@container flex items-start gap-3 rounded-2xl border-2 p-3.5"
     :class="{
       [`border-transparent ${HOUSE_RULE_LOOK_CLASSES}`]: !off && !hidden,
       'border-dashed border-house/40 text-[color-mix(in_srgb,var(--color-house)_50%,var(--color-muted))]': hidden,
@@ -55,9 +55,10 @@ const hidden = computed(() => !props.off && props.hiddenBy.length > 0)
         Off · not used
       </p>
     </div>
+    <!-- On a narrower card, the deepest list items have no room for a short word beside the arrow. -->
     <UIcon
       name="i-lucide-chevron-right"
-      class="mt-0.5 size-5 shrink-0 opacity-60"
+      class="mt-0.5 hidden size-5 shrink-0 opacity-60 @min-[13.5rem]:block"
     />
   </RouterLink>
 </template>
