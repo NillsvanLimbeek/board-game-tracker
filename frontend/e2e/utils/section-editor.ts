@@ -69,6 +69,15 @@ export function nestedListText(levels: number): string {
   return Array.from({ length: levels }, (_, index) => `${'  '.repeat(index)}- L${index + 1}`).join('\n\n')
 }
 
+export function listItemTexts(text: Locator): Promise<{ left: number, lines: number }[]> {
+  return text.locator('li').evaluateAll(items => items.map((item) => {
+    const range = document.createRange()
+    range.selectNodeContents(item.querySelector(':scope > p') ?? item)
+    const lines = Array.from(range.getClientRects())
+    return { left: lines[0]!.left, lines: new Set(lines.map(({ top }) => top)).size }
+  }))
+}
+
 /** The browsers under test don't have an on-screen keyboard. */
 export async function openKeyboard(page: Page, height: number): Promise<void> {
   await page.evaluate((height) => {
