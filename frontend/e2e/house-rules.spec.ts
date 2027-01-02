@@ -8,7 +8,7 @@ import { askToDeleteHouseRule, changeHouseRule, confirmDeletingHouseRule, create
 import { iconIn } from './utils/icons'
 import { openQuickActions, WAYS_TO_CLOSE_SHEET } from './utils/quick-actions'
 import { returnToTab } from './utils/return-to-tab'
-import { expansionChip, expansionChoice, formattingButton, hideKeyboardButton, leaveQuestion, listItemLayouts, nestedListText, openKeyboard, saveButton, shownText, textField, typeNestedList } from './utils/section-editor'
+import { expansionChip, expansionChoice, formattingButton, hideKeyboardButton, indentSteps, leaveQuestion, listItemLayouts, nestedListText, openKeyboard, saveButton, shownText, textField, typeNestedList } from './utils/section-editor'
 import { settledBackground, TRANSPARENT, YOURS_COLOR } from './utils/settled-background'
 import { expect, test } from './utils/test'
 import { ERROR_RING, textColors } from './utils/text-colors'
@@ -133,7 +133,7 @@ test('keeps a short word on one line at each of 11 list levels, with each level 
 
   const levels = await listItemLayouts(houseRuleTexts(page))
   expect(levels.map(({ lines }) => lines)).toEqual(Array.from({ length: 11 }).fill(1))
-  const steps = levels.slice(1).map(({ left }, index) => Math.round(left - levels[index]!.left))
+  const steps = indentSteps(levels)
   expect(steps.slice(0, 2)).toEqual([24, 24])
   expect(Math.min(...steps)).toBeGreaterThanOrEqual(8)
 })
@@ -152,8 +152,7 @@ test('leaves the arrow out on a 320px wide screen, so a short word stays on one 
   await expect(arrow).toBeHidden()
   const levels = await listItemLayouts(houseRuleTexts(page))
   expect(levels.map(({ lines }) => lines)).toEqual(Array.from({ length: 11 }).fill(1))
-  const steps = levels.slice(1).map(({ left }, index) => Math.round(left - levels[index]!.left))
-  expect(Math.min(...steps)).toBeGreaterThanOrEqual(8)
+  expect(Math.min(...indentSteps(levels))).toBeGreaterThanOrEqual(8)
 
   await houseRuleCard(page, 'Level').click()
   await expect(page).toHaveURL('/games/1/house-rules/1')

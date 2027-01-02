@@ -78,6 +78,10 @@ export function listItemLayouts(text: Locator): Promise<{ left: number, lines: n
   }))
 }
 
+export function indentSteps(items: { left: number }[]): number[] {
+  return items.slice(1).map(({ left }, index) => Math.round(left - items[index]!.left))
+}
+
 /** The browsers under test don't have an on-screen keyboard. */
 export async function openKeyboard(page: Page, height: number): Promise<void> {
   await page.evaluate((height) => {
