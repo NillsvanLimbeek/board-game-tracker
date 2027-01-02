@@ -4,6 +4,7 @@ import { useRoute } from 'vue-router'
 import { useBack } from '@/composables/use-back'
 import { useGame } from '@/composables/use-game'
 import { useLastDefined } from '@/composables/use-last-defined'
+import { houseRulesPath } from '@/lib/utils/page-paths'
 
 const route = useRoute('/games/[id].house-rules.[houseRuleId]')
 const gameQuery = useGame(() => String(route.params.id))
@@ -17,7 +18,7 @@ const lastKnown = computed(() => {
 
   return undefined
 })
-const backToList = useBack(() => `/games/${route.params.id}/house-rules`)
+const backToList = useBack(() => houseRulesPath(String(route.params.id)))
 </script>
 
 <template>

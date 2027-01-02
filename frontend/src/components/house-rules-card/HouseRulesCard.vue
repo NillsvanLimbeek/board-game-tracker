@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { Game } from 'contracts'
 import { applyingNowLabel } from '@/lib/utils/house-rules'
+import { houseRulesPath } from '@/lib/utils/page-paths'
 
 interface Props {
   game: Game
@@ -12,7 +13,7 @@ defineProps<Props>()
 <template>
   <BaseRulesCard
     v-if="game.houseRules.length > 0"
-    :to="`/games/${game.id}/house-rules`"
+    :to="houseRulesPath(game.id)"
     chevron
     icon="i-lucide-house"
     icon-class="text-yours"
@@ -23,7 +24,7 @@ defineProps<Props>()
   />
   <BaseRulesCard
     v-else
-    :to="`/games/${game.id}/house-rules`"
+    :to="houseRulesPath(game.id)"
     icon="i-lucide-plus"
     icon-class="text-yours"
     title="House rules"

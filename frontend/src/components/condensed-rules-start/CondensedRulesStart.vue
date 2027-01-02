@@ -2,6 +2,7 @@
 import type { Game } from 'contracts'
 import { useStartCondensedRulesMutation } from '@/api/condensed-rules'
 import { STARTING_HEADINGS } from '@/lib/constants/condensed-rules'
+import { newSectionPath } from '@/lib/utils/page-paths'
 
 interface Props {
   game: Game
@@ -65,7 +66,7 @@ function startWithSections(): void {
     <BaseChoiceCard
       icon="i-lucide-pencil"
       title="Start empty"
-      :to="`/games/${game.id}/condensed-rules/new`"
+      :to="newSectionPath(game.id)"
       class="mt-3"
     >
       <span class="block text-base text-muted">Go straight to writing your first section.</span>

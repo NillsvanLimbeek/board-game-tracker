@@ -2,6 +2,7 @@
 import type { Game } from 'contracts'
 import { computed } from 'vue'
 import { compareByName } from '@/lib/utils/names'
+import { editGamePath } from '@/lib/utils/page-paths'
 import { playerCountLabel } from '@/lib/utils/player-count'
 
 interface Props {
@@ -60,7 +61,7 @@ const subtitle = computed(() => {
         @click="emit('back')"
       />
       <BaseIconButton
-        :to="`/games/${game.id}/edit`"
+        :to="editGamePath(game.id)"
         aria-label="Edit game"
         icon="i-lucide-pencil"
         class="absolute top-6 right-5 bg-bg/60 hover:bg-bg"

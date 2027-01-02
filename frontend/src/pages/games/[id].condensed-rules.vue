@@ -2,12 +2,13 @@
 import { useRoute } from 'vue-router'
 import { useBack } from '@/composables/use-back'
 import { useGame } from '@/composables/use-game'
+import { gamePath } from '@/lib/utils/page-paths'
 import { visibleSections } from '@/lib/utils/sections'
 import { gameAccentStyle } from '@/lib/utils/tile-color'
 
 const route = useRoute('/games/[id].condensed-rules')
 const gameQuery = useGame(() => String(route.params.id))
-const backToGame = useBack(() => `/games/${route.params.id}`)
+const backToGame = useBack(() => gamePath(String(route.params.id)))
 </script>
 
 <template>

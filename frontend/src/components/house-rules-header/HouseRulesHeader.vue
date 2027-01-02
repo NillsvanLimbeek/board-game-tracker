@@ -2,6 +2,7 @@
 import type { Game } from 'contracts'
 import { computed } from 'vue'
 import { applyingNowLabel, houseRuleCountLabel } from '@/lib/utils/house-rules'
+import { newHouseRulePath } from '@/lib/utils/page-paths'
 
 interface Props {
   game: Game
@@ -39,7 +40,7 @@ const subtitle = computed(() => {
       #actions
     >
       <BaseCompactButton
-        :to="`/games/${game.id}/house-rules/new`"
+        :to="newHouseRulePath(game.id)"
         label="Add rule"
         icon="i-lucide-plus"
         color="yours"

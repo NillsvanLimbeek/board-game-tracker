@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { newHouseRulePath } from '@/lib/utils/page-paths'
+
 interface Props {
   gameId: number
 }
@@ -41,7 +43,7 @@ defineProps<Props>()
     </p>
     <BasePrimaryButton
       label="Add your first rule"
-      :to="`/games/${gameId}/house-rules/new`"
+      :to="newHouseRulePath(gameId)"
       icon="i-lucide-plus"
       class="mt-6 gap-3 px-7 shadow-[0_8px_32px_-4px] shadow-yours/40"
     />

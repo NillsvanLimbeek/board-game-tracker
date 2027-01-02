@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { libraryPath } from '@/lib/utils/page-paths'
+
 interface Props {
   title: string
 }
@@ -13,7 +15,7 @@ defineProps<Props>()
     </h1>
     <slot />
     <BaseGhostButton
-      to="/"
+      :to="libraryPath()"
       class="px-6 py-4"
     >
       <span>Back to the <span class="capitalize">library</span></span>

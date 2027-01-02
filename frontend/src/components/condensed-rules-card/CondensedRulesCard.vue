@@ -2,6 +2,7 @@
 import type { Game } from 'contracts'
 import { computed } from 'vue'
 import { applyingHouseRuleCountLabel } from '@/lib/utils/house-rules'
+import { condensedRulesPath } from '@/lib/utils/page-paths'
 import { visibleSectionsLabel } from '@/lib/utils/sections'
 import { gameAccentStyle } from '@/lib/utils/tile-color'
 
@@ -23,7 +24,7 @@ const description = computed(() => {
 <template>
   <BaseRulesCard
     v-if="game.sections.length > 0"
-    :to="`/games/${game.id}/condensed-rules`"
+    :to="condensedRulesPath(game.id)"
     chevron
     icon="i-lucide-book-open"
     title="Condensed rules"
@@ -33,7 +34,7 @@ const description = computed(() => {
   />
   <BaseRulesCard
     v-else
-    :to="`/games/${game.id}/condensed-rules`"
+    :to="condensedRulesPath(game.id)"
     icon="i-lucide-book-open"
     icon-class="text-game"
     title="No condensed rules yet"

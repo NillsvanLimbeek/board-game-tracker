@@ -5,6 +5,7 @@ import { useSwitchHouseRuleMutation } from '@/api/house-rules'
 import { useSwitchState } from '@/composables/use-switch-state'
 import { expansionOf } from '@/lib/utils/expansions'
 import { expansionsHiding } from '@/lib/utils/house-rules'
+import { houseRulePath } from '@/lib/utils/page-paths'
 
 interface Props {
   houseRule: HouseRule
@@ -36,7 +37,7 @@ function switchTo(active: boolean): void {
   <li class="flex items-start gap-3">
     <HouseRuleCard
       :house-rule="houseRule"
-      :edit-path="`/games/${game.id}/house-rules/${houseRule.id}`"
+      :edit-path="houseRulePath(game.id, houseRule.id)"
       :text-id="textId"
       :off="!active"
       :expansion="expansionOf(game, houseRule)"

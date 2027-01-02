@@ -5,6 +5,7 @@ import { useItemSheet } from '@/composables/use-item-sheet'
 import { useTagFilter } from '@/composables/use-tag-filter'
 import { lastOpenedGameId } from '@/lib/utils/last-opened'
 import { compareByName } from '@/lib/utils/names'
+import { searchPath } from '@/lib/utils/page-paths'
 
 const { data: games, error, isPending, refetch } = useGamesQuery()
 const { tags, activeTagId, filteredGames, filterBy } = useTagFilter(games)
@@ -68,7 +69,7 @@ const lastOpenedGame = computed(() => games.value?.find(({ id }) => id === lastO
   <BottomBar>
     <BasePrimaryButton
       v-if="games?.length !== 0"
-      to="/search"
+      :to="searchPath()"
       aria-label="Search"
       icon="i-lucide-search"
       class="absolute -top-5 left-1/2 size-17 -translate-x-1/2 justify-center p-0 ring-6 ring-bg shadow-[0_8px_32px_-4px] shadow-yours/40"
